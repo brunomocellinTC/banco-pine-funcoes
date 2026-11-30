@@ -24,6 +24,8 @@ Cada item liga ao BDD de origem. As seções 1–14 seguem a ordem original; a 0
 - 🖥️ [3. Abertura de Proposta](#secao-3)
 - 🖥️ [4. Consultar Proposta](#secao-4)
 - 🖥️ [5. Dar Baixa em Proposta](#secao-5)
+- 🖥️ [5. Dar Baixa Automatica em Proposta](#secao-5)
+
 - 🖥️ [6. Consultar Baixa de uma Proposta](#secao-6)
 - 🖥️ [7. Realizar Pré-Fechamento](#secao-7)
 - 🖥️ [8. Conferir Pré-Fechamento](#secao-8)
