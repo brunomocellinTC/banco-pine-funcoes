@@ -12,7 +12,7 @@ Playwright instalado
 
 ## Índice
 
-- 🖥️ [Inicializar Taxas](#-inicializar-taxas)
+- 📟🖥️ [Inicializar Taxas](#-inicializar-taxas)
 - 📟 [Inicialização do Sistema](#-inicialização-do-sistema)
 - 🖥️ [Abertura de Proposta](#️-abertura-de-proposta) 
 - 🖥️ [Consultar Proposta](#️-consultar-proposta)
@@ -27,7 +27,7 @@ Playwright instalado
 - 🖥️ [Obter Relatório 3044](#️-obter-relatório-3044)
 - 🖥️ [Obter Relatório 3050](#️-obter-relatório-3050)
 
-
+📟 Terminal
 🖥️ Web
 👆 Click
 📝 Form/Escrever
