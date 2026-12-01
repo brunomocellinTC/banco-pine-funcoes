@@ -231,7 +231,7 @@ Voltando para Home, agora o procedimento para Abertura de Proposta
   - ⚠️ Atualize o fluxo de parcelas. > 👆 Ok
   - 👆 Fluxo de Parcelas
 
-🌐 Fluxo de Parcelas > 👆 Confirmar
+🌐 Fluxo de Parcelas > 👆 Validar Fluxo de Parcelas > 👆 Confirmar
 🌐 Condições da Operação > 👆 Confirmar
 🌐 Número da Operação > Número da Operação = Proposta > 👆 Confirmar
 🌐 Forma de Recebimento das Parcelas > 👆 Confirmar
