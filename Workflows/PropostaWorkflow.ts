@@ -33,8 +33,8 @@ export class PropostaWorkflow {
       origem.once('popup', onPopup);
       timer = setTimeout(() => reject(new Error('O módulo Proposta não abriu em uma nova janela.')), TIMEOUT_BASE);
     });
-    const mesmaAba = getLocator(origem, PropostaObjects.dropdownElCadastrarProposta)
-      .waitFor({ state: 'attached', timeout: TIMEOUT_BASE }).then(() => origem);
+    const mesmaAba = origem.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true })
+      .waitFor({ state: 'visible', timeout: TIMEOUT_BASE }).then(() => origem);
     const destino = Promise.any([mesmaAba, popup]);
     // Registra também rejeição caso o clique falhe antes de aguardar o destino.
     void destino.catch(() => {});

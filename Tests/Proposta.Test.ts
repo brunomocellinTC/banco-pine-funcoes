@@ -37,16 +37,14 @@ test.describe('Proposta', () => {
         await expect(getLocator(pagina, HomeObjects.linkProposta)).toBeVisible();
       },
       modulo: async pagina => {
-        await expect(getLocator(pagina, PropostaObjects.dropdownElCadastrarProposta)).toBeAttached();
+        await expect(pagina.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true })).toBeVisible();
       },
       cadastro: async pagina => {
         await expect(getLocator(pagina, PropostaObjects.dropdownProduto)).toBeVisible();
         await expect(getLocator(pagina, PropostaObjects.dropdownProduto)).toBeEnabled();
-        await confirmarDisponivel(pagina);
       },
       produto: async pagina => {
         await expect(getLocator(pagina, PropostaObjects.dropdownProduto)).toHaveValue(PropostaObjects.valueProdutoCapitalGiro);
-        await opcao(pagina, PropostaObjects.dropdownProduto, PropostaObjects.produtoCapitalGiro);
       },
       dadosBasicos: async pagina => {
         await expect(getLocator(pagina, PropostaObjects.codigoCliente)).toBeVisible();
