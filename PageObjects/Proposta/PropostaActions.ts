@@ -36,13 +36,13 @@ export class HomeActions {
   }
   // Modal - Pesquisa Codigo do Cliente
   async fecharBtnPesquisaCodigoCliente() {
-    await click(this.page, ButtonsObjects.btnFechar);
+    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnFechar).click();
   }
   async pesquisarBtnPesquisaCodigoCliente() {
-    await click(this.page, ButtonsObjects.btnPesquisar);
+    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnPesquisar).click();
   }
   async clicarCodigoCliente51() {
-    await click(this.page, PropostaObjects.codigoCliente51);
+    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(PropostaObjects.codigoCliente51).click();
   }
   // Page- Dados Basicos da Proposta
   async preencherValorDaOperacao() {

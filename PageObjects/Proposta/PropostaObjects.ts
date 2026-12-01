@@ -13,6 +13,7 @@ export const PropostaObjects = {
 
   // Page - Dados Basicos da proposta
   codigoCliente: '#ctl00_Cph_jnlPrincipal_jnl1_ucCliente_ucCodDescrCliente_txtCodigo_L_BB',
+  pesquisaClienteFrame: '#ctl00_Cph_jnlPrincipal_jnl1_ucCliente_ucCodDescrCliente_popPesquisar_frameAjuda',
   codigoCliente51: '#ctl00_Cph_GR_Resolt_ctl04_lnkCodigo',
   valorDaOperacao: '#ctl00_Cph_jnlPrincipal_jnl1_TBVlr1_CAMPO',
   textValorDaOperacao : '1000000',

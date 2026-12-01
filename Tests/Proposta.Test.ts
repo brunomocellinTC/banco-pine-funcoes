@@ -51,8 +51,9 @@ test.describe('Proposta', () => {
         await expect(getLocator(pagina, PropostaObjects.valorDaOperacao)).toBeEditable();
       },
       pesquisaCliente: async pagina => {
-        await expect(getLocator(pagina, PropostaObjects.codigoCliente51)).toBeVisible();
-        await expect(getLocator(pagina, PropostaObjects.codigoCliente51)).toHaveText(/\b51\b/);
+        const cliente = pagina.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(PropostaObjects.codigoCliente51);
+        await expect(cliente).toBeVisible();
+        await expect(cliente).toHaveText(/\b51\b/);
       },
       clienteSelecionado: async pagina => {
         await expect.poll(async () => {
