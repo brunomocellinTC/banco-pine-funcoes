@@ -31,6 +31,7 @@ export default defineConfig({
         ...devices['Desktop Edge'],
         channel: 'msedge',
         launchOptions: {
+          slowMo: 1000,
           // Ajuste da sessão de teste para o sistema interno que usa HTTP.
           args: [
             '--disable-features=HttpsUpgrades,HttpsFirstModeIncognito,HttpsFirstBalancedModeAutoEnable',
