@@ -1,6 +1,7 @@
 // Seletores da home identificados no projeto.
 export const ButtonsObjects = {
-  btnConfirmar: '#btnOK_txt',
+  btnConfirmar: '#btnConfirmar_txt',
+  btnOk: '#btnOK_txt',
   btnCancelar: '#btnCancelar_txt',
   btnVoltar: '#btnVoltar_txt',
   btnPesquisar: '#BB_Pesq_txt',
