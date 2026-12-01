@@ -1,7 +1,8 @@
-import { expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { PropostaObjects } from './PropostaObjects';
 import { ButtonsObjects } from '../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
+import { selectDropdown, click, fill, alertCheck, getLocator } from '../../Scripts/actions';
 
 let numeroDaOperacao = '';
 export class HomeActions {
@@ -11,223 +12,145 @@ export class HomeActions {
   // Proposta
   async clicarPropostaDropdown() {
     await this.page
-      .locator(PropostaObjects.liSelector)
-      .filter({ hasText: PropostaObjects.dropdownTextProposta })
+      .getByText(PropostaObjects.dropdownTextProposta, { exact: true })
       .click();
   }
 
   async clicarCadastraProposta() {
-    await this.page
-      .locator(PropostaObjects.dropdownElCadastrarProposta)
-      .click();
+    await click(this.page, PropostaObjects.dropdownElCadastrarProposta);
   }
 
   // Cadastro de Proposta
   async escolherProduto() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.dropdownProduto, 'PropostaObjects.dropdownProduto'))
-      .selectOption(PropostaObjects.produtoCapitalGiro);
+    await selectDropdown(this.page, PropostaObjects.dropdownProduto, { label: PropostaObjects.produtoCapitalGiro });
   }
   async voltarBrnCadastroProposta() {
-    await this.page
-      .locator(ButtonsObjects.btnVoltar)
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnCadastroProposta() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
 
   // Dados Básicos da Proposta
   async clicarCodigoCliente() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.codigoCliente, 'PropostaObjects.codigoCliente'))
-      .click();
+    await click(this.page, PropostaObjects.codigoCliente);
   }
   // Modal - Pesquisa Codigo do Cliente
   async fecharBtnPesquisaCodigoCliente() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnFechar, 'ButtonsObjects.btnFechar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnFechar);
   }
   async pesquisarBtnPesquisaCodigoCliente() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnPesquisar, 'ButtonsObjects.btnPesquisar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnPesquisar);
   }
   async clicarCodigoCliente51() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.codigoCliente51, 'ButtonsObjects.btnPesquisar'))
-      .click();
+    await click(this.page, PropostaObjects.codigoCliente51);
   }
   // Page- Dados Basicos da Proposta
   async preencherValorDaOperacao() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.valorDaOperacao, 'PropostaObjects.valorDaOperacao'))
-      .fill(PropostaObjects.textValorDaOperacao)
+    await fill(this.page, PropostaObjects.valorDaOperacao, PropostaObjects.textValorDaOperacao)
   }
   async voltarBtnDadosBasicosDaProposta() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnDadosBasicosDaProposta() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Condicoes da Operacao
   async escolherPorteDaEmpresa() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.dropdownPorteDaEmpresa, 'PropostaObjects.dropdownPorteDaEmpresa'))
-      .selectOption(PropostaObjects.produtoCapitalGiro);
+    await selectDropdown(this.page, PropostaObjects.dropdownPorteDaEmpresa, { label: PropostaObjects.optionMedia });
   }
   async escolherTipoDeCalculo() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.dropdownTipoDeCalculo, 'PropostaObjects.dropdownTipoDeCalculo'))
-      .selectOption(PropostaObjects.optionTipoDeCalculo);
+    await selectDropdown(this.page, PropostaObjects.dropdownTipoDeCalculo, { label: PropostaObjects.optionTipoDeCalculo });
   }
   async preencherQtdParcelas() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.qtdParcelas, 'PropostaObjects.qtdParcelas'))
-      .fill(PropostaObjects.textQtdParcelas)
+    await fill(this.page, PropostaObjects.qtdParcelas, PropostaObjects.textQtdParcelas)
   }
   async preencherPrazo1Vencimento() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.prazo1Vencimento, 'PropostaObjects.prazo1Vencimento'))
-      .fill(PropostaObjects.textPrazo1Vencimento)
+    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
   }
   async preencherData1Vencimento() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.data1Vencimento, 'PropostaObjects.prazo1Vencimento'))
-      .fill(PropostaObjects.textData1Vencimento)
+    await fill(this.page, PropostaObjects.data1Vencimento, PropostaObjects.textData1Vencimento)
   }
   async escolherIndexMoeda() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.dropdownIndexMoeda, 'PropostaObjects.dropdownIndexMoeda'))
-      .selectOption(PropostaObjects.optionIndexMoeda);
+    await selectDropdown(this.page, PropostaObjects.dropdownIndexMoeda, { label: PropostaObjects.optionIndexMoeda });
   }
   async voltarBtnCondicoesDaOperacao() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnCondicoesDaOperacao() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async clicarBtnFluxoDeParcelas() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.btnFluxoDeParcelas, 'ButtonsObjects.btnFluxoDeParcelas'))
-      .click();
+    await click(this.page, PropostaObjects.btnFluxoDeParcelas);
   }
-  async alertClicarOkAtualizarFluxoDeParcelas() {
-    this.page.once('dialog', async (dialog) => {
-      expect(dialog.type()).toBe('alert');
-      expect(dialog.message()).toBe(PropostaObjects.textAlertAtualizarFluxoParcelas);
-      await dialog.accept();
-    });
-    await this.page.getByText('OK', { exact: true }).click();
+  async alertClicarOkAtualizarFluxoDeParcelas(acao = () => this.confirmarBtnCondicoesDaOperacao()) {
+    await alertCheck(this.page, PropostaObjects.textAlertAtualizarFluxoParcelas, acao);
   }
   // Page - Fluxo de Parcelas
   async voltarBtnFluxoParcelas() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnFluxoParcelas() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async clicarBtnValidarFluxoDeParcelas() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.btnValidarFluxoDeParcelas, 'PropostaObjects.btnValidarFluxoDeParcelas'))
-      .click();
+    await click(this.page, PropostaObjects.btnValidarFluxoDeParcelas);
   }
   // Page - Número da Operação
   async obterNumeroDaOperacao() {
-    numeroDaOperacao = await this.page
-      .locator(requireConfigured(PropostaObjects.getTextNumeroProposta, 'PropostaObjects.valorDaOperacao'))
-      .value()
+    numeroDaOperacao = await getLocator(this.page, PropostaObjects.getTextNumeroProposta)
+      .innerText()
+    numeroDaOperacao = numeroDaOperacao.trim();
+    requireConfigured(numeroDaOperacao, 'número da proposta');
+    return numeroDaOperacao;
   }
   async preecherNumeroDaOperacao() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.numeroDaOperação, 'PropostaObjects.prazo1Vencimento'))
-      .fill(numeroDaOperacao)
+    await fill(this.page, PropostaObjects.numeroDaOperação, numeroDaOperacao)
   }
   async voltarBtnNumeroDaOperacao() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnNumeroDaOperacao() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Forma de Recebimento das Parcelas
   async voltarBtnFormaDeRecebimentoDasParcelas() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnFormaDeRecebimentoDasParcelas() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Cadastro de Eventos
   async voltarBtnCadastroDeEventos() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnCadastroDeEventos() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnConfirmar, 'ButtonsObjects.btnConfirmar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Liberação de Crédito
   async escolherCodBancoAgenciaConta() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.dropdownCodBancoAgenciaConta, 'PropostaObjects.dropdownCodBancoAgenciaConta'))
-      .selectOption(PropostaObjects.optionCodBancoAgenciaConta);
+    await selectDropdown(this.page, PropostaObjects.dropdownCodBancoAgenciaConta, { label: PropostaObjects.optionCodBancoAgenciaConta });
   }
   async clicarIncluirBtnConta() {
-    await this.page
-      .locator(requireConfigured(PropostaObjects.btnIncluirConta, 'ButtonsObjects.btnIncluirConta'))
-      .click();
+    await click(this.page, PropostaObjects.btnIncluirConta);
+  }
+  async confirmarBtnLiberacaoCredito() {
+    await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Análise de Crédito
   async aprovaBtnAnaliseDeCrédito() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnAprova, 'ButtonsObjects.btnAprova'))
-      .click();
+    await click(this.page, ButtonsObjects.btnAprova);
   }
   async reprovaBtnAnaliseDeCrédito() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnReprova, 'ButtonsObjects.btnReprova'))
-      .click();
+    await click(this.page, ButtonsObjects.btnReprova);
   }
   async pendenteBtnAnaliseDeCrédito() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnPendente, 'ButtonsObjects.btnPendente'))
-      .click();
+    await click(this.page, ButtonsObjects.btnPendente);
   }
   async voltarBtnAnaliseDeCrédito() {
-    await this.page
-      .locator(requireConfigured(ButtonsObjects.btnVoltar, 'ButtonsObjects.btnVoltar'))
-      .click();
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
-  async alertClicarOkAprovaAnaliseDeCredito() {
-    this.page.once('dialog', async (dialog) => {
-      expect(dialog.type()).toBe('alert');
-      expect(dialog.message()).toBe(PropostaObjects.textAlertAprovada);
-      await dialog.accept();
-    });
-    await this.page.getByText('OK', { exact: true }).click();
+  async alertClicarOkAprovaAnaliseDeCredito(acao = () => this.aprovaBtnAnaliseDeCrédito()) {
+    await alertCheck(this.page, PropostaObjects.textAlertAprovada, acao);
   }
 }

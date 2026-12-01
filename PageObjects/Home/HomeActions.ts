@@ -1,33 +1,24 @@
 import { type Page } from '@playwright/test';
 import { HomeObjects } from './HomeObjects';
-import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
+import { type EnvironmentData } from '../../Scripts/environment';
+import { click } from '../../Scripts/actions';
 
 export class HomeActions {
   constructor(private readonly page: Page) { }
 
   async acessarProposta() {
-    await this.page
-      .locator(requireConfigured(HomeObjects.linkProposta, 'HomeObjects.linkProposta'))
-      .click();
+    await click(this.page, HomeObjects.linkProposta);
   }
   async acessarTabelasCorporativas() {
-    await this.page
-      .locator(requireConfigured(HomeObjects.linkTabelasCorporativas, 'HomeObjects.linkTabelasCorporativas'))
-      .click();
+    await click(this.page, HomeObjects.linkTabelasCorporativas);
   }
   async acessarWebCorporateContabilIFRS() {
-    await this.page
-      .locator(requireConfigured(HomeObjects.linkWebBacenIFRS, 'HomeObjects.linkWebBacenIFRS'))
-      .click();
+    await click(this.page, HomeObjects.linkWebBacenIFRS);
   }
   async acessarbackoffice() {
-    await this.page
-      .locator(requireConfigured(HomeObjects.linkBackoffice, 'HomeObjects.linkBackoffice'))
-      .click();
+    await click(this.page, HomeObjects.linkBackoffice);
   }
   async acessarWebBacenIFRS() {
-    await this.page
-      .locator(requireConfigured(HomeObjects.linkWebBacenIFRS, 'HomeObjects.linkWebBacenIFRS'))
-      .click();
+    await click(this.page, HomeObjects.linkWebBacenIFRS);
   }
 }

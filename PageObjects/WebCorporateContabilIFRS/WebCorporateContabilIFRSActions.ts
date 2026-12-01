@@ -1,15 +1,14 @@
 import { type Page } from '@playwright/test';
 import { WebCorporateContabilIFRSObjects } from './WebCorporateContabilIFRSObjects';
-import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
+import { type EnvironmentData } from '../../Scripts/environment';
+import { selectDropdown } from '../../Scripts/actions';
 
 export class HomeActions {
   constructor(private readonly page: Page) { }
 
   // Page - Web Corporate Contabil IFRS
   async selecionarAtivo() {
-    await this.page
-      .locator(requireConfigured(WebCorporateContabilIFRSObjects.dropdownBackoffice, 'WebCorporateContabilIFRSObjects.dropdownBackoffice'))
-      .selectOption(WebCorporateContabilIFRSObjects.optionsAtivo[0]);
+    await selectDropdown(this.page, WebCorporateContabilIFRSObjects.dropdownBackoffice, WebCorporateContabilIFRSObjects.optionsAtivo[0]);
   }
   async checarDtInicializacaoSistema() {
     await this.page

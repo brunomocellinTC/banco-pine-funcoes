@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "node Scripts/run-env.mjs homologacao --project=edge",
+    "test:proposta": "node Scripts/run-env.mjs homologacao --project=edge Tests/Proposta.Test.ts",
     "test:login": "node Scripts/run-env.mjs homologacao --project=edge Tests/Login.Test.ts",
     "test:homologacao": "node Scripts/run-env.mjs homologacao --project=edge",
     "test:edge": "node Scripts/run-env.mjs homologacao --project=edge",

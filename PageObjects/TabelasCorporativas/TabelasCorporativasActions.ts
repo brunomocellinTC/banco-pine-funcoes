@@ -1,15 +1,14 @@
 import { type Page } from '@playwright/test';
 import { TabelasCorporativasObjects } from './TabelasCorporativasObjects';
-import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
+import { type EnvironmentData } from '../../Scripts/environment';
 import { execArgv } from 'process';
+import { selectDropdown } from '../../Scripts/actions';
 
 export class TabelasCorporativasActions {
   constructor(private readonly page: Page) { }
 
   async escolherAtivoDropdown() {
-    await this.page
-      .locator(requireConfigured(TabelasCorporativasObjects.dropdownBackoffice, 'TabelasCorporativasObjects.backOfficeDropdown'))
-      .selectOption(TabelasCorporativasObjects.textBackofficeAtivo);
+    await selectDropdown(this.page, TabelasCorporativasObjects.dropdownBackoffice, TabelasCorporativasObjects.textBackofficeAtivo);
   }
 
   async clicarOperacionalDropdown() {

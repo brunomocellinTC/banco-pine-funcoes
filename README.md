@@ -73,4 +73,22 @@ npm run test:login
 
 Preencha antes os três seletores em `PageObjects/Login/LoginObjects.ts`. Enquanto faltarem seletores ou credenciais, o único teste de login fica ignorado. Depois de preenchidos, ele abre o Edge instalado (`channel: 'msedge'`) com janela visível e executa as ações e validações.
 
-`npm test` e `npm run test:edge` também executam somente login. Não há Allure, relatório HTML ou comandos de relatórios; o resultado aparece no terminal. O Playwright pode criar `test-results/.last-run.json` como controle interno da execução; esse arquivo é ignorado no Git.
+`npm test` e `npm run test:edge` executam os testes de login e proposta. Não há Allure, relatório HTML ou comandos de relatórios; o resultado aparece no terminal. O Playwright pode criar `test-results/.last-run.json` como controle interno da execução; esse arquivo é ignorado no Git.
+
+## Proposta até Análise de Crédito
+
+```powershell
+npm run test:proposta
+```
+
+`Workflows/PropostaWorkflow.ts` faz login e percorre o cadastro. `Tests/Proposta.Test.ts` define as validações dos 18 pontos: acesso ao módulo, produto, cliente, valor informado, condições, fluxo de parcelas, número da operação, recebimento, eventos, conta incluída e chegada à análise. Cada ponto aparece como uma etapa no terminal; uma falha interrompe a sequência naquele ponto. As validações são de navegação e preenchimento, sem certificar fórmulas financeiras ou aprovação da proposta.
+
+O último passo verifica que Aprovar está visível e habilitado. O workflow não chama a ação de aprovar nem a de aceitar seu alerta. O cadastro até esse ponto é executado no ambiente configurado, portanto a execução pode deixar uma proposta cadastrada sem aprovação.
+
+O fluxo usa os dados já definidos em `PropostaObjects`. O marcador `D+5` não é enviado como uma data literal: o workflow mantém o primeiro vencimento calculado pelo sistema após o prazo informado e verifica seu preenchimento. Os dados de liberação que ainda não têm ação própria precisam estar disponíveis/preenchidos pelo sistema. Se alguma condição obrigatória impedir o avanço, a etapa correspondente falhará. Se o ambiente retornar à home após confirmar a liberação, em vez de abrir a análise, a validação final também falhará; o teste não substitui essa verificação por uma aprovação.
+
+O módulo pode abrir na mesma aba ou em nova janela. Essa abertura é tratada pelo workflow. Os nomes existentes das classes e dos métodos foram mantidos; a classe exportada em `PropostaActions.ts` continua com seu nome atual e é importada com alias no workflow.
+
+O timeout base está em `Scripts/timeouts.ts`: 3 minutos para teste comum, ações, navegação, asserções e espera de alert. O E2E de proposta usa `test.slow()`, permitindo até 9 minutos no total, porque passa por várias telas. Não há pausas fixas entre as ações.
+
+A sequência e a parada sem aprovação foram verificadas localmente no Edge com telas simuladas, tanto na mesma aba quanto em nova janela. A disponibilidade das telas, dados e seletores no ambiente real precisa ser confirmada executando o comando no notebook conectado à VPN.

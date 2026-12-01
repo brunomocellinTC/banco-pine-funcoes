@@ -22,7 +22,7 @@ test.describe('Login', () => {
     await expect(page).toHaveURL(url => url.pathname.toLowerCase() === data.home.path.toLowerCase());
     await expect(page.locator(HomeObjects.usuario)).toBeVisible();
     await expect(page.locator(HomeObjects.usuario)).toHaveText(data.login.usuario, { ignoreCase: true });
-    await expect(page.locator(HomeObjects.proposta)).toBeVisible();
-    await expect(page.locator(HomeObjects.proposta)).toHaveText('Proposta');
+    await expect(page.locator(HomeObjects.linkProposta)).toBeVisible();
+    await expect(page.locator(HomeObjects.linkProposta)).toHaveText('Proposta');
   });
 });

@@ -1,0 +1,135 @@
+import { test, type Page } from '@playwright/test';
+import { HomeActions } from '../PageObjects/Home/HomeActions';
+import { LoginActions } from '../PageObjects/Login/LoginActions';
+import { HomeActions as PropostaActions } from '../PageObjects/Proposta/PropostaActions';
+import { PropostaObjects } from '../PageObjects/Proposta/PropostaObjects';
+import { getLocator } from '../Scripts/actions';
+import { type EnvironmentData } from '../Scripts/environment';
+import { TIMEOUT_BASE } from '../Scripts/timeouts';
+
+export type EtapaProposta =
+  | 'login' | 'modulo' | 'cadastro' | 'produto' | 'dadosBasicos'
+  | 'pesquisaCliente' | 'clienteSelecionado' | 'condicoes' | 'condicoesPreenchidas'
+  | 'fluxoParcelas' | 'fluxoValidado' | 'condicoesAtualizadas' | 'numeroOperacao'
+  | 'recebimento' | 'eventos' | 'liberacao' | 'contaIncluida' | 'analiseCredito';
+
+export type ValidacoesProposta = Record<EtapaProposta, (page: Page) => Promise<void>>;
+
+export class PropostaWorkflow {
+  private proposta: PropostaActions;
+  numeroDaOperacao = '';
+
+  constructor(private page: Page, private readonly data: EnvironmentData) {
+    this.proposta = new PropostaActions(page);
+  }
+
+  private async acessarModulo() {
+    // O portal pode abrir o módulo na mesma aba ou em uma nova janela.
+    const origem = this.page;
+    let timer: ReturnType<typeof setTimeout>;
+    let onPopup: (page: Page) => void;
+    const popup = new Promise<Page>((resolve, reject) => {
+      onPopup = resolve;
+      origem.once('popup', onPopup);
+      timer = setTimeout(() => reject(new Error('O módulo Proposta não abriu em uma nova janela.')), TIMEOUT_BASE);
+    });
+    const mesmaAba = getLocator(origem, PropostaObjects.dropdownElCadastrarProposta)
+      .waitFor({ state: 'attached', timeout: TIMEOUT_BASE }).then(() => origem);
+    const destino = Promise.any([mesmaAba, popup]);
+    // Registra também rejeição caso o clique falhe antes de aguardar o destino.
+    void destino.catch(() => {});
+    try {
+      await new HomeActions(origem).acessarProposta();
+      this.page = await destino;
+      this.proposta = new PropostaActions(this.page);
+    } finally {
+      clearTimeout(timer!);
+      origem.off('popup', onPopup!);
+    }
+  }
+
+  async executarAteAprovar(validar: ValidacoesProposta) {
+    const etapa = async (nome: EtapaProposta, descricao: string, acao: () => Promise<unknown>) => {
+      await test.step(descricao, async () => {
+        await acao();
+        await validar[nome](this.page);
+      });
+    };
+
+    await etapa('login', '01 - Login e home', async () => {
+      const login = new LoginActions(this.page);
+      await login.abrirLogin(this.data);
+      await login.preencherUsuario(this.data.login.usuario);
+      await login.preencherSenha(this.data.login.senha);
+      await login.clicarOk();
+    });
+
+    await etapa('modulo', '02 - Acessar Proposta', () => this.acessarModulo());
+
+    await etapa('cadastro', '03 - Abrir Cadastro de Proposta', async () => {
+      await this.proposta.clicarPropostaDropdown();
+      await this.proposta.clicarCadastraProposta();
+    });
+
+    await etapa('produto', '04 - Selecionar Capital Giro', () => this.proposta.escolherProduto());
+
+    await etapa('dadosBasicos', '05 - Abrir Dados Básicos da Proposta',
+      () => this.proposta.confirmarBtnCadastroProposta());
+
+    await etapa('pesquisaCliente', '06 - Pesquisar cliente', async () => {
+      await this.proposta.clicarCodigoCliente();
+      await this.proposta.pesquisarBtnPesquisaCodigoCliente();
+    });
+
+    await etapa('clienteSelecionado', '07 - Selecionar cliente e preencher valor', async () => {
+      await this.proposta.clicarCodigoCliente51();
+      await this.proposta.preencherValorDaOperacao();
+    });
+
+    await etapa('condicoes', '08 - Abrir Condições da Operação',
+      () => this.proposta.confirmarBtnDadosBasicosDaProposta());
+
+    await etapa('condicoesPreenchidas', '09 - Preencher Condições da Operação', async () => {
+      await this.proposta.escolherPorteDaEmpresa();
+      await this.proposta.escolherTipoDeCalculo();
+      await this.proposta.preencherQtdParcelas();
+      await this.proposta.preencherPrazo1Vencimento();
+      await getLocator(this.page, PropostaObjects.prazo1Vencimento).blur();
+      // O marcador D+5 não é enviado como data; mantém o vencimento calculado pelo sistema.
+      await this.proposta.escolherIndexMoeda();
+    });
+
+    await etapa('fluxoParcelas', '10 - Abrir Fluxo de Parcelas', () => this.proposta.clicarBtnFluxoDeParcelas());
+
+    await etapa('fluxoValidado', '11 - Validar Fluxo de Parcelas',
+      () => this.proposta.clicarBtnValidarFluxoDeParcelas());
+
+    await etapa('condicoesAtualizadas', '12 - Retornar às Condições com fluxo validado',
+      () => this.proposta.confirmarBtnFluxoParcelas());
+
+    await etapa('numeroOperacao', '13 - Informar número da operação', async () => {
+      await this.proposta.confirmarBtnCondicoesDaOperacao();
+      this.numeroDaOperacao = await this.proposta.obterNumeroDaOperacao();
+      await this.proposta.preecherNumeroDaOperacao();
+    });
+
+    await etapa('recebimento', '14 - Forma de Recebimento das Parcelas',
+      () => this.proposta.confirmarBtnNumeroDaOperacao());
+
+    await etapa('eventos', '15 - Cadastro de Eventos',
+      () => this.proposta.confirmarBtnFormaDeRecebimentoDasParcelas());
+
+    await etapa('liberacao', '16 - Liberação de Crédito',
+      () => this.proposta.confirmarBtnCadastroDeEventos());
+
+    await etapa('contaIncluida', '17 - Selecionar e incluir conta', async () => {
+      await this.proposta.escolherCodBancoAgenciaConta();
+      await this.proposta.clicarIncluirBtnConta();
+    });
+
+    await etapa('analiseCredito', '18 - Conferir Aprovar sem clicar',
+      () => this.proposta.confirmarBtnLiberacaoCredito());
+
+    return { page: this.page, numeroDaOperacao: this.numeroDaOperacao };
+  }
+}

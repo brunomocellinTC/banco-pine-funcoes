@@ -1,90 +1,58 @@
-import { expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { InclusaoDeCotacoesObjects } from './InclusaoDeCotacoesObjects';
-import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
+import { type EnvironmentData } from '../../../Scripts/environment';
 import { execArgv } from 'process';
+import { click, fill, alertCheck } from '../../../Scripts/actions';
 
 export class TabelasCorporativasActions {
   constructor(private readonly page: Page) { }
 
   // Page - Inclusao de Cotacaoes
   async clicarCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.codIndexador, 'InclusaoDeCotacoesObjects.codIndexador'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.codIndexador);
   }
   // Modal - Pesquisa Cod Indexador
   async cancelarBtnCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnCancelar, 'InclusaoDeCotacoesObjects.btnCancelar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnCancelar);
   }
   async fecharBtnCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnFechar, 'InclusaoDeCotacoesObjects.btnFechar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnFechar);
   }
   async pesquisarBtnCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnPesquisar, 'InclusaoDeCotacoesObjects.btnPesquisarCodIndexador'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnPesquisar);
   }
   async clicarNextPageCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.nextPageCodIndexador, 'InclusaoDeCotacoesObjects.nextPageCodIndexador'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.nextPageCodIndexador);
   }
   async clicarUSCodIndexador() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.usCodIndexador, 'InclusaoDeCotacoesObjects.usCodIndexador'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.usCodIndexador);
   }
   // Page - Inclusao de Cotacaoes
   async confirmarBtnInclusaoCotacoes() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnConfirmar, 'InclusaoDeCotacoesObjects.btnConfirmar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnConfirmar);
   }
   async cancelarBtnInclusaoCotacoes() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnCancelar, 'InclusaoDeCotacoesObjects.btnCancelar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnCancelar);
   }
   async voltarBtnInclusaoCotacoes() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnVoltar, 'InclusaoDeCotacoesObjects.btnVoltar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnVoltar);
   }
 
   // Modal - Cadastro de Cotacoes
   async cancelarBtnCadastroCotacao() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnCancelar, 'InclusaoDeCotacoesObjects.btnCancelar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnCancelar);
   }
   async voltarBtnCadastroCotacao() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnVoltar, 'InclusaoDeCotacoesObjects.btnVoltar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnVoltar);
   }
   async preencherTaxaIndiceCotacao() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.taxaIndice, 'InclusaoDeCotacoesObjects.taxaIndice'))
-      .fill(InclusaoDeCotacoesObjects.valorTaxaIndice);
+    await fill(this.page, InclusaoDeCotacoesObjects.taxaIndice, InclusaoDeCotacoesObjects.valorTaxaIndice);
   }
   async confirmarBtnCadastroCotacao() {
-    await this.page
-      .locator(requireConfigured(InclusaoDeCotacoesObjects.btnConfirmar, 'InclusaoDeCotacoesObjects.btnConfirmar'))
-      .click();
+    await click(this.page, InclusaoDeCotacoesObjects.btnConfirmar);
   }
-  async alertClicarOkCotacaoIncluida() {
-    this.page.once('dialog', async (dialog) => {
-      expect(dialog.type()).toBe('alert');
-      expect(dialog.message()).toBe(InclusaoDeCotacoesObjects.textAlertCotacaoincluida);
-      await dialog.accept();
-    });
-
-    await this.page.getByText('OK', { exact: true }).click();
-
+  async alertClicarOkCotacaoIncluida(acao = () => this.confirmarBtnCadastroCotacao()) {
+    await alertCheck(this.page, InclusaoDeCotacoesObjects.textAlertCotacaoincluida, acao);
   }
 
 }

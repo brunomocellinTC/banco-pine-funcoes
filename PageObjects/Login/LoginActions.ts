@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { LoginObjects } from './LoginObjects';
 import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
+import { fill, click } from '../../Scripts/actions';
 
 export class LoginActions {
   constructor(private readonly page: Page) { }
@@ -14,16 +15,14 @@ export class LoginActions {
   }
 
   async preencherUsuario(usuario: string) {
-    await this.page.locator(requireConfigured(LoginObjects.usuario, 'LoginObjects.usuario'))
-      .fill(requireConfigured(usuario, 'login.usuario'));
+    await fill(this.page, LoginObjects.usuario, requireConfigured(usuario, 'login.usuario'));
   }
 
   async preencherSenha(senha: string) {
-    await this.page.locator(requireConfigured(LoginObjects.senha, 'LoginObjects.senha'))
-      .fill(requireConfigured(senha, 'login.senha'));
+    await fill(this.page, LoginObjects.senha, requireConfigured(senha, 'login.senha'));
   }
 
   async clicarOk() {
-    await this.page.locator(requireConfigured(LoginObjects.entrar, 'LoginObjects.ok')).click();
+    await click(this.page, LoginObjects.entrar);
   }
 }
