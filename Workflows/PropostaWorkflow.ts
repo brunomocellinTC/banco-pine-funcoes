@@ -94,7 +94,6 @@ export class PropostaWorkflow {
       await this.proposta.escolherTipoDeCalculo();
       await this.proposta.preencherQtdParcelas();
       await this.proposta.preencherPrazo1Vencimento();
-      await getLocator(this.page, PropostaObjects.prazo1Vencimento).blur();
       // O marcador D+5 não é enviado como data; mantém o vencimento calculado pelo sistema.
       await this.proposta.escolherIndexMoeda();
     });

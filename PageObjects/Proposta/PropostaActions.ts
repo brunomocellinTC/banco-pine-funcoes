@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { PropostaObjects } from './PropostaObjects';
 import { ButtonsObjects } from '../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator } from '../../Scripts/actions';
+import { selectDropdown, click, fill, fillWithPost, alertCheck, getLocator } from '../../Scripts/actions';
 
 let numeroDaOperacao = '';
 export class HomeActions {
@@ -64,7 +64,7 @@ export class HomeActions {
     await fill(this.page, PropostaObjects.qtdParcelas, PropostaObjects.textQtdParcelas)
   }
   async preencherPrazo1Vencimento() {
-    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
+    await fillWithPost(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento);
   }
   async preencherData1Vencimento() {
     await fill(this.page, PropostaObjects.data1Vencimento, PropostaObjects.textData1Vencimento)
