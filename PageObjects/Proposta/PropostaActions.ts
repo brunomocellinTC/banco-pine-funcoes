@@ -26,6 +26,7 @@ export class HomeActions {
     await click(this.page, ButtonsObjects.btnVoltar);
   }
   async confirmarBtnCadastroProposta() {
+    await this.page.waitForTimeout(1000);
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
 
