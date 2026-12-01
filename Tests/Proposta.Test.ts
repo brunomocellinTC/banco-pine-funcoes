@@ -45,6 +45,7 @@ test.describe('Proposta', () => {
         await confirmarDisponivel(pagina);
       },
       produto: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.dropdownProduto)).toHaveValue(PropostaObjects.valueProdutoCapitalGiro);
         await opcao(pagina, PropostaObjects.dropdownProduto, PropostaObjects.produtoCapitalGiro);
       },
       dadosBasicos: async pagina => {

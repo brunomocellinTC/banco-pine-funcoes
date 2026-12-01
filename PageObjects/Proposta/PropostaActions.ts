@@ -3,6 +3,7 @@ import { PropostaObjects } from './PropostaObjects';
 import { ButtonsObjects } from '../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
 import { selectDropdown, click, fill, alertCheck, getLocator } from '../../Scripts/actions';
+import { TIMEOUT_BASE } from '../../Scripts/timeouts';
 
 let numeroDaOperacao = '';
 export class HomeActions {
@@ -11,9 +12,15 @@ export class HomeActions {
 
   // Proposta
   async clicarPropostaDropdown() {
-    await this.page
-      .getByText(PropostaObjects.dropdownTextProposta, { exact: true })
-      .click();
+    await this.page.waitForLoadState('load');
+    const dropdown = getLocator(this.page, PropostaObjects.dropdownProposta)
+      .filter({ hasText: PropostaObjects.dropdownTextProposta });
+    await dropdown.waitFor({ state: 'visible' });
+    if (await dropdown.getAttribute('aria-expanded') !== 'true') {
+      await click(this.page, dropdown);
+    }
+    await getLocator(this.page, PropostaObjects.dropdownElCadastrarProposta)
+      .waitFor({ state: 'visible' });
   }
 
   async clicarCadastraProposta() {
@@ -22,7 +29,13 @@ export class HomeActions {
 
   // Cadastro de Proposta
   async escolherProduto() {
-    await selectDropdown(this.page, PropostaObjects.dropdownProduto, { label: PropostaObjects.produtoCapitalGiro });
+    await this.page.waitForLoadState('load');
+    if (await getLocator(this.page, PropostaObjects.dropdownProduto).inputValue() === PropostaObjects.valueProdutoCapitalGiro) return;
+    // O onchange agenda __doPostBack: aguarda o novo documento antes de continuar.
+    await Promise.all([
+      this.page.waitForEvent('domcontentloaded', { timeout: TIMEOUT_BASE }),
+      selectDropdown(this.page, PropostaObjects.dropdownProduto, { value: PropostaObjects.valueProdutoCapitalGiro }),
+    ]);
   }
   async voltarBrnCadastroProposta() {
     await click(this.page, ButtonsObjects.btnVoltar);

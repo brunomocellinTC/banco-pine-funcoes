@@ -2,12 +2,14 @@
 export const PropostaObjects = {
   // Page - Proposta
   liSelector: 'li',
+  dropdownProposta: 'a.dropdown-toggle[data-toggle="dropdown"][data-submenu]',
   dropdownTextProposta: 'Proposta',
   dropdownElCadastrarProposta: '#WFP2009ATI_MPCDPROP',
 
   // Page - Cadastro de proposta
   dropdownProduto: '#ctl00_Cph_jnlPrincipal_jnl1_CBPROD_CAMPO',
   produtoCapitalGiro: '50 - CAPITAL GIRO',
+  valueProdutoCapitalGiro: '50',
 
   // Page - Dados Basicos da proposta
   codigoCliente: '#ctl00_Cph_jnlPrincipal_jnl1_ucCliente_ucCodDescrCliente_txtCodigo_L_BB',
