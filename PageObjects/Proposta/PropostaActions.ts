@@ -11,7 +11,7 @@ export class HomeActions {
 
   // Proposta
   async clicarPropostaDropdown() {
-    await this.page.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true }).click();
+    await this.page.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true }).hover();
   }
 
   async clicarCadastraProposta() {
