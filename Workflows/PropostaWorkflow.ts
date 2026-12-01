@@ -37,7 +37,7 @@ export class PropostaWorkflow {
       .waitFor({ state: 'visible', timeout: TIMEOUT_BASE }).then(() => origem);
     const destino = Promise.any([mesmaAba, popup]);
     // Registra também rejeição caso o clique falhe antes de aguardar o destino.
-    void destino.catch(() => {});
+    void destino.catch(() => { });
     try {
       await new HomeActions(origem).acessarProposta();
       this.page = await destino;
@@ -94,9 +94,8 @@ export class PropostaWorkflow {
       await this.proposta.escolherTipoDeCalculo();
       await this.proposta.preencherQtdParcelas();
       await this.proposta.preencherPrazo1Vencimento();
-      await getLocator(this.page, PropostaObjects.prazo1Vencimento).blur();
-      // O marcador D+5 não é enviado como data; mantém o vencimento calculado pelo sistema.
       await this.proposta.escolherIndexMoeda();
+      await this.proposta.preencherTaxaJurosAa();
     });
 
     await etapa('fluxoParcelas', '10 - Abrir Fluxo de Parcelas', () => this.proposta.clicarBtnFluxoDeParcelas());
@@ -125,10 +124,13 @@ export class PropostaWorkflow {
     await etapa('contaIncluida', '17 - Selecionar e incluir conta', async () => {
       await this.proposta.escolherCodBancoAgenciaConta();
       await this.proposta.clicarIncluirBtnConta();
+      await this.proposta.confirmarBtnLiberacaoCredito()
     });
 
-    await etapa('analiseCredito', '18 - Conferir Aprovar sem clicar',
-      () => this.proposta.confirmarBtnLiberacaoCredito());
+    await etapa('analiseCredito', '18 - Conferir Aprovar sem clicar', async () => {
+      await this.proposta.aprovaBtnAnaliseDeCrédito()
+      await this.proposta.alertClicarOkAprovaAnaliseDeCredito();
+    });
 
     return { page: this.page, numeroDaOperacao: this.numeroDaOperacao };
   }

@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { PropostaObjects } from './PropostaObjects';
 import { ButtonsObjects } from '../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator } from '../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../Scripts/actions';
 
 let numeroDaOperacao = '';
 export class HomeActions {
@@ -65,12 +65,16 @@ export class HomeActions {
   }
   async preencherPrazo1Vencimento() {
     await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
-  }
-  async preencherData1Vencimento() {
-    await fill(this.page, PropostaObjects.data1Vencimento, PropostaObjects.textData1Vencimento)
+    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
+    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
+    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
   }
   async escolherIndexMoeda() {
     await selectDropdown(this.page, PropostaObjects.dropdownIndexMoeda, { label: PropostaObjects.optionIndexMoeda });
+  }
+  async preencherTaxaJurosAa() {
+    await fill(this.page, PropostaObjects.taxaAaPercent, PropostaObjects.textTaxaAaPercent)
+    await pressTab(this.page, PropostaObjects.taxaAaPercent);
   }
   async voltarBtnCondicoesDaOperacao() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -133,6 +137,7 @@ export class HomeActions {
     await click(this.page, PropostaObjects.btnIncluirConta);
   }
   async confirmarBtnLiberacaoCredito() {
+    await this.page.waitForTimeout(1000)
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Análise de Crédito
@@ -149,6 +154,47 @@ export class HomeActions {
     await click(this.page, ButtonsObjects.btnVoltar);
   }
   async alertClicarOkAprovaAnaliseDeCredito(acao = () => this.aprovaBtnAnaliseDeCrédito()) {
-    await alertCheck(this.page, PropostaObjects.textAlertAprovada, acao);
+    await alertCheck(this.page, PropostaObjects.textAlertDataFutura, acao);
+  }
+  // Page - Proposta
+  async clicarEsteiraDropdown() {
+    await this.page.getByRole('link', { name: PropostaObjects.dropdownTextEsteira, exact: true }).hover();
+  }
+  async clicarAprovacaoConsultaProposta() {
+    await click(this.page, PropostaObjects.dropdownElAprovacaoConsultaProposta);
+  }
+  // Page - Aprovacao / Consulta de Proposta
+  async clicarBtnLocalizar() {
+    await click(this.page, PropostaObjects.btnLocalizar);
+  }
+  async clicarBtnAtualizar() {
+    await click(this.page, PropostaObjects.btnAtualizarConsultaProposta);
+  }
+  async clicarBtnVoltar() {
+    await click(this.page, PropostaObjects.btnVoltarConsultaProposta);
+  }
+  // Page - Localizar
+  async clicarCheckNumeroProposta() {
+    await click(this.page, PropostaObjects.checkNumeroProspota);
+  }
+  async preencherNumeroDaProposta() {
+    await fill(this.page, PropostaObjects.inputProcurarPor, PropostaObjects.textNumeroProposta)
+  }
+  async clicarBtnPesquisar() {
+    await click(this.page, PropostaObjects.btnPesquisar);
+  }
+  async clicarIdNumeroProposta() {
+    await click(this.page, PropostaObjects.idNumeroProspota);
+  }
+  async voltarBtnLocalizarProposta() {
+    await click(this.page, PropostaObjects.btnVoltarLocalizarProposta);
+  }
+  // Page - Aprovacao / Consulta de Proposta
+   async consultaSituacaoProposta() {
+    numeroDaOperacao = await getLocator(this.page, PropostaObjects.elSituacaoProposta)
+      .innerText()
+    numeroDaOperacao = numeroDaOperacao.trim();
+    requireConfigured(numeroDaOperacao, 'número da proposta');
+    return numeroDaOperacao;
   }
 }

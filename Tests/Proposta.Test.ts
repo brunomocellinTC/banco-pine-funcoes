@@ -72,8 +72,6 @@ test.describe('Proposta', () => {
         await opcao(pagina, PropostaObjects.dropdownIndexMoeda, PropostaObjects.optionIndexMoeda);
         await expect(getLocator(pagina, PropostaObjects.qtdParcelas)).toHaveValue(PropostaObjects.textQtdParcelas);
         await expect(getLocator(pagina, PropostaObjects.prazo1Vencimento)).toHaveValue(PropostaObjects.textPrazo1Vencimento);
-        await expect(getLocator(pagina, PropostaObjects.data1Vencimento)).not.toHaveValue('');
-        await expect(getLocator(pagina, PropostaObjects.data1Vencimento)).not.toHaveValue('D+5');
       },
       fluxoParcelas: async pagina => {
         await expect(getLocator(pagina, PropostaObjects.btnValidarFluxoDeParcelas)).toBeVisible();

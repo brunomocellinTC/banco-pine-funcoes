@@ -27,12 +27,10 @@ export const PropostaObjects = {
   qtdParcelas: '#ctl00_Cph_jnlPrincipal_jnl1_TBQtdParc_CAMPO',
   textQtdParcelas: '12',
   prazo1Vencimento: '#ctl00_Cph_jnlPrincipal_jnl1_TBPrz1Vcto_CAMPO',
-  textPrazo1Vencimento: '32',
-  data1Vencimento: '#ctl00_Cph_jnlPrincipal_jnl1_TBDt1Vcto_CAMPO',
-  textData1Vencimento: 'D+5',
+  textPrazo1Vencimento: '30',
   dropdownIndexMoeda: '#ctl00_Cph_jnlPrincipal_jnl2_ucCondOperInd_cbIndexador_CAMPO',
   optionIndexMoeda: '01 - PREF',
-  taxaAaPercent: '#ctl00_Cph_jnlPrincipal_jnl7_UcDadosMora_txtTaxaAaMora_CAMPO',
+  taxaAaPercent: '#ctl00_Cph_jnlPrincipal_jnl3_TBTxJrClAA_CAMPO',
   textTaxaAaPercent: '12',
   btnFluxoDeParcelas: '#ctl00_Cph_jnlPrincipal_jnl4_BTFluxoParcelas',
   textAlertAtualizarFluxoParcelas: 'Atualize o fluxo de parcelas.',
@@ -48,6 +46,21 @@ export const PropostaObjects = {
   optionCodBancoAgenciaConta: '643 - 00019 - 0009000137',
   btnIncluirConta: '#ctl00_Cph_jnlPrincipal_jnl1_btnIncluir',
   // Page - Análise de Crédito
-  textAlertAprovada: '3 - Proposta com data base futura.',
-  
+  textAlertDataFutura: '3 - Proposta com data base futura.',
+  // /Consulta Proposta - Page - Aprovacao/Consutla de Proposta
+  dropdownTextEsteira: 'Esteira ',
+  dropdownElAprovacaoConsultaProposta: 'WFP2009ATI_MPCNPROP',
+  // Page - Aprovacao / Consulta de Proposta
+  btnLocalizar: '#ctl00_Cph_jnlPrincipal_jnl1_bbLoc',
+  btnAtualizarConsultaProposta: 'ctl00_Cph_jnlPrincipal_jnl1_ucAtuaVolt_btnMultiUsoOk',
+  btnVoltarConsultaProposta: 'ctl00_Cph_jnlPrincipal_jnl1_ucAtuaVolt_btnVoltar',
+  // Page - Localizar
+  checkNumeroProspota: 'ctl00_Cph_jnlPrincipal_jnl1_rblTipoPesq_0',
+  inputProcurarPor: 'ctl00_Cph_jnlPrincipal_jnl1_txtPesq_CAMPO',
+  textNumeroProposta: '78',
+  btnPesquisar: 'ctl00_Cph_jnlPrincipal_jnl1_bbPesq',
+  idNumeroProspota: 'ctl00_Cph_jnlPrincipal_jnl1_grResultado_ctl02_ctl00',
+  btnVoltarLocalizarProposta: 'ctl00_Cph_jnlPrincipal_jnl1_bbVoltar',
+  // Page - Aprovacao / Consulta de Proposta
+  elSituacaoProposta: 'ctl00_Cph_jnlPrincipal_jnl1_grConsulta_ctl02_ctl00',
 } as const;
