@@ -23,6 +23,7 @@ export const PropostaObjects = {
   optionMedia: 'Média',
   dropdownTipoDeCalculo: '#ctl00_Cph_jnlPrincipal_jnl1_CBTipoCalculo_CAMPO',
   optionTipoDeCalculo: '51 - Principais iguais jrs s/parcela',
+  valueTipoDeCalculo: '51',
   qtdParcelas: '#ctl00_Cph_jnlPrincipal_jnl1_TBQtdParc_CAMPO',
   textQtdParcelas: '12',
   prazo1Vencimento: '#ctl00_Cph_jnlPrincipal_jnl1_TBPrz1Vcto_CAMPO',

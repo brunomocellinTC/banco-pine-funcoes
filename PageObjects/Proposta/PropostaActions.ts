@@ -59,7 +59,7 @@ export class HomeActions {
     await selectDropdown(this.page, PropostaObjects.dropdownPorteDaEmpresa, { label: PropostaObjects.optionMedia });
   }
   async escolherTipoDeCalculo() {
-    await selectDropdown(this.page, PropostaObjects.dropdownTipoDeCalculo, { label: PropostaObjects.optionTipoDeCalculo });
+    await selectDropdown(this.page, PropostaObjects.dropdownTipoDeCalculo, { value: PropostaObjects.valueTipoDeCalculo });
   }
   async preencherQtdParcelas() {
     await fill(this.page, PropostaObjects.qtdParcelas, PropostaObjects.textQtdParcelas)
