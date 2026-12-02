@@ -76,4 +76,13 @@ export const BackofficeObjects = {
   btnPesquisar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_btnBuscar_dvImg',
   idPesquisaConsultaCobranca: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrincipal_jnlPesquisa_dgOperacoes_ctl03_lnkbtnNrOper',
   elParcelasSideBar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcMenu1_menuTreeViewn3',
+  // Page - Consulta de Cobrança - Parcelas
+  tabelaParcelas: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrinc_jnl2_UcParcelas_gvParcelas',
+  colunaParcela: 'td:nth-child(1)',
+  colunaControle: 'td:nth-child(2)',
+  colunaTipo: 'td:nth-child(3)',
+  colunaMovimento: 'td:nth-child(8)',
+  textControleParcela: '01',
+  textTipoParcela: '<PREENCHER_TIPO_PARCELA>',
+  textMovimentoParcela: '<PREENCHER_MOVIMENTO_PARCELA>',
 } as const;

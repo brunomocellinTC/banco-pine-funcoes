@@ -55,7 +55,7 @@ export class HomeActions {
     await click(this.page, BackofficeObjects.checkNumeroProposta);
   }
   async preencherNumeroProposta() {
-    await fill(this.page, BackofficeObjects.inputNumeroPoposta, numeroProposta)
+    await fill(this.page, BackofficeObjects.inputNumeroPoposta, this.numeroProposta)
   }
   async pesquisarBtnNumeroProposta() {
     await click(this.page, ButtonsObjects.btnPesquisar);
@@ -152,6 +152,22 @@ export class HomeActions {
     await click(this.page, BackofficeObjects.elParcelasSideBar);
   }
 
+  // Page - Consulta de Cobrança - Parcelas
+  async obterDadosParcela(
+    parcela: string = BackofficeObjects.textInputParcela[0],
+    controle: string = BackofficeObjects.textControleParcela,
+  ) {
+    const numeroParcela = parcela.padStart(3, '0');
+    const numeroControle = controle.padStart(2, '0');
+    const linha = getLocator(this.page, BackofficeObjects.tabelaParcelas).getByRole('row')
+      .filter({ has: this.page.locator(BackofficeObjects.colunaParcela)
+        .filter({ hasText: new RegExp('^\\s*' + numeroParcela + '\\s*$') }) })
+      .filter({ has: this.page.locator(BackofficeObjects.colunaControle)
+        .filter({ hasText: new RegExp('^\\s*' + numeroControle + '\\s*$') }) });
+    const tipo = (await linha.locator(BackofficeObjects.colunaTipo).innerText()).trim();
+    const movimento = (await linha.locator(BackofficeObjects.colunaMovimento).innerText()).trim();
+    return { parcela: numeroParcela, controle: numeroControle, tipo, movimento };
+  }
 
 }
 
