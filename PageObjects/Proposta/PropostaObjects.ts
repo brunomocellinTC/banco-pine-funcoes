@@ -63,4 +63,8 @@ export const PropostaObjects = {
   btnVoltarLocalizarProposta: 'ctl00_Cph_jnlPrincipal_jnl1_bbVoltar',
   // Page - Aprovacao / Consulta de Proposta
   elSituacaoProposta: 'ctl00_Cph_jnlPrincipal_jnl1_grConsulta_ctl02_ctl00',
+  situacaProposta: [
+    'Andamento',
+    'Integrado'
+  ]
 } as const;

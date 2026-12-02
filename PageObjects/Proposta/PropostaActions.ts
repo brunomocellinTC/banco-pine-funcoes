@@ -191,10 +191,10 @@ export class HomeActions {
   }
   // Page - Aprovacao / Consulta de Proposta
    async consultaSituacaoProposta() {
-    numeroDaOperacao = await getLocator(this.page, PropostaObjects.elSituacaoProposta)
+    let situacaoProposta = await getLocator(this.page, PropostaObjects.elSituacaoProposta)
       .innerText()
-    numeroDaOperacao = numeroDaOperacao.trim();
-    requireConfigured(numeroDaOperacao, 'número da proposta');
+    situacaoProposta = situacaoProposta.trim();
+    situacaoProposta == PropostaObjects.situacaProposta[0] ? 'ok' : 'false'
     return numeroDaOperacao;
   }
 }
