@@ -27,11 +27,11 @@ export const PropostaObjects = {
   qtdParcelas: '#ctl00_Cph_jnlPrincipal_jnl1_TBQtdParc_CAMPO',
   textQtdParcelas: '12',
   prazo1Vencimento: '#ctl00_Cph_jnlPrincipal_jnl1_TBPrz1Vcto_CAMPO',
-  textPrazo1Vencimento: '30',
+  textPrazo1Vencimento: '33',
   dropdownIndexMoeda: '#ctl00_Cph_jnlPrincipal_jnl2_ucCondOperInd_cbIndexador_CAMPO',
   optionIndexMoeda: '01 - PREF',
   taxaAaPercent: '#ctl00_Cph_jnlPrincipal_jnl3_TBTxJrClAA_CAMPO',
-  textTaxaAaPercent: '12',
+  textTaxaAaPercent: '13',
   btnFluxoDeParcelas: '#ctl00_Cph_jnlPrincipal_jnl4_BTFluxoParcelas',
   textAlertAtualizarFluxoParcelas: 'Atualize o fluxo de parcelas.',
   // Page - Fluxo de Parcelas
@@ -45,6 +45,7 @@ export const PropostaObjects = {
   dropdownCodBancoAgenciaConta: '#ctl00_Cph_jnlPrincipal_jnl1_CBAgenciaConta_CAMPO',
   optionCodBancoAgenciaConta: '643 - 00019 - 0009000137',
   btnIncluirConta: '#ctl00_Cph_jnlPrincipal_jnl1_btnIncluir',
+  elNomeBanco: 'ctl00_Cph_jnlPrincipal_jnl1_TBDescBanco_CAMPO',
   // Page - Análise de Crédito
   textAlertDataFutura: '3 - Proposta com data base futura.',
   // /Consulta Proposta - Page - Aprovacao/Consutla de Proposta

@@ -65,13 +65,15 @@ export class HomeActions {
   }
   async preencherPrazo1Vencimento() {
     await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
+    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
+    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
+    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
   }
   async escolherIndexMoeda() {
     await selectDropdown(this.page, PropostaObjects.dropdownIndexMoeda, { label: PropostaObjects.optionIndexMoeda });
   }
   async preencherTaxaJurosAa() {
     await fill(this.page, PropostaObjects.taxaAaPercent, PropostaObjects.textTaxaAaPercent)
-    await pressTab(this.page, PropostaObjects.taxaAaPercent);
   }
   async voltarBtnCondicoesDaOperacao() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -84,6 +86,7 @@ export class HomeActions {
   }
   async alertClicarOkAtualizarFluxoDeParcelas(acao = () => this.confirmarBtnCondicoesDaOperacao()) {
     await alertCheck(this.page, PropostaObjects.textAlertAtualizarFluxoParcelas, acao);
+    await this.page.waitForTimeout(1000)
   }
   // Page - Fluxo de Parcelas
   async voltarBtnFluxoParcelas() {
@@ -134,8 +137,10 @@ export class HomeActions {
     await click(this.page, PropostaObjects.btnIncluirConta);
   }
   async confirmarBtnLiberacaoCredito() {
-    await this.page.waitForTimeout(1000)
     await click(this.page, ButtonsObjects.btnConfirmar);
+  }
+  async clicarElNomeBanco() {
+    await click(this.page, PropostaObjects.elNomeBanco)
   }
   // Page - Análise de Crédito
   async aprovaBtnAnaliseDeCrédito() {

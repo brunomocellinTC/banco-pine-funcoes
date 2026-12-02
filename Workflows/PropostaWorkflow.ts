@@ -94,18 +94,17 @@ export class PropostaWorkflow {
       await this.proposta.escolherTipoDeCalculo();
       await this.proposta.preencherQtdParcelas();
       await this.proposta.preencherPrazo1Vencimento();
-      // O marcador D+5 não é enviado como data; mantém o vencimento calculado pelo sistema.
       await this.proposta.escolherIndexMoeda();
       await this.proposta.preencherTaxaJurosAa();
+      await this.proposta.confirmarBtnCondicoesDaOperacao();
+      await this.proposta.alertClicarOkAtualizarFluxoDeParcelas();
     });
 
-    await etapa('fluxoParcelas', '10 - Abrir Fluxo de Parcelas', () => this.proposta.clicarBtnFluxoDeParcelas());
+    await etapa('fluxoParcelas', '10 - Abrir Fluxo de Parcelas', async () => await this.proposta.clicarBtnFluxoDeParcelas());
 
-    await etapa('fluxoValidado', '11 - Validar Fluxo de Parcelas',
-      () => this.proposta.clicarBtnValidarFluxoDeParcelas());
+    await etapa('fluxoValidado', '11 - Validar Fluxo de Parcelas', async () => await this.proposta.clicarBtnValidarFluxoDeParcelas());
 
-    await etapa('condicoesAtualizadas', '12 - Retornar às Condições com fluxo validado',
-      () => this.proposta.confirmarBtnFluxoParcelas());
+    await etapa('condicoesAtualizadas', '12 - Retornar às Condições com fluxo validado', async () => this.proposta.confirmarBtnFluxoParcelas());
 
     await etapa('numeroOperacao', '13 - Informar número da operação', async () => {
       await this.proposta.confirmarBtnCondicoesDaOperacao();
@@ -128,6 +127,7 @@ export class PropostaWorkflow {
     });
 
     await etapa('analiseCredito', '18 - Aprovar proposta', async () => {
+      await this.proposta.clicarElNomeBanco();
       await this.proposta.confirmarBtnLiberacaoCredito();
       await this.proposta.alertClicarOkAprovaAnaliseDeCredito();
     });
