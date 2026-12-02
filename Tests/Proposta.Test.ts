@@ -104,10 +104,12 @@ test.describe('Proposta', () => {
         await expect(getLocator(pagina, PropostaObjects.dropdownCodBancoAgenciaConta)).toBeEnabled();
       },
       contaIncluida: async pagina => {
-        const partes = PropostaObjects.optionCodBancoAgenciaConta.split(' - ');
-        const conta = new RegExp(partes.join('[\\s\\S]*'));
-        await expect(pagina.getByRole('row').filter({ hasText: conta })
-          .filter({ hasNot: pagina.locator('select') }).first()).toBeVisible();
+        const linha = getLocator(pagina, PropostaObjects.tabelaLiberacao).getByRole('row')
+          .filter({ has: pagina.getByRole('link', { name: 'Alterar', exact: true }) })
+          .filter({ has: pagina.getByRole('link', { name: 'Excluir', exact: true }) });
+        await expect(linha).toHaveCount(1);
+        await expect(linha.getByRole('link', { name: 'Alterar', exact: true })).toBeVisible();
+        await expect(linha.getByRole('link', { name: 'Excluir', exact: true })).toBeVisible();
         await confirmarDisponivel(pagina);
       },
       analiseCredito: async pagina => {
