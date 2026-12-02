@@ -9,4 +9,5 @@ export const ButtonsObjects = {
   btnAprova: '#BBApr_txt',
   btnReprova: '#BBRep_txt',
   btnPendente: '#BBPen_txt',
+  btnCalcular: '#btCalcular_txt',
 } as const;

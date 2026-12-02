@@ -46,7 +46,7 @@ export const PropostaObjects = {
   optionCodBancoAgenciaConta: '643 - 00019 - 0009000137',
   btnIncluirConta: '#ctl00_Cph_jnlPrincipal_jnl1_btnIncluir',
   tabelaLiberacao: '#ctl00_Cph_jnlPrincipal_jnl1_gdLiberacao',
-  elNomeBanco: 'ctl00_Cph_jnlPrincipal_jnl1_TBDescBanco_CAMPO',
+  elNomeBanco: '#ctl00_Cph_jnlPrincipal_jnl1_TBDescBanco_CAMPO',
   // Page - Análise de Crédito
   textAlertDataFutura: '3 - Proposta com data base futura.',
   // /Consulta Proposta - Page - Aprovacao/Consutla de Proposta
@@ -66,8 +66,8 @@ export const PropostaObjects = {
   // Page - Aprovacao / Consulta de Proposta
   elSituacaoProposta: '#ctl00_Cph_jnlPrincipal_jnl1_grConsulta_ctl02_ctl00',
   situacaProposta: [
+    'Liberado',
     'Andamento',
     'Integrado',
-    'Lsiberado'
   ]
 } as const;
