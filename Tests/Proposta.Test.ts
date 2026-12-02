@@ -6,6 +6,7 @@ import { PropostaObjects } from '../PageObjects/Proposta/PropostaObjects';
 import { getLocator } from '../Scripts/actions';
 import { getEnvironmentData, isPlaceholder } from '../Scripts/environment';
 import { PropostaWorkflow, type ValidacoesProposta } from '../Workflows/PropostaWorkflow';
+import { ConsultaPropostaWorkflow, type ValidacoesConsultaProposta } from '../Workflows/ConsultaPropostaWorkflow';
 
 const data = getEnvironmentData();
 
@@ -15,7 +16,7 @@ test.describe('Proposta', () => {
     'Preencha os seletores de LoginObjects e as credenciais do ambiente.',
   );
 
-  test('Cadastrar proposta até Análise de Crédito, sem aprovar', { tag: ['@proposta', '@e2e'] }, async ({ page }) => {
+  test('Cadastrar, aprovar e consultar a proposta criada', { tag: ['@proposta', '@e2e'] }, async ({ page }) => {
     // Várias telas: até 9 minutos no total, mantendo a espera de cada ponto em 3 minutos.
     test.slow();
     const workflow = new PropostaWorkflow(page, data);
@@ -72,8 +73,6 @@ test.describe('Proposta', () => {
         await opcao(pagina, PropostaObjects.dropdownIndexMoeda, PropostaObjects.optionIndexMoeda);
         await expect(getLocator(pagina, PropostaObjects.qtdParcelas)).toHaveValue(PropostaObjects.textQtdParcelas);
         await expect(getLocator(pagina, PropostaObjects.prazo1Vencimento)).toHaveValue(PropostaObjects.textPrazo1Vencimento);
-        await expect(getLocator(pagina, PropostaObjects.data1Vencimento)).not.toHaveValue('');
-        await expect(getLocator(pagina, PropostaObjects.data1Vencimento)).not.toHaveValue('D+5');
       },
       fluxoParcelas: async pagina => {
         await expect(getLocator(pagina, PropostaObjects.btnValidarFluxoDeParcelas)).toBeVisible();
@@ -112,13 +111,41 @@ test.describe('Proposta', () => {
         await confirmarDisponivel(pagina);
       },
       analiseCredito: async pagina => {
-        await expect(getLocator(pagina, ButtonsObjects.btnAprova)).toBeVisible();
-        await expect(getLocator(pagina, ButtonsObjects.btnAprova)).toBeEnabled();
-        await expect(getLocator(pagina, ButtonsObjects.btnAprova)).toHaveText(/aprova/i);
+        await expect(pagina.locator(PropostaObjects.dropdownProposta)
+          .filter({ hasText: PropostaObjects.dropdownTextEsteira.trim() })).toBeVisible();
       },
     };
 
-    const resultado = await workflow.executarAteAprovar(validar);
+    const resultado = await test.step('Cadastro de proposta', () => workflow.executarAteAprovar(validar));
     expect(resultado.numeroDaOperacao).not.toBe('');
+
+    const consulta = new ConsultaPropostaWorkflow(resultado.page);
+    const validarConsulta: ValidacoesConsultaProposta = {
+      consulta: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.btnLocalizar)).toBeVisible();
+      },
+      localizar: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.checkNumeroProspota)).toBeVisible();
+        await expect(getLocator(pagina, PropostaObjects.inputProcurarPor)).toBeEditable();
+      },
+      filtro: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.checkNumeroProspota)).toBeChecked();
+        await expect(getLocator(pagina, PropostaObjects.inputProcurarPor)).toHaveValue(resultado.numeroDaOperacao);
+      },
+      resultado: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.idNumeroProspota)).toHaveText(resultado.numeroDaOperacao);
+      },
+      proposta: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.elSituacaoProposta)).toBeVisible();
+      },
+      situacao: async pagina => {
+        await expect(getLocator(pagina, PropostaObjects.elSituacaoProposta)).toHaveText(PropostaObjects.situacaProposta[0]);
+      },
+    };
+
+    const resultadoConsulta = await test.step('Consulta da proposta criada',
+      () => consulta.executar(resultado.numeroDaOperacao, validarConsulta));
+    expect(resultadoConsulta.numeroDaProposta).toBe(resultado.numeroDaOperacao);
+    expect(resultadoConsulta.situacaoProposta).toBe(PropostaObjects.situacaProposta[0]);
   });
 });

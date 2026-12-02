@@ -49,6 +49,10 @@ export async function selectDropdown(page: Page, target: Target, option: SelectO
   return getLocator(page, target).selectOption(option);
 }
 
+export async function pressTab(page: Page, target: Target) {
+  await getLocator(page, target).press('Tab')
+}
+
 // Passe a ação que dispara o alert; o listener precisa existir antes do clique.
 export async function alertCheck(page: Page, message: string, action: () => Promise<unknown>) {
   const alert = page.waitForEvent('dialog', { timeout: TIMEOUT_BASE }).then(async dialog => {
