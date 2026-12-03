@@ -1,5 +1,5 @@
 // Seletores da home identificados no projeto.
-export const BackofficeObjects = {
+export const BaixaDePropostaObjects = {
   // Page - Proposta
   dropdowBackoffice: '#ValorSelecionado',
   optionBackoffice: 'Corporate Ativo',

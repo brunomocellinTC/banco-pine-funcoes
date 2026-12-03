@@ -5,7 +5,7 @@ import { requireConfigured, type EnvironmentData } from '../../../Scripts/enviro
 import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions';
 
 
-export class PreFehcmantoActions {
+export class PreFechamentoActions {
 private dataLrePreFechamento  = '';
 
   constructor(private readonly page: Page) { }

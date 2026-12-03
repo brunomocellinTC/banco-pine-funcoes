@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test';
-import { HomeActions as PropostaActions } from '../PageObjects/Proposta/PropostaActions';
+import { HomeActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
 import { requireConfigured } from '../Scripts/environment';
 
 export type EtapaConsultaProposta =

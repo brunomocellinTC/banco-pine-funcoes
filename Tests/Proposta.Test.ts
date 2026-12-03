@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ButtonsObjects } from '../PageObjects/Buttons/ButtonsObjects';
 import { HomeObjects } from '../PageObjects/Home/HomeObjects';
 import { LoginObjects } from '../PageObjects/Login/LoginObjects';
-import { PropostaObjects } from '../PageObjects/Proposta/PropostaObjects';
+import { PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects.ts';
 import { getLocator } from '../Scripts/actions';
 import { getEnvironmentData, isPlaceholder } from '../Scripts/environment';
 import { PropostaWorkflow, type ValidacoesProposta } from '../Workflows/PropostaWorkflow';

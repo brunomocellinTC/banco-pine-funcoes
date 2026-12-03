@@ -3,7 +3,7 @@ import { WebCorporateContabilIFRSObjects } from './WebCorporateContabilIFRSObjec
 import { type EnvironmentData } from '../../Scripts/environment';
 import { selectDropdown } from '../../Scripts/actions';
 
-export class HomeActions {
+export class WebCorporateContabilIFRSActions {
   constructor(private readonly page: Page) { }
 
   // Page - Web Corporate Contabil IFRS

@@ -1,26 +1,26 @@
 import { type Page } from '@playwright/test';
-import { PropostaObjects } from './PropostaObjects';
-import { ButtonsObjects } from '../Buttons/ButtonsObjects';
-import { requireConfigured, type EnvironmentData } from '../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../Scripts/actions';
+import { CadastroPropostaObjects } from './CadastroPropostaObjects';
+import { ButtonsObjects } from '../../Buttons/ButtonsObjects.js';
+import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment.js';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions.js';
 
-export class HomeActions {
+export class CadastroPropostaActions {
   private numeroDaOperacao = '';
   constructor(private readonly page: Page) { }
 
 
   // Proposta
   async clicarPropostaDropdown() {
-    await this.page.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true }).hover();
+    await this.page.getByRole('button', { name: CadastroPropostaObjects.dropdownTextProposta, exact: true }).hover();
   }
 
   async clicarCadastraProposta() {
-    await click(this.page, PropostaObjects.dropdownElCadastrarProposta);
+    await click(this.page, CadastroPropostaObjects.dropdownElCadastrarProposta);
   }
 
   // Cadastro de Proposta
   async escolherProduto() {
-    await this.page.locator(PropostaObjects.dropdownProduto).selectOption('50');
+    await this.page.locator(CadastroPropostaObjects.dropdownProduto).selectOption('50');
   }
   async voltarBrnCadastroProposta() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -31,21 +31,21 @@ export class HomeActions {
 
   // Dados Básicos da Proposta
   async clicarCodigoCliente() {
-    await click(this.page, PropostaObjects.codigoCliente);
+    await click(this.page, CadastroPropostaObjects.codigoCliente);
   }
   // Modal - Pesquisa Codigo do Cliente
   async fecharBtnPesquisaCodigoCliente() {
-    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnFechar).click();
+    await this.page.frameLocator(CadastroPropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnFechar).click();
   }
   async pesquisarBtnPesquisaCodigoCliente() {
-    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnPesquisar).click();
+    await this.page.frameLocator(CadastroPropostaObjects.pesquisaClienteFrame).locator(ButtonsObjects.btnPesquisar).click();
   }
   async clicarCodigoCliente51() {
-    await this.page.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(PropostaObjects.codigoCliente51).click();
+    await this.page.frameLocator(CadastroPropostaObjects.pesquisaClienteFrame).locator(CadastroPropostaObjects.codigoCliente51).click();
   }
   // Page- Dados Basicos da Proposta
   async preencherValorDaOperacao() {
-    await fill(this.page, PropostaObjects.valorDaOperacao, PropostaObjects.textValorDaOperacao)
+    await fill(this.page, CadastroPropostaObjects.valorDaOperacao, CadastroPropostaObjects.textValorDaOperacao)
   }
   async voltarBtnDadosBasicosDaProposta() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -55,25 +55,25 @@ export class HomeActions {
   }
   // Page - Condicoes da Operacao
   async escolherPorteDaEmpresa() {
-    await selectDropdown(this.page, PropostaObjects.dropdownPorteDaEmpresa, { label: PropostaObjects.optionMedia });
+    await selectDropdown(this.page, CadastroPropostaObjects.dropdownPorteDaEmpresa, { label: CadastroPropostaObjects.optionMedia });
   }
   async escolherTipoDeCalculo() {
-    await selectDropdown(this.page, PropostaObjects.dropdownTipoDeCalculo, { value: PropostaObjects.valueTipoDeCalculo });
+    await selectDropdown(this.page, CadastroPropostaObjects.dropdownTipoDeCalculo, { value: CadastroPropostaObjects.valueTipoDeCalculo });
   }
   async preencherQtdParcelas() {
-    await fill(this.page, PropostaObjects.qtdParcelas, PropostaObjects.textQtdParcelas)
+    await fill(this.page, CadastroPropostaObjects.qtdParcelas, CadastroPropostaObjects.textQtdParcelas)
   }
   async preencherPrazo1Vencimento() {
-    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
-    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
-    await fill(this.page, PropostaObjects.prazo1Vencimento, PropostaObjects.textPrazo1Vencimento)
-    await pressTab(this.page, PropostaObjects.prazo1Vencimento);
+    await fill(this.page, CadastroPropostaObjects.prazo1Vencimento, CadastroPropostaObjects.textPrazo1Vencimento)
+    await pressTab(this.page, CadastroPropostaObjects.prazo1Vencimento);
+    await fill(this.page, CadastroPropostaObjects.prazo1Vencimento, CadastroPropostaObjects.textPrazo1Vencimento)
+    await pressTab(this.page, CadastroPropostaObjects.prazo1Vencimento);
   }
   async escolherIndexMoeda() {
-    await selectDropdown(this.page, PropostaObjects.dropdownIndexMoeda, { label: PropostaObjects.optionIndexMoeda });
+    await selectDropdown(this.page, CadastroPropostaObjects.dropdownIndexMoeda, { label: CadastroPropostaObjects.optionIndexMoeda });
   }
   async preencherTaxaJurosAa() {
-    await fill(this.page, PropostaObjects.taxaAaPercent, PropostaObjects.textTaxaAaPercent)
+    await fill(this.page, CadastroPropostaObjects.taxaAaPercent, CadastroPropostaObjects.textTaxaAaPercent)
   }
   async voltarBtnCondicoesDaOperacao() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -82,10 +82,10 @@ export class HomeActions {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async clicarBtnFluxoDeParcelas() {
-    await click(this.page, PropostaObjects.btnFluxoDeParcelas);
+    await click(this.page, CadastroPropostaObjects.btnFluxoDeParcelas);
   }
   async alertClicarOkAtualizarFluxoDeParcelas(acao = () => this.confirmarBtnCondicoesDaOperacao()) {
-    await alertCheck(this.page, PropostaObjects.textAlertAtualizarFluxoParcelas, acao);
+    await alertCheck(this.page, CadastroPropostaObjects.textAlertAtualizarFluxoParcelas, acao);
     await this.page.waitForTimeout(1000)
   }
   // Page - Fluxo de Parcelas
@@ -96,18 +96,18 @@ export class HomeActions {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async clicarBtnValidarFluxoDeParcelas() {
-    await click(this.page, PropostaObjects.btnValidarFluxoDeParcelas);
+    await click(this.page, CadastroPropostaObjects.btnValidarFluxoDeParcelas);
   }
   // Page - Número da Operação
   async obterNumeroDaOperacao() {
-    this.numeroDaOperacao = await getLocator(this.page, PropostaObjects.getTextNumeroProposta)
+    this.numeroDaOperacao = await getLocator(this.page, CadastroPropostaObjects.getTextNumeroProposta)
       .innerText()
     this.numeroDaOperacao = this.numeroDaOperacao.trim();
     requireConfigured(this.numeroDaOperacao, 'número da proposta');
     return this.numeroDaOperacao;
   }
   async preecherNumeroDaOperacao() {
-    await fill(this.page, PropostaObjects.numeroDaOperação, this.numeroDaOperacao)
+    await fill(this.page, CadastroPropostaObjects.numeroDaOperação, this.numeroDaOperacao)
   }
   async voltarBtnNumeroDaOperacao() {
     await click(this.page, ButtonsObjects.btnVoltar);
@@ -131,16 +131,16 @@ export class HomeActions {
   }
   // Page - Liberação de Crédito
   async escolherCodBancoAgenciaConta() {
-    await selectDropdown(this.page, PropostaObjects.dropdownCodBancoAgenciaConta, { label: PropostaObjects.optionCodBancoAgenciaConta });
+    await selectDropdown(this.page, CadastroPropostaObjects.dropdownCodBancoAgenciaConta, { label: CadastroPropostaObjects.optionCodBancoAgenciaConta });
   }
   async clicarIncluirBtnConta() {
-    await click(this.page, PropostaObjects.btnIncluirConta);
+    await click(this.page, CadastroPropostaObjects.btnIncluirConta);
   }
   async confirmarBtnLiberacaoCredito() {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async clicarElNomeBanco() {
-    await click(this.page, PropostaObjects.elNomeBanco)
+    await click(this.page, CadastroPropostaObjects.elNomeBanco)
   }
   // Page - Análise de Crédito
   async aprovaBtnAnaliseDeCrédito() {
@@ -156,44 +156,44 @@ export class HomeActions {
     await click(this.page, ButtonsObjects.btnVoltar);
   }
   async alertClicarOkAprovaAnaliseDeCredito(acao = () => this.aprovaBtnAnaliseDeCrédito()) {
-    await alertCheck(this.page, PropostaObjects.textAlertDataFutura, acao);
+    await alertCheck(this.page, CadastroPropostaObjects.textAlertDataFutura, acao);
   }
   // Page - Proposta
   async clicarEsteiraDropdown() {
-    await this.page.locator(PropostaObjects.dropdownProposta).filter({ hasText: PropostaObjects.dropdownTextEsteira.trim() }).hover();
+    await this.page.locator(CadastroPropostaObjects.dropdownProposta).filter({ hasText: CadastroPropostaObjects.dropdownTextEsteira.trim() }).hover();
   }
   async clicarAprovacaoConsultaProposta() {
-    await click(this.page, PropostaObjects.dropdownElAprovacaoConsultaProposta);
+    await click(this.page, CadastroPropostaObjects.dropdownElAprovacaoConsultaProposta);
   }
   // Page - Aprovacao / Consulta de Proposta
   async clicarBtnLocalizar() {
-    await click(this.page, PropostaObjects.btnLocalizar);
+    await click(this.page, CadastroPropostaObjects.btnLocalizar);
   }
   async clicarBtnAtualizar() {
-    await click(this.page, PropostaObjects.btnAtualizarConsultaProposta);
+    await click(this.page, CadastroPropostaObjects.btnAtualizarConsultaProposta);
   }
   async clicarBtnVoltar() {
-    await click(this.page, PropostaObjects.btnVoltarConsultaProposta);
+    await click(this.page, CadastroPropostaObjects.btnVoltarConsultaProposta);
   }
   // Page - Localizar
   async clicarCheckNumeroProposta() {
-    await click(this.page, PropostaObjects.checkNumeroProspota);
+    await click(this.page, CadastroPropostaObjects.checkNumeroProspota);
   }
-  async preencherNumeroDaProposta(numeroDaProposta: string = PropostaObjects.textNumeroProposta) {
-    await fill(this.page, PropostaObjects.inputProcurarPor, numeroDaProposta)
+  async preencherNumeroDaProposta(numeroDaProposta: string = CadastroPropostaObjects.textNumeroProposta) {
+    await fill(this.page, CadastroPropostaObjects.inputProcurarPor, numeroDaProposta)
   }
   async clicarBtnPesquisar() {
-    await click(this.page, PropostaObjects.btnPesquisar);
+    await click(this.page, CadastroPropostaObjects.btnPesquisar);
   }
   async clicarIdNumeroProposta() {
-    await click(this.page, PropostaObjects.idNumeroProspota);
+    await click(this.page, CadastroPropostaObjects.idNumeroProspota);
   }
   async voltarBtnLocalizarProposta() {
-    await click(this.page, PropostaObjects.btnVoltarLocalizarProposta);
+    await click(this.page, CadastroPropostaObjects.btnVoltarLocalizarProposta);
   }
   // Page - Aprovacao / Consulta de Proposta
    async consultaSituacaoProposta() {
-    let situacaoProposta = await getLocator(this.page, PropostaObjects.elSituacaoProposta)
+    let situacaoProposta = await getLocator(this.page, CadastroPropostaObjects.elSituacaoProposta)
       .innerText()
     situacaoProposta = situacaoProposta.trim();
     return situacaoProposta;

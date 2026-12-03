@@ -1,5 +1,5 @@
 // Seletores da home identificados no projeto.
-export const PropostaObjects = {
+export const CadastroPropostaObjects = {
   // Page - Proposta
   liSelector: 'li',
   dropdownProposta: 'a.dropdown-toggle[data-toggle="dropdown"][data-submenu]',

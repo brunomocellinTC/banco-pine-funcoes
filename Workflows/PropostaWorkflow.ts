@@ -1,8 +1,8 @@
 import { test, type Page } from '@playwright/test';
 import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { LoginActions } from '../PageObjects/Login/LoginActions';
-import { HomeActions as PropostaActions } from '../PageObjects/Proposta/PropostaActions';
-import { PropostaObjects } from '../PageObjects/Proposta/PropostaObjects';
+import { HomeActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
+import { PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects.ts';
 import { getLocator } from '../Scripts/actions';
 import { type EnvironmentData } from '../Scripts/environment';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
