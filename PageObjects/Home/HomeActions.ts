@@ -13,7 +13,7 @@ export class HomeActions {
     await click(this.page, HomeObjects.linkTabelasCorporativas);
   }
   async acessarWebCorporateContabilIFRS() {
-    await click(this.page, HomeObjects.linkWebBacenIFRS);
+    await click(this.page, HomeObjects.linkWebCorporateContabilIFRS);
   }
   async acessarbackoffice() {
     await click(this.page, HomeObjects.linkBackoffice);

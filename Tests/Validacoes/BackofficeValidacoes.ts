@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { BackofficeObjects } from '../../PageObjects/Backoffice/BackofficeObjects';
+import { ConsultaBaixaDeParcelaObjects as BackofficeObjects } from '../../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
 
 // Substitua os placeholders no Objects antes de usar a comparação.
 export function validarDadosParcela(

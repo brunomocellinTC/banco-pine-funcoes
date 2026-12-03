@@ -1,11 +1,12 @@
 import { test, type Page } from '@playwright/test';
 import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { LoginActions } from '../PageObjects/Login/LoginActions';
-import { HomeActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
-import { PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects.ts';
+import { CadastroPropostaActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
+import { CadastroPropostaObjects as PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects';
 import { getLocator } from '../Scripts/actions';
 import { type EnvironmentData } from '../Scripts/environment';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
+import { type DadosProposta } from '../Scripts/fluxoData';
 
 export type EtapaProposta =
   | 'login' | 'modulo' | 'cadastro' | 'produto' | 'dadosBasicos'
@@ -19,7 +20,7 @@ export class PropostaWorkflow {
   private proposta: PropostaActions;
   numeroDaOperacao = '';
 
-  constructor(private page: Page, private readonly data: EnvironmentData) {
+  constructor(private page: Page, private readonly data: EnvironmentData, private readonly dados?: DadosProposta) {
     this.proposta = new PropostaActions(page);
   }
 
@@ -48,7 +49,7 @@ export class PropostaWorkflow {
     }
   }
 
-  async executarAteAprovar(validar: ValidacoesProposta) {
+  async executarAteAprovar(validar: ValidacoesProposta, opcoes = { fazerLogin: true }) {
     const etapa = async (nome: EtapaProposta, descricao: string, acao: () => Promise<unknown>) => {
       await test.step(descricao, async () => {
         await acao();
@@ -56,7 +57,7 @@ export class PropostaWorkflow {
       });
     };
 
-    await etapa('login', '01 - Login e home', async () => {
+    if (opcoes.fazerLogin) await etapa('login', '01 - Login e home', async () => {
       const login = new LoginActions(this.page);
       await login.abrirLogin(this.data);
       await login.preencherUsuario(this.data.login.usuario);
@@ -71,7 +72,7 @@ export class PropostaWorkflow {
       await this.proposta.clicarCadastraProposta();
     });
 
-    await etapa('produto', '04 - Selecionar Capital Giro', () => this.proposta.escolherProduto());
+    await etapa('produto', '04 - Selecionar produto', () => this.proposta.escolherProduto(this.dados?.produto));
 
     await etapa('dadosBasicos', '05 - Abrir Dados Básicos da Proposta',
       () => this.proposta.confirmarBtnCadastroProposta());
@@ -83,20 +84,19 @@ export class PropostaWorkflow {
 
     await etapa('clienteSelecionado', '07 - Selecionar cliente e preencher valor', async () => {
       await this.proposta.clicarCodigoCliente51();
-      await this.proposta.preencherValorDaOperacao();
+      await this.proposta.preencherValorDaOperacao(this.dados?.valorOperacao);
     });
 
     await etapa('condicoes', '08 - Abrir Condições da Operação',
       () => this.proposta.confirmarBtnDadosBasicosDaProposta());
 
     await etapa('condicoesPreenchidas', '09 - Preencher Condições da Operação', async () => {
-      await this.proposta.escolherPorteDaEmpresa();
-      await this.proposta.escolherTipoDeCalculo();
-      await this.proposta.preencherQtdParcelas();
-      await this.proposta.preencherPrazo1Vencimento();
-      await this.proposta.escolherIndexMoeda();
-      await this.proposta.preencherTaxaJurosAa();
-      await this.proposta.confirmarBtnCondicoesDaOperacao();
+      await this.proposta.escolherPorteDaEmpresa(this.dados?.porte);
+      await this.proposta.escolherTipoDeCalculo(this.dados?.tipoCalculo);
+      await this.proposta.preencherQtdParcelas(this.dados?.quantidadeParcelas);
+      await this.proposta.preencherPrazo1Vencimento(this.dados?.prazo);
+      await this.proposta.escolherIndexMoeda(this.dados?.indexMoeda);
+      await this.proposta.preencherTaxaJurosAa(this.dados?.taxa);
       await this.proposta.alertClicarOkAtualizarFluxoDeParcelas();
     });
 
@@ -122,7 +122,7 @@ export class PropostaWorkflow {
       () => this.proposta.confirmarBtnCadastroDeEventos());
 
     await etapa('contaIncluida', '17 - Selecionar e incluir conta', async () => {
-      await this.proposta.escolherCodBancoAgenciaConta();
+      await this.proposta.escolherCodBancoAgenciaConta(this.dados?.conta);
       await this.proposta.clicarIncluirBtnConta();
     });
 

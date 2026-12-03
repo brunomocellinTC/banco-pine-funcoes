@@ -1,7 +1,10 @@
 // Seletores da home identificados no projeto.
 export const ConsultaPropostaObjects = {
+  // Page - Proposta
+  liSelector: 'li',
   dropdownProposta: 'a.dropdown-toggle[data-toggle="dropdown"][data-submenu]',
-  textAlertDataFutura: '3 - Proposta com data base futura.',
+  dropdownTextProposta: 'Proposta',
+  dropdownElCadastrarProposta: '#WFP2009ATI_MPCDPROP',
   // /Consulta Proposta - Page - Aprovacao/Consutla de Proposta
   dropdownTextEsteira: 'Esteira ',
   dropdownElAprovacaoConsultaProposta: '#WFP2009ATI_MPCNPROP',

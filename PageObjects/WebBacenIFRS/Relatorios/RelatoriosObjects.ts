@@ -8,6 +8,7 @@ export const RelatoriosObjects = {
   dropdownText3040: 'Geração de Informações de Risco - 3040 ',
   inputDataReferencia: '#DataReferencia',
   inputCodigoProduto: '#CodigoProduto',
+  inputCodigoEmpresa: '<PREENCHER_SELETOR_INPUT_CODIGO_EMPRESA>',
   textCodigoProduto: '000',
   elPesquisarEmpresa: '#CodigoEmpresa_lnkPop',
 
@@ -37,6 +38,7 @@ export const RelatoriosObjects = {
   // Relatorio 3040
   btnExportarLog: '#btnExportarLog',
   btnConfirmar: '#btnConfirmar',
+  elStatusProcessamento: '<PREENCHER_SELETOR_STATUS_RELATORIOS>',
   btnVoltar: '#btnVoltar',
 
 

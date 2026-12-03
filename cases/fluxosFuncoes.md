@@ -52,20 +52,6 @@ Cada item liga ao BDD de origem. As seções 1–14 seguem a ordem original; a 0
 ### [↩️ Voltar](#índice)
 
 ---
-
-
-📟 Terminal
-🖥️ Web
-👆 Click
-📝 Form/Escrever
-👀 Conferir
-⚠️ Info
-🚀 Abrir
-⬇️ Dropdown
-🌐 Página/Diretório
-📦 Modal
-
----
 <a id="secao-0"></a>
 
 ## 0. Login e home (pré-condição transversal)
@@ -225,7 +211,7 @@ Voltando para Home, agora o procedimento para Abertura de Proposta
   - ⬇️ Tipo de Cálculo (Conforme Tabela de Cálculo) > 👆 51 - Principais iguais jrs s/parcela
   - 📝 Data Base = Data da Inicialização do Sistema (Pegar no Header)
   - 📝 Qtd. Parc. = 12
-  - 📝 Prz. 1ºVcto. = 32
+  - 📝 Prz. 1ºVcto. = 30
   - ⬇️ Index./Moeda > 👆 01 - PREF
   - 👆 Confirmar
   - ⚠️ Atualize o fluxo de parcelas. > 👆 Ok

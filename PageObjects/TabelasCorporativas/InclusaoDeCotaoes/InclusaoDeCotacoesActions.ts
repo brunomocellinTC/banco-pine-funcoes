@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { InclusaoDeCotacoesObjects } from './InclusaoDeCotacoesObjects';
 import { type EnvironmentData } from '../../../Scripts/environment';
 import { execArgv } from 'process';
-import { click, fill, alertCheck } from '../../../Scripts/actions';
+import { click, fill, alertCheck, getScope } from '../../../Scripts/actions';
 
 export class TabelasCorporativasActions {
   constructor(private readonly page: Page) { }
@@ -19,7 +19,12 @@ export class TabelasCorporativasActions {
     await click(this.page, InclusaoDeCotacoesObjects.btnFechar);
   }
   async pesquisarBtnCodIndexador() {
-    await click(this.page, InclusaoDeCotacoesObjects.btnPesquisar);
+    await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.btnPesquisar).click();
+  }
+  async escolherCodIndexador(codigo: string) {
+    await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .getByRole('link', { name: codigo, exact: true }).click();
   }
   async clicarNextPageCodIndexador() {
     await click(this.page, InclusaoDeCotacoesObjects.nextPageCodIndexador);
@@ -45,8 +50,8 @@ export class TabelasCorporativasActions {
   async voltarBtnCadastroCotacao() {
     await click(this.page, InclusaoDeCotacoesObjects.btnVoltar);
   }
-  async preencherTaxaIndiceCotacao() {
-    await fill(this.page, InclusaoDeCotacoesObjects.taxaIndice, InclusaoDeCotacoesObjects.valorTaxaIndice);
+  async preencherTaxaIndiceCotacao(taxa: string = InclusaoDeCotacoesObjects.valorTaxaIndice) {
+    await fill(this.page, InclusaoDeCotacoesObjects.taxaIndice, taxa);
   }
   async confirmarBtnCadastroCotacao() {
     await click(this.page, InclusaoDeCotacoesObjects.btnConfirmar);

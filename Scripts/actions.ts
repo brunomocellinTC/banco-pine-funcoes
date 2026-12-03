@@ -1,9 +1,27 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { requireConfigured } from './environment';
 import { TIMEOUT_BASE } from './timeouts';
+import { paraInputData } from './dates';
 
 type Target = string | Locator;
 type SelectOption = Parameters<Locator['selectOption']>[0];
+
+// Deixe o seletor vazio para modal na própria página; informe o iframe quando existir.
+export function getScope(page: Page, frameSelector = '') {
+  return frameSelector ? page.frameLocator(frameSelector) : page;
+}
+
+export async function readText(page: Page, target: Target) {
+  const campo = getLocator(page, target);
+  const input = await campo.evaluate(elemento => elemento.matches('input, textarea, select'));
+  return (input ? await campo.inputValue() : await campo.innerText()).trim();
+}
+
+export async function fillDate(page: Page, target: Target, value: string) {
+  const campo = getLocator(page, target);
+  await campo.fill(paraInputData(value, await campo.getAttribute('type')));
+  await campo.press('Tab');
+}
 
 // Aceita tanto um seletor do Objects quanto um Locator com filtros já aplicados.
 export function getLocator(page: Page, target: Target): Locator {

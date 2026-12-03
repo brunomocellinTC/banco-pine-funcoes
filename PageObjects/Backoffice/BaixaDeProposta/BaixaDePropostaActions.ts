@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { BaixaDePropostaObjects } from './BaixaDePropostaObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, getScope } from '../../../Scripts/actions';
 
 
 export class BaixaDePropostaActions {
@@ -12,8 +12,8 @@ export class BaixaDePropostaActions {
   private valorPagoComparar = ''
 
   // Page - Backoffice
-  async escolherTipoAtivo() {
-    await selectDropdown(this.page, BaixaDePropostaObjects.dropdowBackoffice, { label: BaixaDePropostaObjects.optionBackoffice });
+  async escolherTipoAtivo(ativo: string = BaixaDePropostaObjects.optionBackoffice) {
+    await selectDropdown(this.page, BaixaDePropostaObjects.dropdowBackoffice, { label: ativo });
   }
   async escolherDropdownLancamentos() {
     await this.page.getByRole('link', { name: BaixaDePropostaObjects.textDropdownLancamento, exact: true }).hover();
@@ -23,8 +23,8 @@ export class BaixaDePropostaActions {
   }
 
   // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  async escolherTipoDeBaixa() {
-    await selectDropdown(this.page, BaixaDePropostaObjects.dropdownTipoDeBaixa, { label: BaixaDePropostaObjects.optionsTipoDeBaixaArray[0] });
+  async escolherTipoDeBaixa(tipo: string = BaixaDePropostaObjects.optionsTipoDeBaixaArray[0]) {
+    await selectDropdown(this.page, BaixaDePropostaObjects.dropdownTipoDeBaixa, { label: tipo });
   }
 
   async clicarCodigoFinanceiro() {
@@ -33,7 +33,7 @@ export class BaixaDePropostaActions {
 
   // Modal - Pesquisa Codigo Financeiro
   async pesquisarBtnCodigoFinanceiro() {
-    await click(this.page, ButtonsObjects.btnPesquisar);
+    await getScope(this.page, BaixaDePropostaObjects.frameCodigoFinanceiro).locator(ButtonsObjects.btnPesquisar).click();
   }
   async cancelarBtnCodigoFinanceiro() {
     await click(this.page, ButtonsObjects.btnCancelar);
@@ -42,7 +42,7 @@ export class BaixaDePropostaActions {
     await click(this.page, ButtonsObjects.btnFechar);
   }
   async clicarCodigoFinanceiro001() {
-    await click(this.page, BaixaDePropostaObjects.codFinanceiro001);
+    await getScope(this.page, BaixaDePropostaObjects.frameCodigoFinanceiro).locator(BaixaDePropostaObjects.codFinanceiro001).click();
   }
 
   // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
@@ -52,13 +52,17 @@ export class BaixaDePropostaActions {
 
   // Modal - Pesquisa Numero Operacao
   async escolherCheckNumeroProposta() {
-    await click(this.page, BaixaDePropostaObjects.checkNumeroProposta);
+    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.checkNumeroProposta).check();
   }
-  async preencherNumeroProposta() {
-    await fill(this.page, BaixaDePropostaObjects.inputNumeroPoposta, this.numeroProposta)
+  async preencherNumeroProposta(numeroProposta: string = this.numeroProposta) {
+    this.numeroProposta = requireConfigured(numeroProposta, 'número da proposta na baixa');
+    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.inputNumeroPoposta).fill(this.numeroProposta)
   }
   async pesquisarBtnNumeroProposta() {
-    await click(this.page, ButtonsObjects.btnPesquisar);
+    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(ButtonsObjects.btnPesquisar).click();
+  }
+  async clicarResultadoNumeroProposta() {
+    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.clicarNumeroProposta).click();
   }
   async cancelarBtnNumeroProposta() {
     await click(this.page, ButtonsObjects.btnCancelar);
@@ -68,11 +72,12 @@ export class BaixaDePropostaActions {
   }
 
   // Page - Baixa de parcelas - Backoffice: Corporate Ativo
-  async preencherNumeroParcela() {
-    await fill(this.page, BaixaDePropostaObjects.inputParcela, BaixaDePropostaObjects.textInputParcela[0])
+  async preencherNumeroParcela(parcela: string = BaixaDePropostaObjects.textInputParcela[0]) {
+    await fill(this.page, BaixaDePropostaObjects.inputParcela, parcela)
+    await pressTab(this.page, BaixaDePropostaObjects.inputParcela);
   }
-  async preencherDataLiquidacao() {
-    await fill(this.page, BaixaDePropostaObjects.inputDataLiquidacao, BaixaDePropostaObjects.textInputParcela[0])
+  async preencherDataLiquidacao(data: string) {
+    await fillDate(this.page, BaixaDePropostaObjects.inputDataLiquidacao, data)
   }
   async clicarRecebimento() {
     await click(this.page, BaixaDePropostaObjects.elRecebimento);
@@ -80,10 +85,10 @@ export class BaixaDePropostaActions {
 
   // Modal - Pesquisar Recebimento
   async preencherRecebimentoNumero() {
-    await fill(this.page, BaixaDePropostaObjects.inputRecebimentoNumero, BaixaDePropostaObjects.textRecebimentoNumero)
+    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(BaixaDePropostaObjects.inputRecebimentoNumero).fill(BaixaDePropostaObjects.textRecebimentoNumero)
   }
   async pesquisarBtnRecebimentoNumero() {
-    await click(this.page, ButtonsObjects.btnPesquisar);
+    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(ButtonsObjects.btnPesquisar).click();
   }
   async cancelarBtnRecebimentoNumero() {
     await click(this.page, ButtonsObjects.btnCancelar);
@@ -92,7 +97,7 @@ export class BaixaDePropostaActions {
     await click(this.page, ButtonsObjects.btnFechar);
   }
   async clicarRecebimentoNumero() {
-    await click(this.page, BaixaDePropostaObjects.recebimentoNumero00001);
+    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(BaixaDePropostaObjects.recebimentoNumero00001).click();
   }
 
   // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
@@ -103,8 +108,9 @@ export class BaixaDePropostaActions {
     await alertCheck(this.page, BaixaDePropostaObjects.alertTextCalcularBaixaParcela, acao);
     await this.page.waitForTimeout(1000)
   }
-  async preencherValorPago() {
-    await fill(this.page, BaixaDePropostaObjects.inputValorPago, BaixaDePropostaObjects.textValorPago)
+  async preencherValorPago(valor: string = BaixaDePropostaObjects.textValorPago) {
+    await fill(this.page, BaixaDePropostaObjects.inputValorPago, valor)
+    await pressTab(this.page, BaixaDePropostaObjects.inputValorPago);
   }
   async obterValorPagoComparar() {
     this.valorPagoComparar = await getLocator(this.page, BaixaDePropostaObjects.elValorPagoComparar)

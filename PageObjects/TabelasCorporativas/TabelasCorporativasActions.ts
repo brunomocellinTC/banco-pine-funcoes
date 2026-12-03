@@ -8,7 +8,7 @@ export class TabelasCorporativasActions {
   constructor(private readonly page: Page) { }
 
   async escolherAtivoDropdown() {
-    await selectDropdown(this.page, TabelasCorporativasObjects.dropdownBackoffice, TabelasCorporativasObjects.textBackofficeAtivo);
+    await selectDropdown(this.page, TabelasCorporativasObjects.dropdownBackoffice, { label: TabelasCorporativasObjects.textBackofficeAtivo });
   }
 
   async clicarOperacionalDropdown() {

@@ -1,94 +1,108 @@
-﻿# Banco Pine — Função Web
+# Banco Pine — Função Web
 
-Playwright com TypeScript e Microsoft Edge instalado no notebook. Não é necessário instalar Chromium pelo Playwright.
+Playwright, TypeScript e Microsoft Edge instalado no notebook. Não precisa instalar Chromium. Os testes de integração rodam no notebook com acesso à VPN.
 
 ## Organização
 
-Cada página tem sua pasta, com seletores em Objects e ações básicas em Actions:
+- `PageObjects/<área>/<página>`: seletores em Objects, ações em Actions. Os nomes e pastas existentes foram mantidos.
+- `Workflows`: sequência de ações e `test.step`. Retornam os dados necessários para o próximo workflow.
+- `Tests`: testes isolados e E2E. As comparações ficam em `Tests/Validacoes`, reutilizadas nas duas formas de execução.
+- `Data/<ambiente>.json`: URL e credenciais, no formato já usado pelo projeto.
+- `Data/<ambiente>.fluxo.json`: parâmetros da execução. Sem esse arquivo, usa `Data/fluxo.example.json`.
+- `Scripts/dates.ts`: cálculos de datas sem depender do fuso horário da máquina.
 
-```text
-PageObjects/
-  Login/
-    LoginObjects.ts
-    LoginActions.ts
-  Home/
-    HomeObjects.ts
-    HomeActions.ts
-  Proposta/
-    PropostaObjects.ts
-    PropostaActions.ts
-Workflows/
-Tests/
-  Login.Test.ts
-Data/
-  homologacao.example.json
-Scripts/
-  environment.ts
-  run-env.mjs
-```
+## Preparar os dados
 
-`LoginObjects.ts` contém os seletores em branco para preencher. `LoginActions.ts` tem apenas ações básicas: abrir login, preencher usuário, preencher senha e clicar em OK. O teste chama essas ações e mantém as validações com `expect` dentro de `Tests/Login.Test.ts`.
+Copie o exemplo sem sobrescrever um arquivo local existente:
 
-Os seletores de home já existentes foram mantidos em `HomeObjects.ts`. `HomeActions.ts`, os arquivos de Proposta e `Workflows` estão vazios para implementação futura. Workflows contém somente `.gitkeep` para preservar a pasta no Git. Os documentos de referência permanecem em `cases`.
-
-## URL e dados
-
-A URL de login configurada é:
-
-`http://w19pnhhfcatc01.pine.com.br/login/AC.UI.LOGIN.aspx`
-
-No JSON, ela é composta por:
-
-```json
-{
-  "baseURL": "http://w19pnhhfcatc01.pine.com.br",
-  "login": {
-    "path": "/login/AC.UI.LOGIN.aspx",
-    "usuario": "",
-    "senha": ""
-  },
-  "home": {
-    "path": "/FI.AC.GUI.FIMENU.aspx",
-    "dropdown2": ""
-  }
+```powershell
+if (-not (Test-Path -LiteralPath 'Data/homologacao.fluxo.json')) {
+  Copy-Item -LiteralPath 'Data/fluxo.example.json' -Destination 'Data/homologacao.fluxo.json'
 }
 ```
 
-Copie `Data/homologacao.example.json` para `Data/homologacao.json` e preencha `login.usuario` e `login.senha`. O arquivo local tem prioridade e é ignorado no Git. As variáveis `FUNCAO_USUARIO` e `FUNCAO_SENHA` também podem fornecer as credenciais.
+Preencha `dataInicializacao` com DD/MM/AAAA. O arquivo contém valores e placeholders; não é uma massa pronta para executar o fluxo todo. Mantenha as credenciais no arquivo de ambiente já existente ou nas variáveis `FUNCAO_USUARIO` e `FUNCAO_SENHA`.
 
-Mantenha um objeto por tela: `data.login.usuario`, `data.login.path`, `data.home.path` etc. `baseURL` é compartilhado pelo ambiente. `home.dropdown2` é um placeholder para o valor que será escolhido no campo; seu seletor pertence a `HomeObjects.ts`. Ao adicionar telas ou campos, atualize também o tipo `EnvironmentData` em `Scripts/environment.ts`.
+Use os objetos `cotacao`, `proposta`, `inicializacao`, `baixas`, `preFechamento`, `fechamento`, `cargaBacen` e `relatorios` para variar os dados. As Actions recebem strings por parâmetro; não precisa mudar índices dos arrays nos arquivos Objects.
 
-Para outro ambiente, crie `Data/<ambiente>.json` (ou `<ambiente>.example.json`) com a mesma estrutura e execute `node Scripts/run-env.mjs <ambiente> --project=edge`. Por exemplo, `node Scripts/run-env.mjs desenvolvimento --project=edge`. Os comandos npm continuam usando homologação por padrão.
+`backoffice.ativo` controla a opção usada nas telas de baixa, consulta, pré-fechamento e fechamento. `backoffice.moduloConsulta` controla o filtro da consulta de cobrança. Mantenha essas opções coerentes com `inicializacao.codigoBackoffice`; o exemplo usa Corporate Ativo / 009.
+
+`baixas` é uma lista. Cada item define tipo, parcela, controle, valor pago, valor calculado esperado e Tipo/Movimento esperados. Pode incluir 001, 002, 003 e 004 com tipos de baixa diferentes, reaproveitando a mesma proposta criada pelo E2E. Isso cria baixas sequenciais na mesma operação, não propostas independentes para cada item. Para esperar Tipo ou Movimento vazio, use `""`.
+
+`numeroProposta` é usado pelos testes isolados de baixa e consulta. No E2E com cadastro habilitado, o número vem do retorno do cadastro e substitui esse valor durante a execução. Não é gravado em arquivo nem compartilhado por variável global.
+
+## Datas
+
+- Inicialização e liquidação: `dataInicializacao`.
+- Pré-fechamento e fechamento: D−1 em relação à inicialização, em dias corridos.
+- Carga Bacen: `cargaBacen.dataReferencia`; se estiver vazio, usa D−1.
+- Relatório 3040: último dia do mês de `relatorios.dataBase`; se vazio, usa o mês da inicialização.
+- Relatórios 3044/3050: a mesma `relatorios.dataBase` + 5 dias corridos, ajustando sábado/domingo para segunda-feira. Não soma cinco dias úteis e não inclui feriados. Uma data não é avançada novamente a partir do relatório anterior.
+
+As datas precisam ser compatíveis com a massa e o calendário do ambiente. O último dia do mês do 3040 não significa que o sistema já esteja fechado nessa referência. O prazo do primeiro vencimento aceita o ajuste do sistema para um valor maior ou igual ao informado.
+
+## O que ainda preencher
+
+Os seletores conhecidos foram reaproveitados. As mensagens e seletores de conclusão ainda não fornecidos estão como `<PREENCHER_...>` nos Objects de Pré-Fechamento, Fechamento, Carga Bacen e Relatórios. Também falta confirmar o seletor do campo que recebe o código da empresa nos relatórios.
+
+Preencha os textos de sucesso correspondentes no JSON do fluxo. O teste confere status final, não apenas o envio de uma requisição. A carga Bacen separa o modal da requisição, seu Ok e a conclusão do processamento.
+
+Os modais de código financeiro, número da operação, recebimento e indexador têm seletores de iframe vazios nos Objects. Vazio significa conteúdo na página atual. Se o modal estiver num iframe, preencha o seletor correspondente. Não foi presumido um iframe que ainda não apareceu nas evidências.
+
+No E2E, a configuração das etapas habilitadas é conferida antes de criar propostas ou baixar parcelas. Um placeholder pendente gera erro de configuração; não vira aprovação silenciosa. Para trabalhar por partes, desabilite etapas no objeto `executar` e deixe `executar.relatorios` como `[]` quando não for gerar relatórios.
 
 ## Executar
 
-Na raiz deste projeto:
-
 ```powershell
-npm ci
 npm run typecheck
 npm run test:list
 npm run test:login
-```
-
-Preencha antes os três seletores em `PageObjects/Login/LoginObjects.ts`. Enquanto faltarem seletores ou credenciais, o único teste de login fica ignorado. Depois de preenchidos, ele abre o Edge instalado (`channel: 'msedge'`) com janela visível e executa as ações e validações.
-
-`npm test` e `npm run test:edge` executam os testes de login e proposta. Não há Allure, relatório HTML ou comandos de relatórios; o resultado aparece no terminal. O Playwright pode criar `test-results/.last-run.json` como controle interno da execução; esse arquivo é ignorado no Git.
-
-## Proposta até Análise de Crédito
-
-```powershell
+npm run test:cotacao
+npm run test:inicializacao
+npm run test:sistema
 npm run test:proposta
+npm run test:backoffice
+npm run test:consulta-baixa
+npm run test:pre-fechamento
+npm run test:fechamento
+npm run test:carga-bacen
+npm run test:3040
+npm run test:3044
+npm run test:3050
+npm run test:relatorios
+npm run test:e2e
 ```
 
-`Workflows/PropostaWorkflow.ts` faz login e percorre o cadastro. `Tests/Proposta.Test.ts` define as validações dos 18 pontos: acesso ao módulo, produto, cliente, valor informado, condições, fluxo de parcelas, número da operação, recebimento, eventos, conta incluída e chegada à análise. Cada ponto aparece como uma etapa no terminal; uma falha interrompe a sequência naquele ponto. As validações são de navegação e preenchimento, sem certificar fórmulas financeiras ou aprovação da proposta.
+Os comandos isolados de baixa/consulta usam uma proposta já existente. O de baixa realiza uma nova baixa; o de consulta apenas lê. Pré-fechamento e fechamento incluem a reabertura da tela para conferir a última data processada. A geração dos relatórios confere o processamento; o download e a validação do conteúdo do arquivo ainda não foram definidos no material.
 
-O último passo verifica que Aprovar está visível e habilitado. O workflow não chama a ação de aprovar nem a de aceitar seu alerta. O cadastro até esse ponto é executado no ambiente configurado, portanto a execução pode deixar uma proposta cadastrada sem aprovação.
+`npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:e2e` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
 
-O fluxo usa os dados já definidos em `PropostaObjects`. O marcador `D+5` não é enviado como uma data literal: o workflow mantém o primeiro vencimento calculado pelo sistema após o prazo informado e verifica seu preenchimento. Os dados de liberação que ainda não têm ação própria precisam estar disponíveis/preenchidos pelo sistema. Se alguma condição obrigatória impedir o avanço, a etapa correspondente falhará. Se o ambiente retornar à home após confirmar a liberação, em vez de abrir a análise, a validação final também falhará; o teste não substitui essa verificação por uma aprovação.
+## Cadeia E2E
 
-O módulo pode abrir na mesma aba ou em nova janela. Essa abertura é tratada pelo workflow. Os nomes existentes das classes e dos métodos foram mantidos; a classe exportada em `PropostaActions.ts` continua com seu nome atual e é importada com alias no workflow.
+`Tests/FluxoFuncoesE2E.Test.ts` faz login uma vez e chama `Workflows/FluxoFuncoesWorkflow.ts`:
 
-O timeout base está em `Scripts/timeouts.ts`: 3 minutos para teste comum, ações, navegação, asserções e espera de alert. O E2E de proposta usa `test.slow()`, permitindo até 9 minutos no total, porque passa por várias telas. Não há pausas fixas entre as ações.
+1. Incluir cotação.
+2. Inicializar o sistema por CMD, se habilitado.
+3. Conferir a data de inicialização no Web Corporate Contábil IFRS.
+4. Cadastrar, aprovar e consultar a proposta criada.
+5. Para cada item de `baixas`, realizar a baixa e consultar a mesma parcela/controle.
+6. Realizar e conferir pré-fechamento.
+7. Realizar e conferir fechamento.
+8. Enviar a carga Bacen e esperar a conclusão.
+9. Gerar os relatórios selecionados, em ordem.
 
-A sequência e a parada sem aprovação foram verificadas localmente no Edge com telas simuladas, tanto na mesma aba quanto em nova janela. A disponibilidade das telas, dados e seletores no ambiente real precisa ser confirmada executando o comando no notebook conectado à VPN.
+Os dados são passados por argumentos e retornos. Se uma etapa falhar, as seguintes não executam. As Actions de confirmação e aprovação alteram a massa do ambiente configurado.
+
+A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve estar previamente inicializado na data informada; o E2E confere essa data na interface. Para executar o comando, habilite `inicializacao.executar` e configure um diretório acessível pelo notebook e o executável. Não acessa servidor remoto por conta própria. Executa o `.exe` sem shell, com `INICIA`, `CODBACK` e `DTINICIA`. Se `limparErroAnterior` estiver ativo, remove somente `FIERRO.txt` desse diretório; erro de execução ou um novo arquivo de erro interrompe a etapa.
+
+## Pendências do roteiro
+
+Baixa automática, consulta da baixa automática e abertura contábil continuam TODO, porque o material não define suas telas e ações. Estão registradas como `fixme` em `Tests/Pendencias.Test.ts` e como pendências no resultado do E2E. A cadeia atual não deve ser interpretada como cobertura dessas três fases.
+
+## Esperas e diagnóstico
+
+`Scripts/timeouts.ts` mantém 3 minutos como limite de ações, navegação e validações. Esse limite não é um sleep. `slowMo: 1000` no Edge adiciona o atraso global das operações; os sleeps locais existentes foram preservados. Os testes com várias telas têm limite total maior, inclusive o E2E conectado.
+
+Cada etapa mostra ações e validações no terminal. Se a próxima etapa não começou, confira a validação ao fim da etapa atual. Não há Allure nem relatório HTML; `test-results` é apenas a saída interna do Playwright.
+
+A compilação e os testes locais com HTML simulado não substituem a execução real no notebook com VPN. Seletores, mensagens de conclusão e comportamento dos novos fluxos precisam ser confirmados nesse ambiente.

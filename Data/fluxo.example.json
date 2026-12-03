@@ -1,0 +1,60 @@
+{
+  "dataInicializacao": "<PREENCHER_DATA_DD/MM/AAAA>",
+  "numeroProposta": "<PREENCHER_PARA_TESTES_ISOLADOS>",
+  "backoffice": { "ativo": "Corporate Ativo", "moduloConsulta": "009 - Corporate Ativo" },
+  "cotacao": { "indexador": "<PREENCHER_CODIGO_INDEXADOR>", "taxa": "5,5754" },
+  "proposta": {
+    "produto": "50",
+    "porte": "Média",
+    "tipoCalculo": "51",
+    "quantidadeParcelas": "12",
+    "prazo": "30",
+    "indexMoeda": "01 - PREF",
+    "taxa": "13",
+    "valorOperacao": "1000000",
+    "conta": "643 - 00019 - 0009000137"
+  },
+  "inicializacao": {
+    "executar": false,
+    "diretorio": "<PREENCHER_DIRETORIO_ACESSIVEL_NO_NOTE_VPN>",
+    "executavel": "FI.Atacado.CMD.exe",
+    "codigoBackoffice": "009",
+    "limparErroAnterior": true
+  },
+  "baixas": [
+    {
+      "tipo": "Baixa Normal",
+      "parcela": "001",
+      "controle": "01",
+      "valorPago": "40000",
+      "valorPagoEsperado": "<PREENCHER_VALOR_CALCULADO>",
+      "tipoEsperado": "<PREENCHER_TIPO_PARCELA>",
+      "movimentoEsperado": "<PREENCHER_MOVIMENTO_PARCELA>"
+    }
+  ],
+  "preFechamento": { "textoSucesso": "<PREENCHER_STATUS_FINAL_PRE_FECHAMENTO>" },
+  "fechamento": { "textoSucesso": "<PREENCHER_STATUS_FINAL_FECHAMENTO>" },
+  "cargaBacen": {
+    "dataReferencia": "",
+    "alertaRequisicao": "Requisição para processamento da Carga do Bacen realizada com sucesso!",
+    "textoSucesso": "<PREENCHER_STATUS_FINAL_CARGA_BACEN>"
+  },
+  "relatorios": {
+    "empresa": "001",
+    "produto": "009",
+    "codigoProduto": "000",
+    "dataBase": "",
+    "3040": { "textoSucesso": "<PREENCHER_STATUS_FINAL_3040>" },
+    "3044": { "textoSucesso": "<PREENCHER_STATUS_FINAL_3044>" },
+    "3050": { "textoSucesso": "<PREENCHER_STATUS_FINAL_3050>" }
+  },
+  "executar": {
+    "cotacao": true,
+    "proposta": true,
+    "baixa": true,
+    "preFechamento": true,
+    "fechamento": true,
+    "cargaBacen": true,
+    "relatorios": ["3040", "3044", "3050"]
+  }
+}

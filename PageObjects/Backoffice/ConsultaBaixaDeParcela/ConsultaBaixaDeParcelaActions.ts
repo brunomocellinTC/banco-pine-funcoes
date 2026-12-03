@@ -23,14 +23,18 @@ export class ConsultaBaixaDeParcelaActions {
   async escolherTipoPesquisa() {
     await selectDropdown(this.page, ConsultaBaixaDeParcelaObjects.dropdownTipoPesquisa, { label: ConsultaBaixaDeParcelaObjects.optionTextTipoNumeroOperacao });
   }
-  async preencherConteudo() {
+  async preencherConteudo(numeroProposta: string = this.numeroProposta) {
+    this.numeroProposta = requireConfigured(numeroProposta, 'número da proposta para consultar a baixa');
     await fill(this.page, ConsultaBaixaDeParcelaObjects.inputConteudo, this.numeroProposta)
   }
-  async escolherModulo() {
-    await selectDropdown(this.page, ConsultaBaixaDeParcelaObjects.dropdownModulo, { label: ConsultaBaixaDeParcelaObjects.optionsModulo[0] });
+  async escolherModulo(modulo: string = ConsultaBaixaDeParcelaObjects.optionsModulo[0]) {
+    await selectDropdown(this.page, ConsultaBaixaDeParcelaObjects.dropdownModulo, { label: modulo });
   }
-  async escolherPesquisaDeContratos() {
-    await selectDropdown(this.page, ConsultaBaixaDeParcelaObjects.dropdownPesquisaDeContratos, { label: ConsultaBaixaDeParcelaObjects.optionsPesquisaDeContratos[0] });
+  async escolherPesquisaDeContratos(pesquisa: string = ConsultaBaixaDeParcelaObjects.optionsPesquisaDeContratos[0]) {
+    await selectDropdown(this.page, ConsultaBaixaDeParcelaObjects.dropdownPesquisaDeContratos, { label: pesquisa });
+  }
+  async pesquisarBtnConsultaCobranca() {
+    await click(this.page, ConsultaBaixaDeParcelaObjects.btnPesquisar);
   }
   async clicarIdOperacao() {
     await click(this.page, ConsultaBaixaDeParcelaObjects.idPesquisaConsultaCobranca);

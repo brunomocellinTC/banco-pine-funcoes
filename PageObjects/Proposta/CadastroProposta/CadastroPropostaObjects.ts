@@ -27,7 +27,7 @@ export const CadastroPropostaObjects = {
   qtdParcelas: '#ctl00_Cph_jnlPrincipal_jnl1_TBQtdParc_CAMPO',
   textQtdParcelas: '12',
   prazo1Vencimento: '#ctl00_Cph_jnlPrincipal_jnl1_TBPrz1Vcto_CAMPO',
-  textPrazo1Vencimento: '33',
+  textPrazo1Vencimento: '30',
   dropdownIndexMoeda: '#ctl00_Cph_jnlPrincipal_jnl2_ucCondOperInd_cbIndexador_CAMPO',
   optionIndexMoeda: '01 - PREF',
   taxaAaPercent: '#ctl00_Cph_jnlPrincipal_jnl3_TBTxJrClAA_CAMPO',
@@ -49,25 +49,4 @@ export const CadastroPropostaObjects = {
   elNomeBanco: '#ctl00_Cph_jnlPrincipal_jnl1_TBDescBanco_CAMPO',
   // Page - Análise de Crédito
   textAlertDataFutura: '3 - Proposta com data base futura.',
-  // /Consulta Proposta - Page - Aprovacao/Consutla de Proposta
-  dropdownTextEsteira: 'Esteira ',
-  dropdownElAprovacaoConsultaProposta: '#WFP2009ATI_MPCNPROP',
-  // Page - Aprovacao / Consulta de Proposta
-  btnLocalizar: '#ctl00_Cph_jnlPrincipal_jnl1_bbLoc',
-  btnAtualizarConsultaProposta: '#ctl00_Cph_jnlPrincipal_jnl1_ucAtuaVolt_btnMultiUsoOk',
-  btnVoltarConsultaProposta: '#ctl00_Cph_jnlPrincipal_jnl1_ucAtuaVolt_btnVoltar',
-  // Page - Localizar
-  checkNumeroProspota: '#ctl00_Cph_jnlPrincipal_jnl1_rblTipoPesq_0',
-  inputProcurarPor: '#ctl00_Cph_jnlPrincipal_jnl1_txtPesq_CAMPO',
-  textNumeroProposta: '78',
-  btnPesquisar: '#ctl00_Cph_jnlPrincipal_jnl1_bbPesq',
-  idNumeroProspota: '#ctl00_Cph_jnlPrincipal_jnl1_grResultado_ctl02_ctl00',
-  btnVoltarLocalizarProposta: '#ctl00_Cph_jnlPrincipal_jnl1_bbVoltar',
-  // Page - Aprovacao / Consulta de Proposta
-  elSituacaoProposta: '#ctl00_Cph_jnlPrincipal_jnl1_grConsulta_ctl02_ctl00',
-  situacaProposta: [
-    'Liberado',
-    'Andamento',
-    'Integrado',
-  ]
 } as const;

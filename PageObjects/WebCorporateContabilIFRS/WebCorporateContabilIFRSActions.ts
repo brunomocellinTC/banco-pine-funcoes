@@ -7,13 +7,16 @@ export class WebCorporateContabilIFRSActions {
   constructor(private readonly page: Page) { }
 
   // Page - Web Corporate Contabil IFRS
-  async selecionarAtivo() {
-    await selectDropdown(this.page, WebCorporateContabilIFRSObjects.dropdownBackoffice, WebCorporateContabilIFRSObjects.optionsAtivo[0]);
+  async selecionarAtivo(ativo: string = WebCorporateContabilIFRSObjects.optionsAtivo[0]) {
+    await selectDropdown(this.page, WebCorporateContabilIFRSObjects.dropdownBackoffice, { label: ativo });
   }
   async checarDtInicializacaoSistema() {
-    await this.page
+    const texto = await this.page
       .locator(WebCorporateContabilIFRSObjects.textDtSistema)
-      .filter({ has: this.page.getByText('DT SIST:', { exact: true }) });
+      .filter({ has: this.page.getByText('DT SIST:', { exact: true }) }).innerText();
+    const data = texto.match(/\d{2}\/\d{2}\/\d{4}/)?.[0];
+    if (!data) throw new Error('Data de inicialização não encontrada em DT SIST.');
+    return data;
   }
 
 }

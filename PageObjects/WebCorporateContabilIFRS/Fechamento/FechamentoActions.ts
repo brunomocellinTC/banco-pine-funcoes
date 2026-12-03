@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { FechamentoObjects } from './FechamentoObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, readText } from '../../../Scripts/actions';
 
 
 export class FechamentoActions {
@@ -10,8 +10,8 @@ private dataFechamento  = '';
 
   constructor(private readonly page: Page) { }
 
-  async escolherBackofficeAtivo() {
-    await selectDropdown(this.page, FechamentoObjects.dropdownBackofficeAtivo, { label: FechamentoObjects.optionsBackofficeAtivo[0] });
+  async escolherBackofficeAtivo(ativo: string = FechamentoObjects.optionsBackofficeAtivo[0]) {
+    await selectDropdown(this.page, FechamentoObjects.dropdownBackofficeAtivo, { label: ativo });
   }
   async escolherDropdownFechamento() {
     await this.page.getByRole('link', { name: FechamentoObjects.textDropdownFechamento, exact: true }).hover();
@@ -20,14 +20,13 @@ private dataFechamento  = '';
     await click(this.page, FechamentoObjects.elDropdownFechamentoContabil);
   }
   async obterUltimaDataFechamento() {
-    this.dataFechamento = await getLocator(this.page, FechamentoObjects.elDataUltimoFechamento)
-      .innerText()
-    this.dataFechamento = this.dataFechamento.trim() - 1 day;
+    this.dataFechamento = await readText(this.page, FechamentoObjects.elDataUltimoFechamento)
+    this.dataFechamento = this.dataFechamento.trim();
     requireConfigured(this.dataFechamento, 'Valor Pago Calculado');
     return this.dataFechamento;
   }
-  async echerDataFechamento() {
-    await fill(this.page, FechamentoObjects.inputDataFechametno, dataFechamento)
+  async echerDataFechamento(data: string = this.dataFechamento) {
+    await fillDate(this.page, FechamentoObjects.inputDataFechametno, data)
   }
   async exportarLogBtnFechamentoContabil() {
     await click(this.page, ButtonsObjects.btnExportarLog);

@@ -8,14 +8,27 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "test": "node Scripts/run-env.mjs homologacao --project=edge",
+    "test": "node Scripts/run-env.mjs homologacao --project=edge --grep-invert @fluxoCompleto",
     "test:proposta": "node Scripts/run-env.mjs homologacao --project=edge Tests/Proposta.Test.ts",
     "test:login": "node Scripts/run-env.mjs homologacao --project=edge Tests/Login.Test.ts",
-    "test:homologacao": "node Scripts/run-env.mjs homologacao --project=edge",
-    "test:edge": "node Scripts/run-env.mjs homologacao --project=edge",
+    "test:homologacao": "node Scripts/run-env.mjs homologacao --project=edge --grep-invert @fluxoCompleto",
+    "test:edge": "node Scripts/run-env.mjs homologacao --project=edge --grep-invert @fluxoCompleto",
     "test:list": "node Scripts/run-env.mjs homologacao --project=edge --list",
     "test:ui": "node Scripts/run-env.mjs homologacao --project=edge --ui",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:cotacao": "node Scripts/run-env.mjs homologacao --project=edge Tests/Cotacao.Test.ts",
+    "test:inicializacao": "node Scripts/run-env.mjs homologacao --project=edge Tests/InicializacaoSistema.Test.ts",
+    "test:sistema": "node Scripts/run-env.mjs homologacao --project=edge Tests/WebCorporateContabilIFRS.Test.ts",
+    "test:backoffice": "node Scripts/run-env.mjs homologacao --project=edge Tests/Backoffice.Test.ts",
+    "test:consulta-baixa": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConsultaBaixa.Test.ts",
+    "test:pre-fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @preFechamento",
+    "test:fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @fechamento",
+    "test:carga-bacen": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @cargaBacen",
+    "test:relatorios": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorios",
+    "test:3040": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3040",
+    "test:3044": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3044",
+    "test:3050": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3050",
+    "test:e2e": "node Scripts/run-env.mjs homologacao --project=edge Tests/FluxoFuncoesE2E.Test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.1",

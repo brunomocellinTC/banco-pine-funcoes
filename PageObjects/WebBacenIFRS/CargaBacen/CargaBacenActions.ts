@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { CargaBacenObjects } from './CargaBacenObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate } from '../../../Scripts/actions';
 
 
 export class CargaBacenActions {
@@ -17,10 +17,19 @@ export class CargaBacenActions {
     await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextCargaBacen, exact: true }).hover();
   }
   async escolherDropdownProcessar() {
-    await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextProcessar, exact: true }).hover();
+    await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextProcessar, exact: true }).click();
   }
 
   // Page - Carga Bacen
+  async preencherDataReferencia(data: string) {
+    await fillDate(this.page, CargaBacenObjects.inputDataReferencia, data);
+  }
+  async escolherCargaMensal() {
+    await this.page.locator(CargaBacenObjects.checkOpcaoCargaMensal).check();
+  }
+  async clicarOkRequisicao() {
+    await click(this.page, CargaBacenObjects.btnOkRequisicao);
+  }
 
   async checarTodosMenosAntecipacaoDeRecebiveis() {
     const sistemas = this.page.locator(CargaBacenObjects.checkSistemasSelecionados);

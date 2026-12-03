@@ -24,7 +24,7 @@ export const ConsultaBaixaDeParcelaObjects = {
 
   // Modal - Pesquisar Numero da Operacao
   checkNumeroProposta: '#ctl00_cph_RB_tppesq_3',
-  inputNumeroPoposta: 'ctl00_cph_E_TXTPESC_CAMPO',
+  inputNumeroPoposta: '#ctl00_cph_E_TXTPESC_CAMPO',
   clicarNumeroProposta: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
 
   // Page - Baixa de Parcelas - Backoffice: Corporate Ative
@@ -57,7 +57,7 @@ export const ConsultaBaixaDeParcelaObjects = {
   dropdownTipoPesquisa: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_cbTipoConsulta_CAMPO',
   optionTextTipoNumeroOperacao: 'Número de Operação',
   inputConteudo: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_txtConteudo_CAMPO',
-  dropdownModulo: 'ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcBackoffice1_CBBackOff_CAMPO',
+  dropdownModulo: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcBackoffice1_CBBackOff_CAMPO',
   optionsModulo: [
     'Todos',
     '009 - Corporate Ativo',
