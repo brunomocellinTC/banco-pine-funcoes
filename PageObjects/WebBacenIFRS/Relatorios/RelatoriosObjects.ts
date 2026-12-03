@@ -11,6 +11,7 @@ export const RelatoriosObjects = {
 
   // Modal - Pesquisar Empresa
   btnPesquisar: '#btnPesquisar',
+  tabelaPesquisa: 'table.jtable:visible',
   textIdEmpresa: '001',
   btnCancelar: '#btnCancelar',
   btnFechar: '#btnFechar',

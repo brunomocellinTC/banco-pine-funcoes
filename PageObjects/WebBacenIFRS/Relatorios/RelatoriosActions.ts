@@ -24,7 +24,8 @@ export class RelatoriosActions {
     await click(this.page, RelatoriosObjects.btnPesquisar);
   }
   async clicarIdEmpresa() {
-    await click(this.page, RelatoriosObjects.textIdEmpresa)
+    await click(this.page, this.page.locator(RelatoriosObjects.tabelaPesquisa)
+      .getByRole('link', { name: RelatoriosObjects.textIdEmpresa, exact: true }));
   }
   async cancelarBtnEmpresa() {
     await click(this.page, RelatoriosObjects.btnCancelar);
@@ -38,7 +39,8 @@ export class RelatoriosActions {
     await click(this.page, RelatoriosObjects.btnPesquisar);
   }
   async clicarIdProduto() {
-    await click(this.page, RelatoriosObjects.textIdProduto)
+    await click(this.page, this.page.locator(RelatoriosObjects.tabelaPesquisa)
+      .getByRole('link', { name: RelatoriosObjects.textIdProduto, exact: true }));
   }
   async cancelarBtnProduto() {
     await click(this.page, RelatoriosObjects.btnCancelar);
