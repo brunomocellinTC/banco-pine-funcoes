@@ -6,6 +6,7 @@ import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '.
 
 
 export class PreFehcmantoActions {
+private dataLrePreFechamento  = '';
 
   constructor(private readonly page: Page) { }
 
@@ -17,6 +18,19 @@ export class PreFehcmantoActions {
   }
   async clicarDropdownPreFechamentoContabli() {
     await click(this.page, PreFechamentoObjects.elDropdownPreFechamentoContabil);
+  }
+  async obterUltimaDataPreFechamento() {
+    this.dataPreFechamento = await getLocator(this.page, PreFechamentoObjects.elDataUltimoPreFechamento)
+      .innerText()
+    this.dataPreFechamento = this.dataPreFechamento.trim() - 1 day;
+    requireConfigured(this.dataPreFechamento, 'Valor Pago Calculado');
+    return this.dataPreFechamento;
+  }
+  async preecherDataPreFechamento() {
+    await fill(this.page, PreFechamentoObjects.inputDataPreFechametno, dataPreFechamento)
+  }
+  async exportarLogBtnPreFechamentoContabil() {
+    await click(this.page, ButtonsObjects.btnExportarLog);
   }
   async confimarBtnPreFechamentoContabil() {
     await click(this.page, ButtonsObjects.btnConfirmar);

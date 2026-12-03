@@ -14,5 +14,5 @@ export const PreFechamentoObjects = {
   elDropdownPreFechamentoContabil: '#WFCNTCORP_MTPFCONT_I',
   elDataUltimoPreFechamento: '#dtUltPreFechamento',
   inputDataPreFechametno: '#dtPreFechamento',
-  
+  textDataPreFechamneto: '' ,
 } as const;
