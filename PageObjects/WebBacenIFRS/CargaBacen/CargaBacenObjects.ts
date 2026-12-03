@@ -8,5 +8,6 @@ export const CargaBacenObjects = {
   // Page - Carga Bacen
   inputDataReferencia: '#DataRef',
   checkOpcaoCargaMensal: '#rbMensal',
+  checkSistemasSelecionados: 'input[type="checkbox"][name="SistemasSelecionados"]',
   
 } as const;

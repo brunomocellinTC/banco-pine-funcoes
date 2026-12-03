@@ -23,7 +23,11 @@ export class CargaBacenActions {
   // Page - Carga Bacen
 
   async checarTodosMenosAntecipacaoDeRecebiveis() {
-    
+    const sistemas = this.page.locator(CargaBacenObjects.checkSistemasSelecionados);
+    await sistemas.first().waitFor({ state: 'visible' });
+    for (const sistema of await sistemas.all()) {
+      await sistema.setChecked(await sistema.getAttribute('value') !== '800');
+    }
   }
   async exportarLogBtnCargaBacen() {
     await click(this.page, ButtonsObjects.btnExportarLog);
