@@ -16,8 +16,22 @@ export class RelatoriosActions {
 
   // Relatorio 3040
   async escolherDropdownRelatorio3040() {
+    await this.page.getByRole('link', { name: RelatoriosObjects.dropdownText3040, exact: true }).hover();
+  }
+  async escolherDropdownGerarInformacao() {
+    await this.page.getByRole('link', { name: RelatoriosObjects.dropdownTextGerarInformacao, exact: true }).hover();
+  }
+
+  // Relatorio 3044
+  async escolherDropdownRelatorio3044() {
     await this.page.getByRole('link', { name: RelatoriosObjects.dropdownTextIntegracoes, exact: true }).hover();
   }
+  async preencherDataFinal() {
+    await fill(this.page, RelatoriosObjects.inputDataFinal, RelatoriosObjects.textDataFinal)
+  }
+
+  // Relatorio 3050
+
 
   // Modal - Pesquisar Empresa
   async pesquisarBtnEmpresa() {
@@ -42,6 +56,9 @@ export class RelatoriosActions {
     await click(this.page, this.page.locator(RelatoriosObjects.tabelaPesquisa)
       .getByRole('link', { name: RelatoriosObjects.textIdProduto, exact: true }));
   }
+  async preencherProduto000() {
+    await fill(this.page, RelatoriosObjects.inputCodigoProduto, RelatoriosObjects.textCodigoProduto)
+  }
   async cancelarBtnProduto() {
     await click(this.page, RelatoriosObjects.btnCancelar);
   }
@@ -62,5 +79,7 @@ export class RelatoriosActions {
   async exportarLogBtnGerarRelatorio3040() {
     await click(this.page, RelatoriosObjects.btnExportarLog);
   }
+
+
 }
 
