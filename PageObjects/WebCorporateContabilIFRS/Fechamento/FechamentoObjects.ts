@@ -1,0 +1,19 @@
+// Seletores da home identificados no projeto.
+export const FechamentoObjects = {
+  // Page - Web Corporate Contabil IFRS
+  dropdownBackofficeAtivo: '#ValorSelecionado',
+  optionsBackofficeAtivo: [
+    'Corporate Ativo',
+    'Funcafé Ativo',
+    'Repasse ME Ativo',
+    'Repasse ME Passivo',
+    'Repasse BNDES Ativo',
+    'Repasse BNDES Passivo',
+  ],
+  textDropdownFechamento: 'Fechamento',
+  elDropdownFechamentoContabil: '#WFCNTCORP_MTFECONT_I',
+  elDataUltimoFechamento: '#dtUltFechamento',
+  inputDataFechametno: '#dtFechamento',
+  textDataFechamneto: '' ,
+  btnBaixarArquivo: '#btnBaixaArquivo',
+} as const;
