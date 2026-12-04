@@ -5,5 +5,6 @@ export const TabelasCorporativasObjects = {
   dropdownTextOpecational: 'Operacional',
   dropdownTextCotacoes: 'Cotações',
   dropdownTextIncluir: 'Incluir',
+  btnIncluirCotacoes: '#WFTABELAS_TBTBCOTA_I',
   textBackofficeAtivo: 'Tabelas WEB'
 } as const;

@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { TabelasCorporativasObjects } from './TabelasCorporativasObjects';
 import { type EnvironmentData } from '../../Scripts/environment';
 import { execArgv } from 'process';
-import { selectDropdown } from '../../Scripts/actions';
+import { click, selectDropdown } from '../../Scripts/actions';
 
 export class TabelasCorporativasActions {
   constructor(private readonly page: Page) { }
@@ -13,25 +13,17 @@ export class TabelasCorporativasActions {
 
   async clicarOperacionalDropdown() {
     await this.page
-      .getByText(TabelasCorporativasObjects.dropdownTextOpecational, { exact: true })
-      .click();
+      .getByRole('button', { name: TabelasCorporativasObjects.dropdownTextOpecational, exact: true })
+      .hover();
   }
 
   async clicarCotaçõesInDropdown() {
     await this.page
-      .locator(TabelasCorporativasObjects.liSelector)
-      .filter({ hasText: TabelasCorporativasObjects.dropdownTextOpecational })
-      .getByText(TabelasCorporativasObjects.dropdownTextCotacoes, { exact: true })
-      .click();
+      .getByRole('button', { name: TabelasCorporativasObjects.dropdownTextCotacoes, exact: true })
+      .hover();
   }
 
   async clicarIncluirInInDropdown() {
-    await this.page
-      .locator(TabelasCorporativasObjects.liSelector)
-      .filter({ hasText: TabelasCorporativasObjects.dropdownTextOpecational })
-      .locator(TabelasCorporativasObjects.liSelector)
-      .filter({ hasText: TabelasCorporativasObjects.dropdownTextCotacoes })
-      .getByText(TabelasCorporativasObjects.dropdownTextIncluir, { exact: true })
-      .click();
+    await click(this.page, TabelasCorporativasObjects.btnIncluirCotacoes);
   }
 }
