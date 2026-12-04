@@ -13,32 +13,29 @@ export class TabelasCorporativasActions {
   }
   // Modal - Pesquisa Cod Indexador
   async cancelarBtnCodIndexador() {
-    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .locator(InclusaoDeCotacoesObjects.btnCancelar));
+    await click(this.page, InclusaoDeCotacoesObjects.btnCancelar);
   }
   async fecharBtnCodIndexador() {
-    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .locator(InclusaoDeCotacoesObjects.btnFechar));
+    await click(this.page, InclusaoDeCotacoesObjects.btnFechar);
   }
-  async preencherCodIndexador(codigo: string) {
-    await fill(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .locator(InclusaoDeCotacoesObjects.inputPesquisaIndexador), codigo);
+  async preencherCodIndexador() {
+    await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.inputPesquisarCodIndexador)
+      .fill(InclusaoDeCotacoesObjects.idCodIndexador)
   }
   async pesquisarBtnCodIndexador() {
     await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
       .locator(InclusaoDeCotacoesObjects.btnPesquisar).click();
   }
-  async escolherCodIndexador(codigo: string) {
+  async escolherCodIndexador() {
     await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .getByRole('link', { name: codigo, exact: true }).click();
+      .getByRole('link', { name: InclusaoDeCotacoesObjects.idCodIndexador, exact: true }).click();
   }
   async clicarNextPageCodIndexador() {
-    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .locator(InclusaoDeCotacoesObjects.nextPageCodIndexador));
+    await click(this.page, InclusaoDeCotacoesObjects.nextPageCodIndexador);
   }
   async clicarUSCodIndexador() {
-    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
-      .locator(InclusaoDeCotacoesObjects.usCodIndexador));
+    await click(this.page, InclusaoDeCotacoesObjects.usCodIndexador);
   }
   // Page - Inclusao de Cotacaoes
   async confirmarBtnInclusaoCotacoes() {

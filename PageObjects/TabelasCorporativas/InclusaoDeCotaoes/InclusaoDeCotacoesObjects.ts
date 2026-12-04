@@ -10,7 +10,8 @@ export const InclusaoDeCotacoesObjects = {
 
   codIndexador: '#ctl00_Cph_txtCodigo_L_BB',
   framePesquisaIndexador: '#ctl00_Cph_pop1_frameAjuda',
-  inputPesquisaIndexador: '#ctl00_cph_E_TXTPESC_CAMPO',
+  inputPesquisarCodIndexador: 'input#ctl00_cph_E_TXTPESC_CAMPO',
+  idCodIndexador: '11',
   nextPageCodIndexador: '#ctl00_cph_GR_Resolt_ctl13_ctl02',
   usCodIndexador: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
 

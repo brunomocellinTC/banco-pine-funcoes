@@ -25,10 +25,10 @@ export class CotacaoWorkflow {
     });
     await etapa('pesquisa', '02 - Pesquisar indexador', async () => {
       await cotacao.clicarCodIndexador();
-      await cotacao.preencherCodIndexador(dados.indexador);
+      await cotacao.preencherCodIndexador();
       await cotacao.pesquisarBtnCodIndexador();
     });
-    await etapa('indexador', '03 - Selecionar indexador', () => cotacao.escolherCodIndexador(dados.indexador));
+    await etapa('indexador', '03 - Selecionar indexador', () => cotacao.escolherCodIndexador());
     await etapa('cadastro', '04 - Abrir cadastro da cotação', () => cotacao.confirmarBtnInclusaoCotacoes());
     await etapa('taxa', '05 - Informar taxa', () => cotacao.preencherTaxaIndiceCotacao(dados.taxa));
     await etapa('inclusao', '06 - Confirmar cotação e conferir alerta', () => cotacao.alertClicarOkCotacaoIncluida());
