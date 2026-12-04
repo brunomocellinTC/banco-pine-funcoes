@@ -1,5 +1,6 @@
 import { test, type Page } from '@playwright/test';
 import { PreFechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoActions';
+import { normalizarData } from '../Scripts/dates';
 
 export type ValidacoesPreFechamento = Record<'menu' | 'data' | 'processamento' | 'conferencia', (page: Page) => Promise<void>>;
 
@@ -37,7 +38,7 @@ export class PreFechamentoWorkflow {
     return test.step('04 - Reabrir e conferir último pré-fechamento', async () => {
       const acoes = await this.abrir();
       await validar(this.page);
-      const ultimaData = await acoes.obterUltimaDataPreFechamento();
+      const ultimaData = normalizarData(await acoes.obterUltimaDataPreFechamento());
       await acoes.voltarBtnPreFechamentoContabil();
       return { page: this.page, data, ultimaData };
     });

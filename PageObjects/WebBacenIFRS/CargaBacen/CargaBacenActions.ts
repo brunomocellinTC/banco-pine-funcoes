@@ -30,6 +30,16 @@ export class CargaBacenActions {
   async clicarOkRequisicao() {
     await click(this.page, CargaBacenObjects.btnOkRequisicao);
   }
+  async obterDatasUltimaCarga() {
+    const datas: Record<string, string> = {};
+    for (const sistema of await this.page.locator(CargaBacenObjects.checkSistemasSelecionados).all()) {
+      const codigo = await sistema.getAttribute('value');
+      const texto = await sistema.evaluate(elemento => elemento.closest('label')?.textContent || '');
+      const data = texto.match(/\d{2}\/\d{2}\/\d{4}/)?.[0];
+      if (codigo && data) datas[codigo] = data;
+    }
+    return datas;
+  }
 
   async checarTodosMenosAntecipacaoDeRecebiveis() {
     const sistemas = this.page.locator(CargaBacenObjects.checkSistemasSelecionados);

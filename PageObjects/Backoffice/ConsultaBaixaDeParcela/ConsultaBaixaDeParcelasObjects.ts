@@ -84,5 +84,11 @@ export const ConsultaBaixaDeParcelaObjects = {
   colunaMovimento: 'td:nth-child(8)',
   textControleParcela: '01',
   textTipoParcela: '<PREENCHER_TIPO_PARCELA>',
+  textTipoParcelaPorBaixa: [
+    '<PREENCHER_TRECHO_TIPO_BAIXA_NORMAL>',
+    '<PREENCHER_TRECHO_TIPO_DESCONTO_SEM_DIFERENCA>',
+    '<PREENCHER_TRECHO_TIPO_DESCONTO_COM_DIFERENCA>',
+    '<PREENCHER_TRECHO_TIPO_DESCONTO_RAP>',
+  ],
   textMovimentoParcela: '<PREENCHER_MOVIMENTO_PARCELA>',
 } as const;

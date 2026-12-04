@@ -27,6 +27,7 @@ export class CargaBacenWorkflow {
       await acoes.clicarOkRequisicao();
     });
     await test.step('04 - Aguardar conclusão da carga', () => validar.processamento(this.page));
-    return { page: this.page, dataReferencia };
+    const ultimasCargas = await acoes.obterDatasUltimaCarga();
+    return { page: this.page, dataReferencia, ultimasCargas };
   }
 }

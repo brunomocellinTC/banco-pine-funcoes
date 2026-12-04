@@ -2,7 +2,8 @@ import { type Page } from '@playwright/test';
 import { BaixaDePropostaObjects } from './BaixaDePropostaObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, getScope } from '../../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, getScope, readText } from '../../../Scripts/actions';
+import { normalizarData } from '../../../Scripts/dates';
 
 
 export class BaixaDePropostaActions {
@@ -78,6 +79,9 @@ export class BaixaDePropostaActions {
   }
   async preencherDataLiquidacao(data: string) {
     await fillDate(this.page, BaixaDePropostaObjects.inputDataLiquidacao, data)
+  }
+  async obterDataLiquidacao() {
+    return normalizarData(await readText(this.page, BaixaDePropostaObjects.inputDataLiquidacao));
   }
   async clicarRecebimento() {
     await click(this.page, BaixaDePropostaObjects.elRecebimento);

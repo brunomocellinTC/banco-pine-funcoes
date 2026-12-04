@@ -21,25 +21,33 @@ if (-not (Test-Path -LiteralPath 'Data/homologacao.fluxo.json')) {
 }
 ```
 
-Preencha `dataInicializacao` com DD/MM/AAAA. O arquivo contém valores e placeholders; não é uma massa pronta para executar o fluxo todo. Mantenha as credenciais no arquivo de ambiente já existente ou nas variáveis `FUNCAO_USUARIO` e `FUNCAO_SENHA`.
+`dataInicializacao` só é uma entrada quando o teste deve executar o CMD de inicialização. Com o CMD desativado, pode ficar vazia: a data efetiva é capturada em `DT SIST` na interface. Mantenha as credenciais no arquivo de ambiente já existente ou nas variáveis `FUNCAO_USUARIO` e `FUNCAO_SENHA`.
 
 Use os objetos `cotacao`, `proposta`, `inicializacao`, `baixas`, `preFechamento`, `fechamento`, `cargaBacen` e `relatorios` para variar os dados. As Actions recebem strings por parâmetro; não precisa mudar índices dos arrays nos arquivos Objects.
 
 `backoffice.ativo` controla a opção usada nas telas de baixa, consulta, pré-fechamento e fechamento. `backoffice.moduloConsulta` controla o filtro da consulta de cobrança. Mantenha essas opções coerentes com `inicializacao.codigoBackoffice`; o exemplo usa Corporate Ativo / 009.
 
-`baixas` é uma lista. Cada item define tipo, parcela, controle, valor pago, valor calculado esperado e Tipo/Movimento esperados. Pode incluir 001, 002, 003 e 004 com tipos de baixa diferentes, reaproveitando a mesma proposta criada pelo E2E. Isso cria baixas sequenciais na mesma operação, não propostas independentes para cada item. Para esperar Tipo ou Movimento vazio, use `""`.
+Os cenários de baixa são montados pelos arrays existentes em `BaixaDePropostaObjects`: a primeira parcela recebe o primeiro tipo, a segunda recebe o segundo e assim por diante. Com os arrays atuais, são quatro baixas na mesma proposta. Primeiro executa as quatro; somente depois consulta as quatro. `baixas: []` no JSON significa usar essas combinações, não desativar as baixas. Se precisar de um ajuste específico, cada posição da lista do JSON pode sobrescrever os dados daquela combinação; uma posição não altera as outras.
+
+O valor calculado e a data efetiva da liquidação são lidos antes de confirmar cada baixa e guardados no contexto. Não é necessário saber antecipadamente `valorPagoEsperado`; quando informado, ele habilita uma comparação adicional, sem tratar a própria captura como prova da fórmula financeira. A consulta compara Movimento com a data capturada daquela baixa. Tipo usa `conter` com o trecho correspondente de `textTipoParcelaPorBaixa` em `ConsultaBaixaDeParcelaObjects`. Enquanto o trecho estiver como placeholder, o teste registra essa comparação como pendente, mantendo a leitura. Nos testes de consulta isolada, sem uma baixa capturada nesta execução, Movimento também fica pendente se não houver uma expectativa explicitamente fornecida. Para esperar campo vazio, use `""`.
 
 `numeroProposta` é usado pelos testes isolados de baixa e consulta. No E2E com cadastro habilitado, o número vem do retorno do cadastro e substitui esse valor durante a execução. Não é gravado em arquivo nem compartilhado por variável global.
 
 ## Datas
 
-- Inicialização e liquidação: `dataInicializacao`.
-- Pré-fechamento e fechamento: D−1 em relação à inicialização, em dias corridos.
-- Carga Bacen: `cargaBacen.dataReferencia`; se estiver vazio, usa D−1.
-- Relatório 3040: último dia do mês de `relatorios.dataBase`; se vazio, usa o mês da inicialização.
-- Relatórios 3044/3050: a mesma `relatorios.dataBase` + 5 dias corridos, ajustando sábado/domingo para segunda-feira. Não soma cinco dias úteis e não inclui feriados. Uma data não é avançada novamente a partir do relatório anterior.
+- Inicialização: data capturada na interface do sistema selecionado, não uma referência fixa para todas as execuções.
+- Liquidação: usa a inicialização capturada; a data efetiva lida no campo da baixa é registrada por parcela.
+- Pré-fechamento: D−1 da inicialização capturada. Após processar, reabre a tela e guarda a última data efetivamente lida.
+- Fechamento: recebe a data conferida do pré-fechamento. Sem executar o pré-fechamento nessa execução, utiliza D−1 da inicialização capturada. Depois reabre e guarda a última data efetivamente lida.
+- Carga Bacen: recebe a última data conferida no fechamento. Em execução parcial, consulta o último fechamento na interface em vez de presumir que D−1 já tenha sido processado. Também registra as datas de última carga exibidas para cada código de sistema.
+- Relatório 3040: último dia do mês da referência usada na carga; sem executar carga, usa o último fechamento capturado.
+- Relatórios 3044/3050: a mesma referência capturada + 5 dias corridos, ajustando sábado/domingo para segunda-feira. Não soma cinco dias úteis e não inclui feriados. Uma data não é avançada novamente a partir do relatório anterior.
 
-As datas precisam ser compatíveis com a massa e o calendário do ambiente. O último dia do mês do 3040 não significa que o sistema já esteja fechado nessa referência. O prazo do primeiro vencimento aceita o ajuste do sistema para um valor maior ou igual ao informado.
+`Scripts/contextoFluxo.ts` guarda o estado por código de sistema e número de proposta. Cada proposta mantém sua data de inicialização e os registros individuais das baixas e consultas. Não há variável global nem persistência automática entre processos: os dados são propagados durante a execução. A execução atual trabalha com o sistema selecionado em `backoffice`; o contexto distingue sistemas e propostas sem misturar seus dados.
+
+Se houver um JSON copiado da versão anterior, `cargaBacen.dataReferencia` e `relatorios.dataBase` não são mais usados como fonte de datas. O fluxo utiliza as capturas do contexto.
+
+O último dia do mês do 3040 não significa que o sistema já esteja fechado nessa referência. O prazo do primeiro vencimento aceita o ajuste do sistema para um valor maior ou igual ao informado.
 
 ## O que ainda preencher
 
@@ -49,7 +57,7 @@ Preencha os textos de sucesso correspondentes no JSON do fluxo. O teste confere 
 
 Os modais de código financeiro, número da operação, recebimento e indexador têm seletores de iframe vazios nos Objects. Vazio significa conteúdo na página atual. Se o modal estiver num iframe, preencha o seletor correspondente. Não foi presumido um iframe que ainda não apareceu nas evidências.
 
-No E2E, a configuração das etapas habilitadas é conferida antes de criar propostas ou baixar parcelas. Um placeholder pendente gera erro de configuração; não vira aprovação silenciosa. Para trabalhar por partes, desabilite etapas no objeto `executar` e deixe `executar.relatorios` como `[]` quando não for gerar relatórios.
+No E2E, entradas necessárias e seletores de conclusão são conferidos antes de criar propostas ou baixar parcelas. Placeholders dessas configurações geram erro; dados que serão capturados não são exigidos antecipadamente. A comparação ainda desconhecida de Tipo é identificada como pendente, não como validação de negócio concluída. Para trabalhar por partes, desabilite etapas no objeto `executar` e deixe `executar.relatorios` como `[]` quando não for gerar relatórios.
 
 ## Executar
 
@@ -83,9 +91,9 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 1. Incluir cotação.
 2. Inicializar o sistema por CMD, se habilitado.
-3. Conferir a data de inicialização no Web Corporate Contábil IFRS.
+3. Capturar a data de inicialização no Web Corporate Contábil IFRS e abrir o contexto do sistema.
 4. Cadastrar, aprovar e consultar a proposta criada.
-5. Para cada item de `baixas`, realizar a baixa e consultar a mesma parcela/controle.
+5. Executar as quatro baixas na mesma proposta, combinando os arrays de parcela e tipo; depois consultar as quatro com os dados capturados individualmente.
 6. Realizar e conferir pré-fechamento.
 7. Realizar e conferir fechamento.
 8. Enviar a carga Bacen e esperar a conclusão.
@@ -93,7 +101,7 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 Os dados são passados por argumentos e retornos. Se uma etapa falhar, as seguintes não executam. As Actions de confirmação e aprovação alteram a massa do ambiente configurado.
 
-A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve estar previamente inicializado na data informada; o E2E confere essa data na interface. Para executar o comando, habilite `inicializacao.executar` e configure um diretório acessível pelo notebook e o executável. Não acessa servidor remoto por conta própria. Executa o `.exe` sem shell, com `INICIA`, `CODBACK` e `DTINICIA`. Se `limparErroAnterior` estiver ativo, remove somente `FIERRO.txt` desse diretório; erro de execução ou um novo arquivo de erro interrompe a etapa.
+A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve estar previamente inicializado; sua data real será capturada, sem exigir uma data antecipada no JSON. Para executar o comando, habilite `inicializacao.executar`, informe `dataInicializacao` como data solicitada e configure o diretório acessível pelo notebook e o executável. Depois do comando, a data é conferida e capturada na interface. Não acessa servidor remoto por conta própria. Executa o `.exe` sem shell, com `INICIA`, `CODBACK` e `DTINICIA`. Se `limparErroAnterior` estiver ativo, remove somente `FIERRO.txt` desse diretório; erro de execução ou um novo arquivo de erro interrompe a etapa.
 
 ## Pendências do roteiro
 

@@ -1,15 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { requireConfigured } from './environment';
 import { lerData, proximoDiaUtil, somarDias, ultimoDiaDoMes } from './dates';
+import { BaixaDePropostaObjects } from '../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
+import { ConsultaBaixaDeParcelaObjects } from '../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
 
 export type DadosBaixa = {
   tipo: string;
   parcela: string;
   controle: string;
   valorPago: string;
-  valorPagoEsperado: string;
-  tipoEsperado: string;
-  movimentoEsperado: string;
+  valorPagoEsperado?: string;
+  tipoEsperado?: string;
+  movimentoEsperado?: string;
 };
 
 export type DadosProcessamento = {
@@ -38,8 +40,8 @@ export type FluxoData = {
   baixas: DadosBaixa[];
   preFechamento: DadosProcessamento;
   fechamento: DadosProcessamento;
-  cargaBacen: DadosProcessamento & { dataReferencia: string; alertaRequisicao: string };
-  relatorios: { empresa: string; produto: string; codigoProduto: string; dataBase: string;
+  cargaBacen: DadosProcessamento & { alertaRequisicao: string };
+  relatorios: { empresa: string; produto: string; codigoProduto: string;
     '3040': DadosProcessamento; '3044': DadosProcessamento; '3050': DadosProcessamento };
   executar: { cotacao: boolean; proposta: boolean; baixa: boolean; preFechamento: boolean;
     fechamento: boolean; cargaBacen: boolean; relatorios: Array<'3040' | '3044' | '3050'> };
@@ -50,21 +52,48 @@ export function getFluxoData(): FluxoData {
   if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i.test(ambiente)) throw new Error('Nome de ambiente inválido.');
   const local = new URL(`../Data/${ambiente}.fluxo.json`, import.meta.url);
   const exemplo = new URL('../Data/fluxo.example.json', import.meta.url);
-  return JSON.parse(readFileSync(existsSync(local) ? local : exemplo, 'utf8').replace(/^\uFEFF/, ''));
+  const dados = JSON.parse(readFileSync(existsSync(local) ? local : exemplo, 'utf8').replace(/^\uFEFF/, ''));
+  return { ...dados, baixas: montarCenariosBaixa(dados.baixas) };
 }
 
-export function obterDatasFluxo(dados: FluxoData) {
-  const inicializacao = requireConfigured(dados.dataInicializacao, 'dataInicializacao nos dados do fluxo');
+// Uma combinação por posição: parcela 001/tipo 0, 002/tipo 1, 003/tipo 2, 004/tipo 3.
+export function montarCenariosBaixa(ajustes: Partial<DadosBaixa>[] = []): DadosBaixa[] {
+  const tipos = BaixaDePropostaObjects.optionsTipoDeBaixaArray;
+  const parcelas = BaixaDePropostaObjects.textInputParcela;
+  if (tipos.length !== parcelas.length) throw new Error('Cada tipo de baixa deve ter uma parcela correspondente no Objects.');
+  return tipos.map((tipo, indice) => {
+    const ajuste = { ...ajustes[indice] };
+    // Placeholders de um JSON antigo não substituem trechos já definidos no Objects.
+    for (const campo of ['tipoEsperado', 'movimentoEsperado', 'valorPagoEsperado'] as const) {
+      if (ajuste[campo]?.includes('<PREENCHER')) delete ajuste[campo];
+    }
+    return {
+      tipo,
+      parcela: parcelas[indice],
+      controle: ConsultaBaixaDeParcelaObjects.textControleParcela,
+      valorPago: BaixaDePropostaObjects.textValorPago,
+      tipoEsperado: ConsultaBaixaDeParcelaObjects.textTipoParcelaPorBaixa[indice],
+      ...ajuste,
+    };
+  });
+}
+
+export function obterDatasFluxo(dataCapturada: string) {
+  const inicializacao = requireConfigured(dataCapturada, 'data de inicialização capturada na interface');
   lerData(inicializacao);
-  const baseRelatorios = dados.relatorios.dataBase || inicializacao;
   return {
     inicializacao,
     liquidacao: inicializacao,
     preFechamento: somarDias(inicializacao, -1),
     fechamento: somarDias(inicializacao, -1),
-    cargaBacen: dados.cargaBacen.dataReferencia || somarDias(inicializacao, -1),
-    relatorio3040: ultimoDiaDoMes(baseRelatorios),
-    relatorio3044: proximoDiaUtil(somarDias(baseRelatorios, 5)),
-    relatorio3050: proximoDiaUtil(somarDias(baseRelatorios, 5)),
+  };
+}
+
+export function obterDatasRelatorios(dataReferenciaCapturada: string) {
+  lerData(dataReferenciaCapturada);
+  return {
+    relatorio3040: ultimoDiaDoMes(dataReferenciaCapturada),
+    relatorio3044: proximoDiaUtil(somarDias(dataReferenciaCapturada, 5)),
+    relatorio3050: proximoDiaUtil(somarDias(dataReferenciaCapturada, 5)),
   };
 }

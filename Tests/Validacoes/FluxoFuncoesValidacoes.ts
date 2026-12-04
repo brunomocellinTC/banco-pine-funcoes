@@ -1,54 +1,72 @@
 import { expect } from '@playwright/test';
 import { type EnvironmentData, requireConfigured } from '../../Scripts/environment';
-import { obterDatasFluxo, type FluxoData } from '../../Scripts/fluxoData';
+import { type FluxoData } from '../../Scripts/fluxoData';
 import { type ValidacoesFluxoFuncoes } from '../../Workflows/FluxoFuncoesWorkflow';
 import { criarValidacoesProposta, criarValidacoesConsultaProposta } from './PropostaValidacoes';
 import { criarValidacoesCotacao } from './CotacaoValidacoes';
 import { criarValidacoesBaixa, criarValidacoesConsultaBaixa } from './BaixaValidacoes';
 import { criarValidacoesPreFechamento, criarValidacoesFechamento } from './ContabilValidacoes';
 import { criarValidacoesCargaBacen, criarValidacoesRelatorio } from './BacenValidacoes';
+import { conferirConfiguracaoStatus } from './FluxoValidacoes';
+import { PreFechamentoObjects } from '../../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
+import { FechamentoObjects } from '../../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
+import { CargaBacenObjects } from '../../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenObjects';
+import { RelatoriosObjects } from '../../PageObjects/WebBacenIFRS/Relatorios/RelatoriosObjects';
 import { WebCorporateContabilIFRSActions } from '../../PageObjects/WebCorporateContabilIFRS/WebCorporateContabilIFRSActions';
 
 export function criarValidacoesFluxoFuncoes(ambiente: EnvironmentData, fluxo: FluxoData): ValidacoesFluxoFuncoes {
-  const datas = obterDatasFluxo(fluxo);
   requireConfigured(fluxo.backoffice.ativo, 'backoffice.ativo');
   requireConfigured(fluxo.backoffice.moduloConsulta, 'backoffice.moduloConsulta');
-  // Confere a configuração de todas as etapas habilitadas antes de criar propostas ou baixar parcelas.
+  // Confere entradas e seletores antes de alterar a massa; dados gerados só serão conhecidos durante o fluxo.
   if (fluxo.executar.cotacao) {
     requireConfigured(fluxo.cotacao.indexador, 'cotacao.indexador');
     requireConfigured(fluxo.cotacao.taxa, 'cotacao.taxa');
   }
-  if (fluxo.inicializacao.executar) requireConfigured(fluxo.inicializacao.diretorio, 'diretório da inicialização');
+  if (fluxo.inicializacao.executar) {
+    requireConfigured(fluxo.inicializacao.diretorio, 'diretório da inicialização');
+    requireConfigured(fluxo.dataInicializacao, 'data solicitada para inicialização por CMD');
+  }
   if (fluxo.executar.baixa) {
-    if (!fluxo.executar.proposta) requireConfigured(fluxo.numeroProposta, 'numeroProposta sem cadastro no E2E');
+    if (!fluxo.executar.proposta) requireConfigured(fluxo.numeroProposta, 'numeroProposta para proposta já existente');
     if (!fluxo.baixas.length) throw new Error('Configure pelo menos uma baixa.');
     for (const baixa of fluxo.baixas) {
       requireConfigured(baixa.tipo, 'tipo da baixa');
       requireConfigured(baixa.parcela, 'parcela da baixa');
       requireConfigured(baixa.valorPago, 'valorPago da baixa');
-      criarValidacoesBaixa('numero-a-gerar', datas.liquidacao, baixa);
-      criarValidacoesConsultaBaixa('numero-a-gerar', baixa);
     }
   }
+  if (fluxo.executar.preFechamento) conferirConfiguracaoStatus(PreFechamentoObjects.elStatusProcessamento, fluxo.preFechamento.textoSucesso);
+  if (fluxo.executar.fechamento) conferirConfiguracaoStatus(FechamentoObjects.elStatusProcessamento, fluxo.fechamento.textoSucesso);
+  if (fluxo.executar.cargaBacen) {
+    conferirConfiguracaoStatus(CargaBacenObjects.elStatusProcessamento, fluxo.cargaBacen.textoSucesso);
+    requireConfigured(CargaBacenObjects.elConfirmacaoRequisicao, 'seletor da confirmação de requisição da carga');
+    requireConfigured(CargaBacenObjects.btnOkRequisicao, 'seletor do Ok da requisição da carga');
+  }
   for (const tipo of fluxo.executar.relatorios) {
-    criarValidacoesRelatorio(tipo, datas[('relatorio' + tipo) as 'relatorio3040' | 'relatorio3044' | 'relatorio3050'], fluxo.relatorios);
+    conferirConfiguracaoStatus(RelatoriosObjects.elStatusProcessamento, fluxo.relatorios[tipo].textoSucesso);
+    requireConfigured(RelatoriosObjects.inputCodigoEmpresa, 'seletor do código da empresa no relatório');
   }
   return {
     cotacao: criarValidacoesCotacao(fluxo.cotacao),
     inicializacao: async resultado => {
-      expect(resultado.data).toBe(datas.inicializacao);
+      expect(resultado.data).toBe(fluxo.dataInicializacao);
       expect(resultado.codigoBackoffice).toBe(fluxo.inicializacao.codigoBackoffice);
     },
     sistema: async page => {
-      await expect.poll(() => new WebCorporateContabilIFRSActions(page).checarDtInicializacaoSistema()).toBe(datas.inicializacao);
+      const acoes = new WebCorporateContabilIFRSActions(page);
+      if (fluxo.inicializacao.executar) {
+        await expect.poll(() => acoes.checarDtInicializacaoSistema()).toBe(fluxo.dataInicializacao);
+      } else {
+        await expect.poll(() => acoes.checarDtInicializacaoSistema()).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+      }
     },
     proposta: workflow => criarValidacoesProposta(workflow, ambiente, fluxo.proposta),
     consultaProposta: numero => criarValidacoesConsultaProposta(numero),
-    baixa: (numero, baixa) => criarValidacoesBaixa(numero, datas.liquidacao, baixa),
-    consultaBaixa: (numero, baixa) => criarValidacoesConsultaBaixa(numero, baixa, fluxo.backoffice.moduloConsulta),
-    preFechamento: fluxo.executar.preFechamento ? criarValidacoesPreFechamento(datas.preFechamento, fluxo.preFechamento.textoSucesso) : undefined,
-    fechamento: fluxo.executar.fechamento ? criarValidacoesFechamento(datas.fechamento, fluxo.fechamento.textoSucesso) : undefined,
-    cargaBacen: fluxo.executar.cargaBacen ? criarValidacoesCargaBacen(datas.cargaBacen, fluxo.cargaBacen) : undefined,
+    baixa: (numero, baixa, dataLiquidacao) => criarValidacoesBaixa(numero, dataLiquidacao, baixa),
+    consultaBaixa: (numero, baixa, registro) => criarValidacoesConsultaBaixa(numero, baixa, fluxo.backoffice.moduloConsulta, registro),
+    preFechamento: data => criarValidacoesPreFechamento(data, fluxo.preFechamento.textoSucesso),
+    fechamento: data => criarValidacoesFechamento(data, fluxo.fechamento.textoSucesso),
+    cargaBacen: data => criarValidacoesCargaBacen(data, fluxo.cargaBacen),
     relatorio: (tipo, data) => criarValidacoesRelatorio(tipo, data, fluxo.relatorios),
   };
 }

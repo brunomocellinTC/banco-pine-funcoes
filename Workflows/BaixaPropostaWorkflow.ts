@@ -49,7 +49,9 @@ export class BaixaPropostaWorkflow {
       await baixa.calcularBtnBaixaParcela();
     });
     const valorPagoComparar = await baixa.obterValorPagoComparar();
+    const dataLiquidacaoCapturada = await baixa.obterDataLiquidacao();
     await etapa('baixa', '09 - Confirmar baixa e conferir alerta', () => baixa.alertClicarOkConfirmarBaixaParcela());
-    return { page: this.page, numeroProposta, parcela: dados.parcela, controle: dados.controle, valorPagoComparar, dataLiquidacao };
+    return { page: this.page, numeroProposta, parcela: dados.parcela, controle: dados.controle,
+      tipo: dados.tipo, valorPagoComparar, dataLiquidacao: dataLiquidacaoCapturada };
   }
 }

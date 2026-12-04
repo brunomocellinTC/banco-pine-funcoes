@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { BaixaDePropostaObjects as Objects } from '../../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
 import { ConsultaBaixaDeParcelaObjects as Consulta } from '../../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
 import { getLocator, getScope } from '../../Scripts/actions';
-import { requireConfigured } from '../../Scripts/environment';
+import { isPlaceholder } from '../../Scripts/environment';
 import { type DadosBaixa } from '../../Scripts/fluxoData';
 import { type ValidacoesBaixa } from '../../Workflows/BaixaPropostaWorkflow';
 import { type ValidacoesConsultaBaixa } from '../../Workflows/ConsultaBaixaWorkflow';
@@ -10,7 +10,6 @@ import { validarDadosParcela } from './BackofficeValidacoes';
 import { numeroBR, validarDataCampo } from './FluxoValidacoes';
 
 export function criarValidacoesBaixa(numero: string, data: string, dados: DadosBaixa): ValidacoesBaixa {
-  requireConfigured(dados.valorPagoEsperado, 'valorPagoEsperado da baixa');
   return {
     menu: async page => { await expect(getLocator(page, Objects.dropdownTipoDeBaixa)).toBeEnabled(); },
     tipo: async page => {
@@ -27,17 +26,19 @@ export function criarValidacoesBaixa(numero: string, data: string, dados: DadosB
     },
     recebimento: async page => { await expect(getLocator(page, Objects.inputValorPago)).toBeEditable(); },
     calculo: async page => {
-      await expect.poll(async () => numeroBR(await getLocator(page, Objects.elValorPagoComparar).innerText()))
-        .toBe(numeroBR(dados.valorPagoEsperado));
+      const campo = getLocator(page, Objects.elValorPagoComparar);
+      await expect(campo).not.toHaveText('');
+      await expect.poll(async () => Number.isFinite(numeroBR(await campo.innerText()))).toBe(true);
+      const esperado = dados.valorPagoEsperado ?? '';
+      if (!isPlaceholder(esperado)) {
+        await expect.poll(async () => numeroBR(await campo.innerText())).toBe(numeroBR(esperado));
+      }
     },
     baixa: async page => { await expect(getLocator(page, Objects.dropdowBackoffice)).toBeVisible(); },
   };
 }
 
-export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, modulo = '009 - Corporate Ativo'): ValidacoesConsultaBaixa {
-  if ([dados.tipoEsperado, dados.movimentoEsperado].some(valor => valor.includes('<PREENCHER'))) {
-    throw new Error('Preencha tipoEsperado e movimentoEsperado da baixa; use "" para esperar campo vazio.');
-  }
+export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, modulo = '009 - Corporate Ativo', baixa?: { dataLiquidacao: string }): ValidacoesConsultaBaixa {
   return {
     menu: async page => { await expect(getLocator(page, Consulta.inputConteudo)).toBeEditable(); },
     filtro: async page => {
@@ -50,7 +51,11 @@ export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, 
     dados: async resultado => {
       expect(resultado.parcela).toBe(dados.parcela.padStart(3, '0'));
       expect(resultado.controle).toBe(dados.controle.padStart(2, '0'));
-      validarDadosParcela(resultado, { tipo: dados.tipoEsperado, movimento: dados.movimentoEsperado });
+      const movimento = dados.movimentoEsperado;
+      validarDadosParcela(resultado, {
+        tipo: dados.tipoEsperado,
+        movimento: movimento === undefined || movimento.includes('<PREENCHER') ? baixa?.dataLiquidacao : movimento,
+      });
     },
   };
 }

@@ -1,5 +1,6 @@
 import { test, type Page } from '@playwright/test';
 import { FechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoActions';
+import { normalizarData } from '../Scripts/dates';
 
 export type ValidacoesFechamento = Record<'menu' | 'data' | 'processamento' | 'conferencia', (page: Page) => Promise<void>>;
 
@@ -37,7 +38,7 @@ export class FechamentoWorkflow {
     return test.step('04 - Reabrir e conferir último fechamento', async () => {
       const acoes = await this.abrir();
       await validar(this.page);
-      const ultimaData = await acoes.obterUltimaDataFechamento();
+      const ultimaData = normalizarData(await acoes.obterUltimaDataFechamento());
       await acoes.voltarBtnFechamentoContabil();
       return { page: this.page, data, ultimaData };
     });
