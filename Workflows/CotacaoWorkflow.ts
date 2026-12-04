@@ -25,6 +25,7 @@ export class CotacaoWorkflow {
     });
     await etapa('pesquisa', '02 - Pesquisar indexador', async () => {
       await cotacao.clicarCodIndexador();
+      await cotacao.preencherCodIndexador(dados.indexador);
       await cotacao.pesquisarBtnCodIndexador();
     });
     await etapa('indexador', '03 - Selecionar indexador', () => cotacao.escolherCodIndexador(dados.indexador));

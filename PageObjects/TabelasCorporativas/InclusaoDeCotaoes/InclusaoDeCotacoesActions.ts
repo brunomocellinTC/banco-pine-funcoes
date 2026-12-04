@@ -13,10 +13,16 @@ export class TabelasCorporativasActions {
   }
   // Modal - Pesquisa Cod Indexador
   async cancelarBtnCodIndexador() {
-    await click(this.page, InclusaoDeCotacoesObjects.btnCancelar);
+    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.btnCancelar));
   }
   async fecharBtnCodIndexador() {
-    await click(this.page, InclusaoDeCotacoesObjects.btnFechar);
+    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.btnFechar));
+  }
+  async preencherCodIndexador(codigo: string) {
+    await fill(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.inputPesquisaIndexador), codigo);
   }
   async pesquisarBtnCodIndexador() {
     await getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
@@ -27,10 +33,12 @@ export class TabelasCorporativasActions {
       .getByRole('link', { name: codigo, exact: true }).click();
   }
   async clicarNextPageCodIndexador() {
-    await click(this.page, InclusaoDeCotacoesObjects.nextPageCodIndexador);
+    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.nextPageCodIndexador));
   }
   async clicarUSCodIndexador() {
-    await click(this.page, InclusaoDeCotacoesObjects.usCodIndexador);
+    await click(this.page, getScope(this.page, InclusaoDeCotacoesObjects.framePesquisaIndexador)
+      .locator(InclusaoDeCotacoesObjects.usCodIndexador));
   }
   // Page - Inclusao de Cotacaoes
   async confirmarBtnInclusaoCotacoes() {

@@ -6,7 +6,7 @@
     "moduloConsulta": "009 - Corporate Ativo"
   },
   "cotacao": {
-    "indexador": "<PREENCHER_CODIGO_INDEXADOR>",
+    "indexador": "11",
     "taxa": "5,5754"
   },
   "proposta": {
