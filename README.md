@@ -90,6 +90,8 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 `test:backoffice` prepara as parcelas 001, 002, 003 e 004, uma por tipo na ordem do array dos Objects. Usa `backoffice.previa` (operação 7828, liquidação 27/11/2026 no exemplo), código financeiro 001, recebimento 00001 e valor pago 40000 dos Objects. Após calcular cada parcela, confere a decomposição de parcela em pago + desconto + saldo, a soma dos componentes com a linha Total, o total pago com o valor informado e a variação com o saldo negativo. Retorna pelo botão `bbVoltar_txt` e prepara a próxima parcela, inclusive voltando após a quarta. Não confirma baixas nem consulta registros que não foram gravados. Essa conferência aritmética não atesta a fórmula financeira de juros/descontos. O E2E conectado mantém a execução efetiva e a consulta posterior das quatro baixas.
 
+`test:consulta-baixa` consulta somente a parcela 001 / controle 01 da operação de `backoffice.consultaPrevia` (7830 no exemplo). A seleção da operação usa o texto exato do número, mesmo que a pesquisa também encontre números semelhantes, como 78302. Tipo e Movimento continuam sendo lidos das respectivas células, mas suas comparações estão bypassadas por `bypassarValidacaoTipoMovimento: true` em `ConsultaBaixaDeParcelasObjects.ts`. O bypass é registrado como anotação e também vale para as consultas chamadas no E2E; não pula a navegação, a leitura ou a seleção da parcela/controle. Depois de capturar os estados reais, preencha os valores esperados e mude o flag para `false`.
+
 `npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:e2e` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
 
 ## Cadeia E2E

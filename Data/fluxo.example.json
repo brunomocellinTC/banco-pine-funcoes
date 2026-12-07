@@ -3,6 +3,7 @@
   "numeroProposta": "<PREENCHER_PARA_TESTES_ISOLADOS>",
   "backoffice": {
     "previa": { "numeroProposta": "7828", "dataLiquidacao": "27/11/2026" },
+    "consultaPrevia": { "numeroProposta": "7830" },
     "ativo": "Corporate Ativo",
     "moduloConsulta": "009 - Corporate Ativo"
   },

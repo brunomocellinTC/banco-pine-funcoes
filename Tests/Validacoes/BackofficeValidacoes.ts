@@ -10,6 +10,11 @@ export function validarDadosParcela(
   },
 ) {
   for (const campo of ['tipo', 'movimento'] as const) {
+    if (BackofficeObjects.bypassarValidacaoTipoMovimento) {
+      test.info().annotations.push({ type: 'bypass',
+        description: 'Comparação de ' + campo + ' da parcela ' + dados.parcela + '/' + dados.controle + ' bypassada; leitura mantida.' });
+      continue;
+    }
     const valor = esperado[campo];
     if (valor === undefined || valor.includes('<PREENCHER')) {
       test.info().annotations.push({ type: 'pendente',

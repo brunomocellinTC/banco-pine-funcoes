@@ -99,7 +99,7 @@ export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, 
       await expect(getLocator(page, Consulta.dropdownModulo).locator('option:checked')).toHaveText(modulo);
       await expect(getLocator(page, Consulta.dropdownPesquisaDeContratos).locator('option:checked')).toHaveText('Todos');
     },
-    resultado: async page => { await expect(getLocator(page, Consulta.idPesquisaConsultaCobranca)).toHaveText(numero); },
+    resultado: async page => { await expect(getLocator(page, Consulta.tabelaOperacoes).getByRole('link', { name: numero, exact: true })).toBeVisible(); },
     parcelas: async page => { await expect(getLocator(page, Consulta.tabelaParcelas)).toBeVisible(); },
     dados: async resultado => {
       expect(resultado.parcela).toBe(dados.parcela.padStart(3, '0'));

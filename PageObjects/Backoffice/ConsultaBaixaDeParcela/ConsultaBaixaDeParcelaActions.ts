@@ -13,7 +13,7 @@ export class ConsultaBaixaDeParcelaActions {
   private valorPagoComparar = ''
   // Page - Backoffice - Consulta de Baixa de Proposta
   async escolherDropdownConsultas() {
-    await this.page.getByRole('link', { name: ConsultaBaixaDeParcelaObjects.textDropdownConsultas, exact: true }).hover();
+    await this.page.getByRole('button', { name: ConsultaBaixaDeParcelaObjects.textDropdownConsultas, exact: true }).hover();
   }
   async escolherDropdownConsultaDeCobranca() {
     await this.page.getByRole('link', { name: ConsultaBaixaDeParcelaObjects.textDropdownConsultaDeCobrancas, exact: true }).click();
@@ -37,7 +37,8 @@ export class ConsultaBaixaDeParcelaActions {
     await click(this.page, ConsultaBaixaDeParcelaObjects.btnPesquisar);
   }
   async clicarIdOperacao() {
-    await click(this.page, ConsultaBaixaDeParcelaObjects.idPesquisaConsultaCobranca);
+    await click(this.page, getLocator(this.page, ConsultaBaixaDeParcelaObjects.tabelaOperacoes)
+      .getByRole('link', { name: this.numeroProposta, exact: true }));
   }
   async clicarParcelasSideBar() {
     await click(this.page, ConsultaBaixaDeParcelaObjects.elParcelasSideBar);

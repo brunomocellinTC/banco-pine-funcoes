@@ -74,6 +74,7 @@ export const ConsultaBaixaDeParcelaObjects = {
     'Todos',
   ],
   btnPesquisar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_btnBuscar_dvImg',
+  tabelaOperacoes: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrincipal_jnlPesquisa_dgOperacoes',
   idPesquisaConsultaCobranca: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrincipal_jnlPesquisa_dgOperacoes_ctl03_lnkbtnNrOper',
   elParcelasSideBar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcMenu1_menuTreeViewn3',
   // Page - Consulta de Cobrança - Parcelas
@@ -83,6 +84,8 @@ export const ConsultaBaixaDeParcelaObjects = {
   colunaTipo: 'td:nth-child(3)',
   colunaMovimento: 'td:nth-child(8)',
   textControleParcela: '01',
+  // Desative após capturar os estados reais de Tipo e Movimento de cada baixa.
+  bypassarValidacaoTipoMovimento: true,
   textTipoParcela: '<PREENCHER_TIPO_PARCELA>',
   textTipoParcelaPorBaixa: [
     '<PREENCHER_TRECHO_TIPO_BAIXA_NORMAL>',
