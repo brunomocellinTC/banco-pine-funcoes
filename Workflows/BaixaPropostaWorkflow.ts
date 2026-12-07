@@ -4,13 +4,14 @@ import { type DadosBaixa } from '../Scripts/fluxoData';
 
 export type EtapaBaixa = 'menu' | 'tipo' | 'codigoFinanceiro' | 'pesquisaOperacao' | 'operacao' | 'parcela' | 'recebimento' | 'calculo' | 'baixa';
 export type ValidacoesBaixa = Record<EtapaBaixa, (page: Page) => Promise<void>>;
+export type ValidacoesPreviaBaixa = Omit<ValidacoesBaixa, 'baixa'>;
 
 export class BaixaPropostaWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
-  async executar(numeroProposta: string, dataLiquidacao: string, dados: DadosBaixa, validar: ValidacoesBaixa) {
+  async preparar(numeroProposta: string, dataLiquidacao: string, dados: DadosBaixa, validar: ValidacoesPreviaBaixa) {
     const baixa = new BaixaDePropostaActions(this.page);
-    const etapa = async (nome: EtapaBaixa, descricao: string, acao: () => Promise<unknown>) => {
+    const etapa = async (nome: keyof ValidacoesPreviaBaixa, descricao: string, acao: () => Promise<unknown>) => {
       await test.step(descricao, async () => {
         await acao();
         await validar[nome](this.page);
@@ -50,8 +51,32 @@ export class BaixaPropostaWorkflow {
     });
     const valorPagoComparar = await baixa.obterValorPagoComparar();
     const dataLiquidacaoCapturada = await baixa.obterDataLiquidacao();
-    await etapa('baixa', '09 - Confirmar baixa e conferir alerta', () => baixa.alertClicarOkConfirmarBaixaParcela());
+    const tabelaCalculo = await baixa.obterTabelaCalculo();
     return { page: this.page, numeroProposta, parcela: dados.parcela, controle: dados.controle,
-      tipo: dados.tipo, valorPagoComparar, dataLiquidacao: dataLiquidacaoCapturada };
+      tipo: dados.tipo, valorPagoComparar, dataLiquidacao: dataLiquidacaoCapturada, tabelaCalculo };
+  }
+
+  async prepararEmSequencia(numeroProposta: string, dataLiquidacao: string, cenarios: DadosBaixa[], validar: (dados: DadosBaixa) => ValidacoesPreviaBaixa) {
+    const resultados = [];
+    for (const dados of cenarios) {
+      const resultado = await test.step('Prévia da parcela ' + dados.parcela + ' - ' + dados.tipo + ', sem confirmar', async () => {
+        const resultado = await this.preparar(numeroProposta, dataLiquidacao, dados, validar(dados));
+        await test.step('09 - Voltar sem confirmar a baixa', async () => {
+          await new BaixaDePropostaActions(this.page).voltarBtnBaixaParcela();
+        });
+        return resultado;
+      });
+      resultados.push(resultado);
+    }
+    return resultados;
+  }
+
+  async executar(numeroProposta: string, dataLiquidacao: string, dados: DadosBaixa, validar: ValidacoesBaixa) {
+    const resultado = await this.preparar(numeroProposta, dataLiquidacao, dados, validar);
+    await test.step('09 - Confirmar baixa e conferir alerta', async () => {
+      await new BaixaDePropostaActions(this.page).alertClicarOkConfirmarBaixaParcela();
+      await validar.baixa(this.page);
+    });
+    return resultado;
   }
 }

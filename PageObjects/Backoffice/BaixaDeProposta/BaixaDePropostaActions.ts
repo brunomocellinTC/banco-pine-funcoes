@@ -17,7 +17,7 @@ export class BaixaDePropostaActions {
     await selectDropdown(this.page, BaixaDePropostaObjects.dropdowBackoffice, { label: ativo });
   }
   async escolherDropdownLancamentos() {
-    await this.page.getByRole('link', { name: BaixaDePropostaObjects.textDropdownLancamento, exact: true }).hover();
+    await this.page.getByRole('button', { name: BaixaDePropostaObjects.textDropdownLancamento.trim(), exact: true }).hover();
   }
   async clicarBaixaDeProposta() {
     await click(this.page, BaixaDePropostaObjects.optionBaixaDeProposta);
@@ -123,11 +123,18 @@ export class BaixaDePropostaActions {
     requireConfigured(this.valorPagoComparar, 'Valor Pago Calculado');
     return this.valorPagoComparar;
   }
+  async obterTabelaCalculo() {
+    return getLocator(this.page, BaixaDePropostaObjects.tabelaCalculo)
+      .locator(BaixaDePropostaObjects.linhasTabelaCalculo).evaluateAll(linhas => linhas
+        .map(linha => Array.from(linha.children).map(celula => (celula.querySelector('span')?.textContent || celula.textContent || '').trim()))
+        .filter(celulas => celulas.length === 5 && celulas[0])
+        .map(([nome, parcela, pago, desconto, saldo]) => ({ nome, parcela, pago, desconto, saldo })));
+  }
   async confimarBtnBaixaParcela() {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   async voltarBtnBaixaParcela() {
-    await click(this.page, ButtonsObjects.btnVoltar);
+    await click(this.page, BaixaDePropostaObjects.btnVoltar);
   }
   async alertClicarOkConfirmarBaixaParcela(acao = () => this.confimarBtnBaixaParcela()) {
     await alertCheck(this.page, BaixaDePropostaObjects.alertTextBaixaParcelaSucesso, acao);

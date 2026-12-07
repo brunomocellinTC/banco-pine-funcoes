@@ -37,7 +37,7 @@ export type DadosProposta = {
 export type FluxoData = {
   dataInicializacao: string;
   numeroProposta: string;
-  backoffice: { ativo: string; moduloConsulta: string };
+  backoffice: { ativo: string; moduloConsulta: string; previa?: { numeroProposta: string; dataLiquidacao: string } };
   cotacao: { indexador: string; taxa: string };
   proposta: DadosProposta;
   inicializacao: { executar: boolean; diretorio: string; executavel: string; codigoBackoffice: string; limparErroAnterior: boolean };

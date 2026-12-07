@@ -8,6 +8,59 @@ import { type ValidacoesBaixa } from '../../Workflows/BaixaPropostaWorkflow';
 import { type ValidacoesConsultaBaixa } from '../../Workflows/ConsultaBaixaWorkflow';
 import { validarDadosParcela } from './BackofficeValidacoes';
 import { numeroBR, validarDataCampo } from './FluxoValidacoes';
+import { BaixaDePropostaActions } from '../../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaActions';
+import { type ValidacoesPreviaBaixa } from '../../Workflows/BaixaPropostaWorkflow';
+
+type LinhaCalculo = { nome: string; parcela: string; pago: string; desconto: string; saldo: string };
+
+function centavos(valor: string): number {
+  if (!valor.trim()) return 0;
+  expect(valor, 'Valor monetário da tabela de cálculo').toMatch(/^-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}$/);
+  return Math.round(numeroBR(valor) * 100);
+}
+
+export function validarTabelaCalculo(linhas: LinhaCalculo[], valorPago: string) {
+  const total = linhas.find(linha => linha.nome === 'Total');
+  expect(total, 'Linha Total da tabela de cálculo').toBeDefined();
+  expect(centavos(total!.parcela), 'Valor total da parcela').toBeGreaterThan(0);
+  expect(centavos(total!.pago), 'Total pago deve corresponder ao valor informado').toBe(Math.round(numeroBR(valorPago) * 100));
+  for (const linha of linhas) {
+    expect(centavos(linha.pago) + centavos(linha.desconto) + centavos(linha.saldo),
+      'Pago + desconto + saldo da linha ' + linha.nome).toBe(centavos(linha.parcela));
+  }
+  const componentes = linhas.filter(linha => linha.nome !== 'Total' && linha.nome !== 'Total Curva');
+  expect(componentes.some(linha => linha.nome === 'Principal'), 'Componente Principal da tabela').toBe(true);
+  for (const coluna of ['parcela', 'pago', 'desconto', 'saldo'] as const) {
+    expect(componentes.reduce((soma, linha) => soma + centavos(linha[coluna]), 0),
+      'Soma dos componentes da coluna ' + coluna).toBe(centavos(total![coluna]));
+  }
+}
+
+export function criarValidacoesPreviaBaixa(numero: string, data: string, dados: DadosBaixa): ValidacoesPreviaBaixa {
+  const validar = criarValidacoesBaixa(numero, data, dados);
+  return {
+    ...validar,
+    codigoFinanceiro: async page => {
+      await expect(getLocator(page, Objects.inputCodigoFinanceiro)).toHaveValue('001');
+    },
+    operacao: async page => {
+      await validar.operacao(page);
+      await expect(getLocator(page, Objects.inputNumeroOperacao)).toHaveValue(numero);
+    },
+    recebimento: async page => {
+      await validar.recebimento(page);
+      await expect(getLocator(page, Objects.inputRecebimento)).toHaveValue(Objects.textRecebimentoNumero);
+    },
+    calculo: async page => {
+      await validar.calculo(page);
+      await expect.poll(async () => numeroBR(await getLocator(page, Objects.elTotalPago).innerText())).toBe(numeroBR(dados.valorPago));
+      const linhas = await new BaixaDePropostaActions(page).obterTabelaCalculo();
+      validarTabelaCalculo(linhas, dados.valorPago);
+      const total = linhas.find(linha => linha.nome === 'Total')!;
+      await expect.poll(async () => centavos(await getLocator(page, Objects.elVariacao).innerText()) + centavos(total.saldo)).toBe(0);
+    },
+  };
+}
 
 export function criarValidacoesBaixa(numero: string, data: string, dados: DadosBaixa): ValidacoesBaixa {
   return {

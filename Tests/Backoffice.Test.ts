@@ -1,31 +1,19 @@
 import { test } from './fixtures';
-import { requireConfigured } from '../Scripts/environment';
-import { associarProposta } from '../Scripts/contextoFluxo';
+import { expect } from '@playwright/test';
+import { montarCenariosBaixa } from '../Scripts/fluxoData';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
 import { BaixaPropostaWorkflow } from '../Workflows/BaixaPropostaWorkflow';
-import { ConsultaBaixaWorkflow } from '../Workflows/ConsultaBaixaWorkflow';
-import { criarValidacoesBaixa, criarValidacoesConsultaBaixa } from './Validacoes/BaixaValidacoes';
+import { criarValidacoesPreviaBaixa } from './Validacoes/BaixaValidacoes';
+import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
 
-test('Dar todas as baixas e depois consultar parcelas de proposta existente', { tag: ['@backoffice', '@baixa'] }, async ({ portal, ambiente, fluxo, sistema }) => {
-  test.setTimeout(TIMEOUT_BASE * Math.max(4, fluxo.baixas.length * 4));
-  const numero = requireConfigured(fluxo.numeroProposta, 'numeroProposta para teste isolado');
-  if (!fluxo.baixas.length) throw new Error('Configure pelo menos uma baixa no Objects.');
-  const proposta = associarProposta(sistema, numero);
-  for (const dados of fluxo.baixas) {
-    const validarBaixa = criarValidacoesBaixa(numero, sistema.datas.liquidacao, dados);
-    const page = await new HomeWorkflow(portal, ambiente).acessarModulo('backoffice');
-    const resultado = await new BaixaPropostaWorkflow(page, sistema.ativo).executar(numero, sistema.datas.liquidacao, dados, validarBaixa);
-    proposta.baixas.push({
-      dados, parcela: resultado.parcela, controle: resultado.controle, tipo: resultado.tipo,
-      valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao,
-    });
-  }
-  for (const registro of proposta.baixas) {
-    const validarConsulta = criarValidacoesConsultaBaixa(numero, registro.dados, fluxo.backoffice.moduloConsulta, registro);
-    const page = await new HomeWorkflow(portal, ambiente).acessarModulo('backoffice');
-    const consulta = await new ConsultaBaixaWorkflow(page, sistema.ativo, fluxo.backoffice.moduloConsulta)
-      .executar(numero, registro.parcela, registro.controle, validarConsulta);
-    registro.consulta = { parcela: consulta.parcela, controle: consulta.controle, tipo: consulta.tipo, movimento: consulta.movimento };
-  }
+test('Calcular quatro tipos de baixa nas parcelas 001 a 004, sem confirmar', { tag: ['@backoffice', '@baixa'] }, async ({ portal, ambiente, fluxo }) => {
+  test.setTimeout(TIMEOUT_BASE * 16);
+  const previa = fluxo.backoffice.previa ?? dadosExemplo.backoffice.previa;
+  const cenarios = montarCenariosBaixa();
+  const page = await new HomeWorkflow(portal, ambiente).acessarModulo('backoffice');
+  const resultados = await new BaixaPropostaWorkflow(page, fluxo.backoffice.ativo).prepararEmSequencia(
+    previa.numeroProposta, previa.dataLiquidacao, cenarios,
+    dados => criarValidacoesPreviaBaixa(previa.numeroProposta, previa.dataLiquidacao, dados));
+  expect(resultados.map(resultado => resultado.parcela)).toEqual(['001', '002', '003', '004']);
 });

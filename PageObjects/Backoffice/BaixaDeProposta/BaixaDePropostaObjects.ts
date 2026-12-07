@@ -18,9 +18,9 @@ export const BaixaDePropostaObjects = {
 
   // Modal - Pesquisar Codigo Financeiro
   codFinanceiro001: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
-  frameCodigoFinanceiro: '',
-  frameNumeroOperacao: '',
-  frameRecebimento: '',
+  frameCodigoFinanceiro: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popCodFinanc_panelAjuda iframe',
+  frameNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popOperacao_panelAjuda iframe',
+  frameRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popLocReceb_panelAjuda iframe',
 
   // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
   elNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbNrOper_L_BB',
@@ -39,6 +39,9 @@ export const BaixaDePropostaObjects = {
     '004',
   ],
   inputDataLiquidacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbDtLiquid_CAMPO',
+  inputCodigoFinanceiro: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbCodFinanc_CAMPO',
+  inputNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbNrOper_CAMPO',
+  inputRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbLocReceb_CAMPO',
   elRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbLocReceb_L_BB',
 
   // Modal - Pesquisar Recebimento
@@ -52,6 +55,11 @@ export const BaixaDePropostaObjects = {
   textValorPago: '40000',
   alertTextCalcularBaixaParcela: 'O conteúdo do campo Vlr.Pago: é de preenchimento obrigatório.',
   elValorPagoComparar: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbPrincPago',
+  elTotalPago: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalPago',
+  elVariacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbVlrVariacao',
+  tabelaCalculo: 'table:has(> tbody > tr > td > #ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalParc)',
+  linhasTabelaCalculo: 'tbody > tr',
+  btnVoltar: '#bbVoltar_txt',
   alertTextBaixaParcelaSucesso: 'Agendamento de Baixa concluído com Sucesso!',
 
   // Page - Consulta de Baixa de Parcelas
