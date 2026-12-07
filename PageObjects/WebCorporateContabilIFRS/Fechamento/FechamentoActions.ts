@@ -14,7 +14,7 @@ private dataFechamento  = '';
     await selectDropdown(this.page, FechamentoObjects.dropdownBackofficeAtivo, { label: ativo });
   }
   async escolherDropdownFechamento() {
-    await this.page.getByRole('link', { name: FechamentoObjects.textDropdownFechamento, exact: true }).hover();
+    await this.page.getByRole('button', { name: FechamentoObjects.textDropdownFechamento, exact: true }).hover();
   }
   async clicarDropdownFechamentoContabli() {
     await click(this.page, FechamentoObjects.elDropdownFechamentoContabil);
