@@ -12,7 +12,9 @@ export const AberturaContabilObjects = {
   ],
   textDropdownFechamento: 'Fechamento',
   elDropdownAberturaContabil: '#WFCNTCORP_MTABCONT_I',
+  pathAberturaContabil: '/Fechamento/AberturaContabil',
 
-  // Page - Abertura Contabil: pendente do HTML desta tela.
-  inputDataAberturaContabil: '<PREENCHER_SELETOR_DATA_ABERTURA_CONTABIL>',
+  // Page - Abertura Contabil: rótulo descrito no BDD-WCC-IFRS-003.
+  labelDataAberturaContabil: /^Abertura do dia\s*:?\s*$/i,
+  textBtnVoltar: 'Voltar',
 } as const;

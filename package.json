@@ -24,6 +24,7 @@
     "test:pre-fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @preFechamento",
     "test:contabil": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts",
     "test:fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @fechamento",
+    "test:abertura-contabil": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @aberturaContabil",
     "test:carga-bacen": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @cargaBacen",
     "test:relatorios": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorios",
     "test:3040": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3040",

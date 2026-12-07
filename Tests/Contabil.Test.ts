@@ -1,4 +1,4 @@
-import { test } from './fixtures';
+import { test, expect } from './fixtures';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
 import { PreFechamentoWorkflow } from '../Workflows/PreFechamentoWorkflow';
@@ -7,6 +7,8 @@ import { PreFechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Pr
 import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { validarDataCampo, validarUltimaData } from './Validacoes/FluxoValidacoes';
 import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import { AberturaContabilWorkflow } from '../Workflows/AberturaContabilWorkflow';
+import { AberturaContabilObjects } from '../PageObjects/WebCorporateContabilIFRS/aberturaContabil/AberturaContabilObjects';
 
 test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFechamento'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
@@ -34,4 +36,18 @@ test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] 
   await workflow.conferir(previa.ultimaDataAnterior,
     pagina => validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, previa.ultimaDataAnterior),
     '03 - Reabrir e conferir que o último fechamento permanece igual');
+});
+
+test('Conferir data da abertura contábil, sem confirmar', { tag: ['@aberturaContabil'] }, async ({ portal, ambiente, fluxo }) => {
+  test.setTimeout(TIMEOUT_BASE * 4);
+  const esperado = fluxo.aberturaContabil?.previa ?? dadosExemplo.aberturaContabil.previa;
+  const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
+  await new AberturaContabilWorkflow(page, fluxo.backoffice.ativo).preparar({
+    menu: async pagina => {
+      await expect(pagina).toHaveURL(url => url.pathname === AberturaContabilObjects.pathAberturaContabil);
+    },
+    data: async (pagina, data) => {
+      expect(data).toBe(esperado.data);
+    },
+  });
 });

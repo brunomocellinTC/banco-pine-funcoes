@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 
-// O material do fluxo ainda não descreve as telas e ações destes três pontos.
+// Pontos sem execução efetiva; a abertura contábil já tem prévia sem confirmar.
 test.fixme('Dar baixa automática de proposta - TODO', async () => {});
 test.fixme('Consultar baixa automática - TODO', async () => {});
-test.fixme('Abertura contábil - TODO', async () => {});
+test.fixme('Processar abertura contábil e refazer pré-fechamento/fechamento - TODO', async () => {});

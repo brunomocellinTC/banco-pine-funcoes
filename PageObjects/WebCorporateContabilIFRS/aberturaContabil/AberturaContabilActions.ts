@@ -20,6 +20,10 @@ export class AberturaContabilActions {
 
   // Page - Abertura Contabil
   async obterDataAberturaContabil() {
-    return normalizarData(await readText(this.page, AberturaContabilObjects.inputDataAberturaContabil));
+    const campo = this.page.getByLabel(AberturaContabilObjects.labelDataAberturaContabil);
+    return normalizarData(await readText(this.page, campo));
+  }
+  async voltarBtnAberturaContabil() {
+    await this.page.getByRole('button', { name: AberturaContabilObjects.textBtnVoltar, exact: true }).click();
   }
 }

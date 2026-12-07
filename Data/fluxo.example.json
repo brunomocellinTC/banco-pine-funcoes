@@ -44,6 +44,9 @@
     },
     "textoSucesso": "<PREENCHER_STATUS_FINAL_FECHAMENTO>"
   },
+  "aberturaContabil": {
+    "previa": { "data": "26/11/2026" }
+  },
   "cargaBacen": {
     "previa": { "dataReferencia": "30/11/2026" },
     "alertaRequisicao": "Requisição para processamento da Carga do Bacen realizada com sucesso!",
