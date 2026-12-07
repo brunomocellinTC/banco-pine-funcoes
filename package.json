@@ -22,6 +22,7 @@
     "test:backoffice": "node Scripts/run-env.mjs homologacao --project=edge Tests/Backoffice.Test.ts",
     "test:consulta-baixa": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConsultaBaixa.Test.ts",
     "test:pre-fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @preFechamento",
+    "test:contabil": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts",
     "test:fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @fechamento",
     "test:carga-bacen": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @cargaBacen",
     "test:relatorios": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorios",

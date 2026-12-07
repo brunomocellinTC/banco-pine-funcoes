@@ -29,9 +29,17 @@
   },
   "baixas": [],
   "preFechamento": {
+    "previa": {
+      "ultimaData": "26/01/2026",
+      "data": "30/11/2026"
+    },
     "textoSucesso": "<PREENCHER_STATUS_FINAL_PRE_FECHAMENTO>"
   },
   "fechamento": {
+    "previa": {
+      "ultimaData": "26/11/2026",
+      "data": "26/11/2026"
+    },
     "textoSucesso": "<PREENCHER_STATUS_FINAL_FECHAMENTO>"
   },
   "cargaBacen": {

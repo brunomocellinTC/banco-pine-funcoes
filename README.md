@@ -71,6 +71,7 @@ npm run test:sistema
 npm run test:proposta
 npm run test:backoffice
 npm run test:consulta-baixa
+npm run test:contabil
 npm run test:pre-fechamento
 npm run test:fechamento
 npm run test:carga-bacen
@@ -81,7 +82,7 @@ npm run test:relatorios
 npm run test:e2e
 ```
 
-Os comandos isolados de baixa/consulta usam uma proposta já existente. O de baixa realiza uma nova baixa; o de consulta apenas lê. Pré-fechamento e fechamento incluem a reabertura da tela para conferir a última data processada. A geração dos relatórios confere o processamento; o download e a validação do conteúdo do arquivo ainda não foram definidos no material.
+Os comandos isolados de baixa/consulta usam uma proposta já existente. O de baixa realiza uma nova baixa; o de consulta apenas lê. `test:pre-fechamento` e `test:fechamento` estão em prévia: apenas leem as datas, sem preencher os campos, clicar em Confirmar ou aceitar alertas. Comparam as datas exibidas com `preFechamento.previa` e `fechamento.previa`, depois reabrem para comparar a última data com a captura anterior. Na ausência desses objetos no JSON local, usam os valores de prévia de `fluxo.example.json`: pré-fechamento com última data 26/01/2026 e data 30/11/2026; fechamento com ambas em 26/11/2026. A leitura também funciona com os campos bloqueados. Não exigem datas de outra execução ou seletores de sucesso. `test:contabil` executa as duas prévias em sequência. Passar nessa prévia valida a navegação e a leitura, sem atestar conclusão do processamento. O E2E conectado mantém os workflows completos de processamento. A geração dos relatórios confere o processamento; o download e a validação do conteúdo do arquivo ainda não foram definidos no material.
 
 `npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:e2e` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
 

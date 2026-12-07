@@ -28,6 +28,9 @@ private dataPreFechamento  = '';
   async preecherDataPreFechamento(data: string = this.dataPreFechamento) {
     await fillDate(this.page, PreFechamentoObjects.inputDataPreFechametno, data)
   }
+  async obterDataPreFechamento() {
+    return readText(this.page, PreFechamentoObjects.inputDataPreFechametno);
+  }
   async exportarLogBtnPreFechamentoContabil() {
     await click(this.page, ButtonsObjects.btnExportarLog);
   }

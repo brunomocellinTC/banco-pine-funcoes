@@ -15,6 +15,19 @@ export class PreFechamentoWorkflow {
     return acoes;
   }
 
+  async preparar(validar: (page: Page, data: string) => Promise<void>) {
+    const { data, ultimaDataAnterior } = await test.step('01 - Abrir pré-fechamento e capturar datas da tela', async () => {
+      const acoes = await this.abrir();
+      const ultimaDataAnterior = normalizarData(await acoes.obterUltimaDataPreFechamento());
+      const data = normalizarData(await acoes.obterDataPreFechamento());
+      return { data, ultimaDataAnterior };
+    });
+    await test.step('02 - Conferir as datas exibidas, sem preencher ou confirmar pré-fechamento', async () => {
+      await validar(this.page, data);
+    });
+    return { page: this.page, data, ultimaDataAnterior };
+  }
+
   async executar(data: string, validar: ValidacoesPreFechamento) {
     const acoes = await test.step('01 - Abrir pré-fechamento contábil', async () => {
       const acoes = await this.abrir();
@@ -34,8 +47,8 @@ export class PreFechamentoWorkflow {
     return { ...resultado, ultimaDataAnterior };
   }
 
-  async conferir(data: string, validar: (page: Page) => Promise<void>) {
-    return test.step('04 - Reabrir e conferir último pré-fechamento', async () => {
+  async conferir(data: string, validar: (page: Page) => Promise<void>, etapa = '04 - Reabrir e conferir último pré-fechamento') {
+    return test.step(etapa, async () => {
       const acoes = await this.abrir();
       await validar(this.page);
       const ultimaData = normalizarData(await acoes.obterUltimaDataPreFechamento());

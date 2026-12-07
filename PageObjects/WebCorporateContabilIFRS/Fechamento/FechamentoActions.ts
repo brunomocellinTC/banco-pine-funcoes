@@ -28,6 +28,9 @@ private dataFechamento  = '';
   async echerDataFechamento(data: string = this.dataFechamento) {
     await fillDate(this.page, FechamentoObjects.inputDataFechametno, data)
   }
+  async obterDataFechamento() {
+    return readText(this.page, FechamentoObjects.inputDataFechametno);
+  }
   async exportarLogBtnFechamentoContabil() {
     await click(this.page, ButtonsObjects.btnExportarLog);
   }

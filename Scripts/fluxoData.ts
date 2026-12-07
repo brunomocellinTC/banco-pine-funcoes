@@ -18,6 +18,10 @@ export type DadosProcessamento = {
   textoSucesso: string;
 };
 
+export type DadosPreviaContabil = {
+  previa?: { ultimaData: string; data: string };
+};
+
 export type DadosProposta = {
   produto: string;
   porte: string;
@@ -38,8 +42,8 @@ export type FluxoData = {
   proposta: DadosProposta;
   inicializacao: { executar: boolean; diretorio: string; executavel: string; codigoBackoffice: string; limparErroAnterior: boolean };
   baixas: DadosBaixa[];
-  preFechamento: DadosProcessamento;
-  fechamento: DadosProcessamento;
+  preFechamento: DadosProcessamento & DadosPreviaContabil;
+  fechamento: DadosProcessamento & DadosPreviaContabil;
   cargaBacen: DadosProcessamento & { alertaRequisicao: string };
   relatorios: { empresa: string; produto: string; codigoProduto: string;
     '3040': DadosProcessamento; '3044': DadosProcessamento; '3050': DadosProcessamento };
