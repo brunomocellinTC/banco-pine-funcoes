@@ -49,6 +49,7 @@ export class PreFechamentoWorkflow {
 
   async conferir(data: string, validar: (page: Page) => Promise<void>, etapa = '04 - Reabrir e conferir último pré-fechamento') {
     return test.step(etapa, async () => {
+      await new PreFechamentoActions(this.page).voltarBtnPreFechamentoContabil();
       const acoes = await this.abrir();
       await validar(this.page);
       const ultimaData = normalizarData(await acoes.obterUltimaDataPreFechamento());

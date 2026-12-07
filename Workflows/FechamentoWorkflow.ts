@@ -49,6 +49,7 @@ export class FechamentoWorkflow {
 
   async conferir(data: string, validar: (page: Page) => Promise<void>, etapa = '04 - Reabrir e conferir último fechamento') {
     return test.step(etapa, async () => {
+      await new FechamentoActions(this.page).voltarBtnFechamentoContabil();
       const acoes = await this.abrir();
       await validar(this.page);
       const ultimaData = normalizarData(await acoes.obterUltimaDataFechamento());

@@ -14,6 +14,8 @@ export const PreFechamentoObjects = {
   elDropdownPreFechamentoContabil: '#WFCNTCORP_MTPFCONT_I',
   elDataUltimoPreFechamento: '#dtUltPreFechamento',
   inputDataPreFechametno: '#dtPreFechamento',
+  btnConfirmar: '#btnConfirmar',
+  btnVoltar: '#btnVoltar',
   elStatusProcessamento: '<PREENCHER_SELETOR_STATUS_PRE_FECHAMENTO>',
   textDataPreFechamneto: '' ,
 } as const;

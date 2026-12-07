@@ -35,10 +35,10 @@ private dataFechamento  = '';
     await click(this.page, ButtonsObjects.btnExportarLog);
   }
   async confimarBtnFechamentoContabil() {
-    await click(this.page, ButtonsObjects.btnConfirmar);
+    await click(this.page, FechamentoObjects.btnConfirmar);
   }
   async voltarBtnFechamentoContabil() {
-    await click(this.page, ButtonsObjects.btnVoltar);
+    await click(this.page, FechamentoObjects.btnVoltar);
   }
 
 }

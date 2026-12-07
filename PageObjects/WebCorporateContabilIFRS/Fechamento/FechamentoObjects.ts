@@ -14,6 +14,8 @@ export const FechamentoObjects = {
   elDropdownFechamentoContabil: '#WFCNTCORP_MTFECONT_I',
   elDataUltimoFechamento: '#dtUltFechamento',
   inputDataFechametno: '#dtFechamento',
+  btnConfirmar: '#btnConfirmar',
+  btnVoltar: '#btnVoltar',
   elStatusProcessamento: '<PREENCHER_SELETOR_STATUS_FECHAMENTO>',
   textDataFechamneto: '' ,
   btnBaixarArquivo: '#btnBaixaArquivo',

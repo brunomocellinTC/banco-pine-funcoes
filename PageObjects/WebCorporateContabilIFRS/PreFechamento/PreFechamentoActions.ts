@@ -35,10 +35,10 @@ private dataPreFechamento  = '';
     await click(this.page, ButtonsObjects.btnExportarLog);
   }
   async confimarBtnPreFechamentoContabil() {
-    await click(this.page, ButtonsObjects.btnConfirmar);
+    await click(this.page, PreFechamentoObjects.btnConfirmar);
   }
   async voltarBtnPreFechamentoContabil() {
-    await click(this.page, ButtonsObjects.btnVoltar);
+    await click(this.page, PreFechamentoObjects.btnVoltar);
   }
 
 }
