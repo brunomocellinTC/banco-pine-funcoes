@@ -5,15 +5,12 @@ import { getLocator } from '../../Scripts/actions';
 import { requireConfigured } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
 import { type ValidacoesCargaBacen } from '../../Workflows/CargaBacenWorkflow';
-import { type TipoRelatorio, type ValidacoesRelatorio } from '../../Workflows/RelatorioWorkflow';
+import { type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from '../../Workflows/RelatorioWorkflow';
 import { conferirConfiguracaoStatus, validarDataCampo, validarStatus } from './FluxoValidacoes';
 
-export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaBacen']): ValidacoesCargaBacen {
-  conferirConfiguracaoStatus(Carga.elStatusProcessamento, dados.textoSucesso);
-  requireConfigured(Carga.elConfirmacaoRequisicao, 'seletor da confirmação de requisição da carga');
-  requireConfigured(Carga.btnOkRequisicao, 'seletor do Ok da requisição da carga');
+export function criarValidacoesPreviaCargaBacen(data: string): Pick<ValidacoesCargaBacen, 'menu' | 'dados'> {
   return {
-    menu: async page => { await expect(getLocator(page, Carga.inputDataReferencia)).toBeEditable(); },
+    menu: async page => { await expect(getLocator(page, Carga.inputDataReferencia)).toBeVisible(); },
     dados: async page => {
       await validarDataCampo(page, Carga.inputDataReferencia, data);
       await expect(getLocator(page, Carga.checkOpcaoCargaMensal)).toBeChecked();
@@ -24,6 +21,15 @@ export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaB
         else await expect(sistema).toBeChecked();
       }
     },
+  };
+}
+
+export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaBacen']): ValidacoesCargaBacen {
+  conferirConfiguracaoStatus(Carga.elStatusProcessamento, dados.textoSucesso);
+  requireConfigured(Carga.elConfirmacaoRequisicao, 'seletor da confirmação de requisição da carga');
+  requireConfigured(Carga.btnOkRequisicao, 'seletor do Ok da requisição da carga');
+  return {
+    ...criarValidacoesPreviaCargaBacen(data),
     requisicao: async page => {
       await expect(getLocator(page, Carga.elConfirmacaoRequisicao)).toContainText(dados.alertaRequisicao);
     },
@@ -31,15 +37,30 @@ export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaB
   };
 }
 
+export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: DadosRelatorio): ValidacoesPreviaRelatorio {
+  const campo = tipo === '3040' ? Relatorio.inputDataReferencia
+    : tipo === '3044' ? Relatorio.inputDataFinal : Relatorio.inputFimReferencia;
+  return {
+    menu: async page => { await expect(getLocator(page, campo)).toBeEditable(); },
+    data: async page => {
+      await validarDataCampo(page, campo, dados.data);
+      if (tipo === '3044' && dados.dataInicial) {
+        await validarDataCampo(page, Relatorio.inputDataInicial, dados.dataInicial);
+      }
+      if (tipo === '3050') {
+        await validarDataCampo(page, Relatorio.inputInicioReferencia, dados.dataInicial ?? dados.data);
+      }
+    },
+    empresa: async page => { await expect(getLocator(page, Relatorio.inputCodigoEmpresa)).toHaveValue(dados.empresa); },
+    produto: async page => { await expect(getLocator(page, Relatorio.inputCodigoProduto)).toHaveValue(dados.codigoProduto ?? dados.produto); },
+  };
+}
+
 export function criarValidacoesRelatorio(tipo: TipoRelatorio, data: string, dados: FluxoData['relatorios']): ValidacoesRelatorio {
   conferirConfiguracaoStatus(Relatorio.elStatusProcessamento, dados[tipo].textoSucesso);
   requireConfigured(Relatorio.inputCodigoEmpresa, 'seletor do código da empresa no relatório');
-  const campo = tipo === '3040' ? Relatorio.inputDataReferencia : Relatorio.inputDataFinal;
   return {
-    menu: async page => { await expect(getLocator(page, campo)).toBeEditable(); },
-    data: async page => { await validarDataCampo(page, campo, data); },
-    empresa: async page => { await expect(getLocator(page, Relatorio.inputCodigoEmpresa)).toHaveValue(dados.empresa); },
-    produto: async page => { await expect(getLocator(page, Relatorio.inputCodigoProduto)).toHaveValue(dados.codigoProduto); },
+    ...criarValidacoesPreviaRelatorio(tipo, { ...dados, data }),
     processamento: async page => { await validarStatus(page, Relatorio.elStatusProcessamento, dados[tipo].textoSucesso); },
   };
 }

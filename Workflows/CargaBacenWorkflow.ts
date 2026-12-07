@@ -7,7 +7,7 @@ export type ValidacoesCargaBacen = Record<EtapaCargaBacen, (page: Page) => Promi
 export class CargaBacenWorkflow {
   constructor(private readonly page: Page) { }
 
-  async executar(dataReferencia: string, validar: ValidacoesCargaBacen) {
+  async preparar(dataReferencia: string, validar: Pick<ValidacoesCargaBacen, 'menu' | 'dados'>, somenteConferirData = false) {
     const acoes = new CargaBacenActions(this.page);
     await test.step('01 - Abrir processamento da Carga Bacen', async () => {
       await acoes.escolherDropdownProcessamento();
@@ -16,11 +16,17 @@ export class CargaBacenWorkflow {
       await validar.menu(this.page);
     });
     await test.step('02 - Informar referência, carga mensal e sistemas', async () => {
-      await acoes.preencherDataReferencia(dataReferencia);
+      if (!somenteConferirData) await acoes.preencherDataReferencia(dataReferencia);
       await acoes.escolherCargaMensal();
       await acoes.checarTodosMenosAntecipacaoDeRecebiveis();
       await validar.dados(this.page);
     });
+    return { page: this.page, dataReferencia };
+  }
+
+  async executar(dataReferencia: string, validar: ValidacoesCargaBacen) {
+    await this.preparar(dataReferencia, validar);
+    const acoes = new CargaBacenActions(this.page);
     await test.step('03 - Confirmar requisição de carga', async () => {
       await acoes.confimarBtnCargaBacen();
       await validar.requisicao(this.page);

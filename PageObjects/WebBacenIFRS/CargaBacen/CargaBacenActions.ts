@@ -11,13 +11,13 @@ export class CargaBacenActions {
   constructor(private readonly page: Page) { }
   // Page - Web Bacen IFRS
   async escolherDropdownProcessamento() {
-    await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextProcessamento, exact: true }).hover();
+    await this.page.getByRole('button', { name: CargaBacenObjects.dropdownTextProcessamento, exact: true }).hover();
   }
   async escolherDropdownCargaBacen() {
-    await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextCargaBacen, exact: true }).hover();
+    await this.page.getByRole('button', { name: CargaBacenObjects.dropdownTextCargaBacen.trim(), exact: true }).hover();
   }
   async escolherDropdownProcessar() {
-    await this.page.getByRole('link', { name: CargaBacenObjects.dropdownTextProcessar, exact: true }).click();
+    await click(this.page, CargaBacenObjects.elProcessarCargaBacen);
   }
 
   // Page - Carga Bacen
@@ -52,13 +52,13 @@ export class CargaBacenActions {
     await click(this.page, ButtonsObjects.btnExportarLog);
   }
   async confimarBtnCargaBacen() {
-    await click(this.page, ButtonsObjects.btnConfirmar);
+    await click(this.page, CargaBacenObjects.btnConfirmar);
   }
   async voltarBtnCargaBacen() {
-    await click(this.page, ButtonsObjects.btnVoltar);
+    await click(this.page, CargaBacenObjects.btnVoltar);
   }
   async cancelarBtnCargaBacen() {
-    await click(this.page, ButtonsObjects.btnCancelar);
+    await click(this.page, CargaBacenObjects.btnCancelar);
   }
 }
 

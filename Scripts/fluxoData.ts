@@ -44,9 +44,11 @@ export type FluxoData = {
   baixas: DadosBaixa[];
   preFechamento: DadosProcessamento & DadosPreviaContabil;
   fechamento: DadosProcessamento & DadosPreviaContabil;
-  cargaBacen: DadosProcessamento & { alertaRequisicao: string };
+  cargaBacen: DadosProcessamento & { alertaRequisicao: string; previa?: { dataReferencia: string } };
   relatorios: { empresa: string; produto: string; codigoProduto: string;
-    '3040': DadosProcessamento; '3044': DadosProcessamento; '3050': DadosProcessamento };
+    '3040': DadosProcessamento & { previa?: { data: string; dataInicial?: string } };
+    '3044': DadosProcessamento & { previa?: { data: string; dataInicial?: string } };
+    '3050': DadosProcessamento & { previa?: { data: string; dataInicial?: string } } };
   executar: { cotacao: boolean; proposta: boolean; baixa: boolean; preFechamento: boolean;
     fechamento: boolean; cargaBacen: boolean; relatorios: Array<'3040' | '3044' | '3050'> };
 };
