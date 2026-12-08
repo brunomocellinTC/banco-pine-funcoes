@@ -4,96 +4,41 @@ export const BaixaAutomaticaObjects = {
   dropdowBackoffice: '#ValorSelecionado',
   optionBackoffice: 'Corporate Ativo',
   textDropdownLancamento: 'Lançamentos ',
-  optionBaixaDeProposta: '#WFMTATIDC_MBBXAPREME',
+  optionBaixaAutomatica: '#WFMTATIDC_MBBXPARCAU',
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  dropdownTipoDeBaixa: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_CBTpBaixa_CAMPO',
-  optionsTipoDeBaixaArray: [
-    'Baixa Normal',
-    'Baixa com Desconto SEM Diferença',
-    'Baixa com Desconto COM Diferença',
-    'Baixa Antecipada com Desconto de Rap',
-  ],
-  elCodigoFinanceiro: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbCodFinanc_L_BB',
+  // Page - Baixa de Parcelas Automática
+  inputDataInicial: '#ctl00_Cph_jnlPrincipal_jnlBaixaDeParcelas_txtDataInicial_CAMPO',
+  textDataInicial: '',
+  inputDataFinal: '#ctl00_Cph_jnlPrincipal_jnlBaixaDeParcelas_txtDataFinal_CAMPO',
+  textDataFinal: '',
+  inputDataLancamento: '#ctl00_Cph_jnlPrincipal_jnlBaixaDeParcelas_txtDataDeLancamento_CAMPO',
+  textDataLancamento: '',
+  dropdownTipoDeOrigem: '#ctl00_Cph_jnlPrincipal_jnlBaixaDeParcelas_cbTipoDeOrigem_CAMPO',
+  optionText1Agenda: '1 - Agencia',
+  elAgencia: '#ctl00_Cph_jnlPrincipal_jnlBaixaDeParcelas_txtCodigoDaOrigem_L_BB',
 
-  // Modal - Pesquisar Codigo Financeiro
-  codFinanceiro001: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
-  frameCodigoFinanceiro: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popCodFinanc_panelAjuda iframe',
-  frameNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popOperacao_panelAjuda iframe',
-  frameRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_popLocReceb_panelAjuda iframe',
+  // Modal - Pesquisa Agencia
+  checkCodigo: '#ctl00_cph_RB_tppesq_0',
+  inputCodigo: '#ctl00_cph_E_TXTPESC_CAMPO',
+  textCodigoOrigem: '000019',
+  idCodigoOrigem000019: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  elNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbNrOper_L_BB',
+  // Page - Baixa de Parcelas Automática - Backoffice: Corporate Ativo
+  btnBuscarParcelas: '#btnBuscarParcelas_txt',
+  checkParcelaABaixar: '#ctl00_Cph_jnlPrincipal_jnlParcelas_grdParcelas_ctl02_chbItem',
+  elHistoricoFinanceiroCodigo: '#ctl00_Cph_jnlPrincipal_jnlPagamento_txtCodigoDoHistoricoFinanceiro_L_BB',
 
-  // Modal - Pesquisar Numero da Operacao
-  checkNumeroProposta: '#ctl00_cph_RB_tppesq_3',
-  inputNumeroPoposta: '#ctl00_cph_E_TXTPESC_CAMPO',
-  clicarNumeroProposta: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
+  // Modal - Pesquisa
+  textCodigoHistoricoFinanceiro: '316',
+  idCodigoHistoricoFinanceiro: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ative
-  inputParcela: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbParc_CAMPO',
-  textInputParcela: [
-    '001',
-    '002',
-    '003',
-    '004',
-  ],
-  inputDataLiquidacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbDtLiquid_CAMPO',
-  inputCodigoFinanceiro: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbCodFinanc_CAMPO',
-  inputNumeroOperacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbNrOper_CAMPO',
-  inputRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbLocReceb_CAMPO',
-  elRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbLocReceb_L_BB',
+  // Page - Baixa de Parcelas Automática - Backoffice: Corporate Ativo
+  elCodigoLocalRecebimento: '#ctl00_Cph_jnlPrincipal_jnlPagamento_txtCodigoDoLocalDeRecebimento_CAMPO',
 
-  // Modal - Pesquisar Recebimento
-  inputRecebimentoNumero: '#ctl00_cph_E_TXTPESC_CAMPO',
-  recebimentoNumero: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
-  textRecebimentoNumero: '00001',
-  recebimentoNumero00001: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
+  // Modal - Pesquisa
+  textCodigoLocalRecebimento: '00001',
+  idCodigoLocalRecebimento: '#ctl00_cph_GR_Resolt_ctl02_lnkCodigo',
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  inputValorPago: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_tbVlrPago_CAMPO',
-  textValorPago: '40000',
-  alertTextCalcularBaixaParcela: 'O conteúdo do campo Vlr.Pago: é de preenchimento obrigatório.',
-  elValorPagoComparar: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbPrincPago',
-  elTotalPago: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalPago',
-  elVariacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbVlrVariacao',
-  tabelaCalculo: 'table:has(> tbody > tr > td > #ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalParc)',
-  linhasTabelaCalculo: 'tbody > tr',
-  btnVoltar: '#bbVoltar_txt',
-  alertTextBaixaParcelaSucesso: 'Agendamento de Baixa concluído com Sucesso!',
+  alertTextConfirmarBaixaAutomaticaParcelas: 'Agendamento de baixa concluído com sucesso.',
 
-  // Page - Consulta de Baixa de Parcelas
-  textDropdownConsultas: 'Consultas',
-  textDropdownConsultaDeCobrancas: 'Consulta de Cobrança',
-  dropdownTipoPesquisa: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_cbTipoConsulta_CAMPO',
-  optionTextTipoNumeroOperacao: 'Número de Operação',
-  inputConteudo: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_txtConteudo_CAMPO',
-  dropdownModulo: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcBackoffice1_CBBackOff_CAMPO',
-  optionsModulo: [
-    'Todos',
-    '009 - Corporate Ativo',
-    '015 - Repasse BNDES Ativo',
-    '016 - Repasse BNDES Passivo',
-    '017 - Repasse ME Ativo',
-    '018 - Repasse ME Passivo',
-    '038 - Funcafé Ativo',
-  ],
-  dropdownPesquisaDeContratos: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_cbConsultaLiquida_CAMPO',
-  optionsPesquisaDeContratos: [
-    'Abertos',
-    'Liquidados',
-    'Todos',
-  ],
-  btnPesquisar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_btnBuscar_dvImg',
-  idPesquisaConsultaCobranca: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrincipal_jnlPesquisa_dgOperacoes_ctl03_lnkbtnNrOper',
-  elParcelasSideBar: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_UcMenu1_menuTreeViewn3',
-  // Page - Consulta de Cobrança - Parcelas
-  tabelaParcelas: '#ctl00_ctl00_Cph_jnlPrincipal_jnlConsulta_CPHConteudo_jnlPrinc_jnl2_UcParcelas_gvParcelas',
-  colunaParcela: 'td:nth-child(1)',
-  colunaControle: 'td:nth-child(2)',
-  colunaTipo: 'td:nth-child(3)',
-  colunaMovimento: 'td:nth-child(8)',
-  textControleParcela: '01',
-  textTipoParcela: '<PREENCHER_TIPO_PARCELA>',
-  textMovimentoParcela: '<PREENCHER_MOVIMENTO_PARCELA>',
 } as const;

@@ -13,131 +13,118 @@ export class BaixaDePropostaActions {
   private valorPagoComparar = ''
 
   // Page - Backoffice
-  async escolherTipoAtivo(ativo: string = BaixaDePropostaObjects.optionBackoffice) {
-    await selectDropdown(this.page, BaixaDePropostaObjects.dropdowBackoffice, { label: ativo });
+  async escolherTipoAtivo(ativo: string = BaixaAutomaticaObjects.optionBackoffice) {
+    await selectDropdown(this.page, BaixaAutomaticaObjects.dropdowBackoffice, { label: ativo });
   }
   async escolherDropdownLancamentos() {
-    await this.page.getByRole('button', { name: BaixaDePropostaObjects.textDropdownLancamento.trim(), exact: true }).hover();
+    await this.page.getByRole('button', { name: BaixaAutomaticaObjects.textDropdownLancamento.trim(), exact: true }).hover();
   }
   async clicarBaixaDeProposta() {
-    await click(this.page, BaixaDePropostaObjects.optionBaixaDeProposta);
+    await click(this.page, BaixaAutomaticaObjects.optionBaixaAutomatica);
   }
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  async escolherTipoDeBaixa(tipo: string = BaixaDePropostaObjects.optionsTipoDeBaixaArray[0]) {
-    await selectDropdown(this.page, BaixaDePropostaObjects.dropdownTipoDeBaixa, { label: tipo });
+  // Page - Baixa de Parcelas Automática
+  async preencherDataInicial() {
+    await fill(this.page, BaixaAutomaticaObjects.inputDataInicial, BaixaAutomaticaObjects.textDataInicial)
+  }
+  async preencherDataFinal() {
+    await fill(this.page, BaixaAutomaticaObjects.inputDataFinal, BaixaAutomaticaObjects.textDataFinal)
+  }
+  async preencherDataDeLancamento() {
+    await fill(this.page, BaixaAutomaticaObjects.inputDataLancamento, BaixaAutomaticaObjects.textDataLancamento)
+  }
+  async escolherTipoDeOrigem() {
+    await selectDropdown(this.page, BaixaAutomaticaObjects.dropdownTipoDeOrigem, { label: BaixaAutomaticaObjects.optionText1Agenda });
+  }
+  async clicarAgencia() {
+    await click(this.page, BaixaAutomaticaObjects.elAgencia);
   }
 
-  async clicarCodigoFinanceiro() {
-    await click(this.page, BaixaDePropostaObjects.elCodigoFinanceiro);
+  // Modal - Pesquisa Agencia
+  async clicarCheckCodigoOrigem() {
+    await click(this.page, BaixaAutomaticaObjects.checkCodigo);
   }
-
-  // Modal - Pesquisa Codigo Financeiro
-  async pesquisarBtnCodigoFinanceiro() {
-    await getScope(this.page, BaixaDePropostaObjects.frameCodigoFinanceiro).locator(ButtonsObjects.btnPesquisar).click();
+  async preencherCodigoOrigem() {
+    await fill(this.page, BaixaAutomaticaObjects.inputCodigo, BaixaAutomaticaObjects.textCodigoOrigem)
   }
-  async cancelarBtnCodigoFinanceiro() {
+  async pesquisarBtnPesquisaCodigoOrigem() {
+    await click(this.page, ButtonsObjects.btnPesquisar);
+  }
+  async clicarIdCodigoOrigem() {
+    await click(this.page, BaixaAutomaticaObjects.idCodigoOrigem000019);
+  }
+  async cancelarBtnPesquisaCodigoOrigem() {
     await click(this.page, ButtonsObjects.btnCancelar);
   }
-  async fecharBtnCodigoFinanceiro() {
-    await click(this.page, ButtonsObjects.btnFechar);
-  }
-  async clicarCodigoFinanceiro001() {
-    await getScope(this.page, BaixaDePropostaObjects.frameCodigoFinanceiro).locator(BaixaDePropostaObjects.codFinanceiro001).click();
-  }
-
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  async clicarNumeroOperacao() {
-    await click(this.page, BaixaDePropostaObjects.elNumeroOperacao);
-  }
-
-  // Modal - Pesquisa Numero Operacao
-  async escolherCheckNumeroProposta() {
-    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.checkNumeroProposta).check();
-  }
-  async preencherNumeroProposta(numeroProposta: string = this.numeroProposta) {
-    this.numeroProposta = requireConfigured(numeroProposta, 'número da proposta na baixa');
-    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.inputNumeroPoposta).fill(this.numeroProposta)
-  }
-  async pesquisarBtnNumeroProposta() {
-    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(ButtonsObjects.btnPesquisar).click();
-  }
-  async clicarResultadoNumeroProposta() {
-    await getScope(this.page, BaixaDePropostaObjects.frameNumeroOperacao).locator(BaixaDePropostaObjects.clicarNumeroProposta).click();
-  }
-  async cancelarBtnNumeroProposta() {
-    await click(this.page, ButtonsObjects.btnCancelar);
-  }
-  async fecharBtnNumeroProposta() {
+  async fecharBtnPesquisaCodigoOrigem() {
     await click(this.page, ButtonsObjects.btnFechar);
   }
 
-  // Page - Baixa de parcelas - Backoffice: Corporate Ativo
-  async preencherNumeroParcela(parcela: string = BaixaDePropostaObjects.textInputParcela[0]) {
-    await fill(this.page, BaixaDePropostaObjects.inputParcela, parcela)
-    await pressTab(this.page, BaixaDePropostaObjects.inputParcela);
+  // Page - Baixa de Parcelas Automática - Backoffice: Corporate Ativo
+  async pesquisarBtnBuscarParcelas() {
+    await click(this.page, BaixaAutomaticaObjects.btnBuscarParcelas);
   }
-  async preencherDataLiquidacao(data: string) {
-    await fillDate(this.page, BaixaDePropostaObjects.inputDataLiquidacao, data)
+  async marcarParcelaABaixar() {
+    await click(this.page, BaixaAutomaticaObjects.checkParcelaABaixar);
   }
-  async obterDataLiquidacao() {
-    return normalizarData(await readText(this.page, BaixaDePropostaObjects.inputDataLiquidacao));
-  }
-  async clicarRecebimento() {
-    await click(this.page, BaixaDePropostaObjects.elRecebimento);
+  async clicarIDCodigoHistoricoFinanceiro() {
+    await click(this.page, BaixaAutomaticaObjects.idCodigoHistoricoFinanceiro);
   }
 
-  // Modal - Pesquisar Recebimento
-  async preencherRecebimentoNumero() {
-    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(BaixaDePropostaObjects.inputRecebimentoNumero).fill(BaixaDePropostaObjects.textRecebimentoNumero)
+  // Modal - Pequisa Codigo Historico Financeiro
+  async clicarCheckCodigoHistoricoFinanceiro() {
+    await click(this.page, BaixaAutomaticaObjects.checkCodigo);
   }
-  async pesquisarBtnRecebimentoNumero() {
-    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(ButtonsObjects.btnPesquisar).click();
+  async preencherCodigoHistoricoFinanceiro() {
+    await fill(this.page, BaixaAutomaticaObjects.inputCodigo, BaixaAutomaticaObjects.textCodigoHistoricoFinanceiro)
   }
-  async cancelarBtnRecebimentoNumero() {
+  async pesquisarBtnPesquisaCodigoHistoricoFinanceiro() {
+    await click(this.page, ButtonsObjects.btnPesquisar);
+  }
+  async clicarIdCodigoHistoricoFinanceiro() {
+    await click(this.page, BaixaAutomaticaObjects.idCodigoHistoricoFinanceiro);
+  }
+  async cancelarBtnPesquisaCodigoHistoricoFinanceiro() {
     await click(this.page, ButtonsObjects.btnCancelar);
   }
-  async fecharBtnRecebimentoNumero() {
+  async fecharBtnPesquisaCodigoHistoricoFinanceiro() {
     await click(this.page, ButtonsObjects.btnFechar);
   }
-  async clicarRecebimentoNumero() {
-    await getScope(this.page, BaixaDePropostaObjects.frameRecebimento).locator(BaixaDePropostaObjects.recebimentoNumero00001).click();
+
+  // Page - Baixa de Parcelas Automática - Backoffice: Corporate Ativo
+  async clicarIDCodigoLocalRecebimento() {
+    await click(this.page, BaixaAutomaticaObjects.idCodigoHistoricoFinanceiro);
   }
 
-  // Page - Baixa de Parcelas - Backoffice: Corporate Ativo
-  async calcularBtnBaixaParcela() {
-    await click(this.page, ButtonsObjects.btnCalcular);
+  // Modal - Pequisa Codigo Local de Recebimento
+  async clicarCheckCodigoLocalRecebimento() {
+    await click(this.page, BaixaAutomaticaObjects.checkCodigo);
   }
-  async alertClicarOkCalcularBaixaParcela(acao = () => this.calcularBtnBaixaParcela()) {
-    await alertCheck(this.page, BaixaDePropostaObjects.alertTextCalcularBaixaParcela, acao);
-    await this.page.waitForTimeout(1000)
+  async preencherCodigoLocalRecebimento() {
+    await fill(this.page, BaixaAutomaticaObjects.inputCodigo, BaixaAutomaticaObjects.textCodigoLocalRecebimento)
   }
-  async preencherValorPago(valor: string = BaixaDePropostaObjects.textValorPago) {
-    await fill(this.page, BaixaDePropostaObjects.inputValorPago, valor)
-    await pressTab(this.page, BaixaDePropostaObjects.inputValorPago);
+  async pesquisarBtnPesquisaCodigoLocalRecebimento() {
+    await click(this.page, ButtonsObjects.btnPesquisar);
   }
-  async obterValorPagoComparar() {
-    this.valorPagoComparar = await getLocator(this.page, BaixaDePropostaObjects.elValorPagoComparar)
-      .innerText()
-    this.valorPagoComparar = this.valorPagoComparar.trim();
-    requireConfigured(this.valorPagoComparar, 'Valor Pago Calculado');
-    return this.valorPagoComparar;
+  async clicarIdCodigoLocalRecebimento() {
+    await click(this.page, BaixaAutomaticaObjects.idCodigoLocalRecebimento);
   }
-  async obterTabelaCalculo() {
-    return getLocator(this.page, BaixaDePropostaObjects.tabelaCalculo)
-      .locator(BaixaDePropostaObjects.linhasTabelaCalculo).evaluateAll(linhas => linhas
-        .map(linha => Array.from(linha.children).map(celula => (celula.querySelector('span')?.textContent || celula.textContent || '').trim()))
-        .filter(celulas => celulas.length === 5 && celulas[0])
-        .map(([nome, parcela, pago, desconto, saldo]) => ({ nome, parcela, pago, desconto, saldo })));
+  async cancelarBtnPesquisaCodigoLocalRecebimento() {
+    await click(this.page, ButtonsObjects.btnCancelar);
   }
-  async confimarBtnBaixaParcela() {
+  async fecharBtnPesquisaCodigoLocalRecebimento() {
+    await click(this.page, ButtonsObjects.btnFechar);
+  }
+
+  // Page - Baixa de Parcelas Automática - Backoffice: Corporate Ativo
+  async confirmarBtnBaixaAutomaticaParcelas() {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
-  async voltarBtnBaixaParcela() {
-    await click(this.page, BaixaDePropostaObjects.btnVoltar);
+  async voltarBtnBaixaAutomaticaParcelas() {
+    await click(this.page, ButtonsObjects.btnVoltar);
   }
-  async alertClicarOkConfirmarBaixaParcela(acao = () => this.confimarBtnBaixaParcela()) {
-    await alertCheck(this.page, BaixaDePropostaObjects.alertTextBaixaParcelaSucesso, acao);
+  async alertClicarOkDarBaixaAutomaticaParcela(acao = () => this.confirmarBtnBaixaAutomaticaParcelas()) {
+    await alertCheck(this.page, BaixaAutomaticaObjects.alertTextConfirmarBaixaAutomaticaParcelas, acao);
     await this.page.waitForTimeout(1000)
   }
 }
