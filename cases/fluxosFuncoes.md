@@ -24,18 +24,19 @@ Cada item liga ao BDD de origem. As seções 1–14 seguem a ordem original; a 0
 - 🖥️ [3. Abertura de Proposta](#secao-3)
 - 🖥️ [4. Consultar Proposta](#secao-4)
 - 🖥️ [5. Dar Baixa em Proposta](#secao-5)
-- 🖥️ [5. Dar Baixa Automatica em Proposta](#secao-5)
-
 - 🖥️ [6. Consultar Baixa de uma Proposta](#secao-6)
-- 🖥️ [7. Realizar Pré-Fechamento](#secao-7)
-- 🖥️ [8. Conferir Pré-Fechamento](#secao-8)
-- 🖥️ [9. Realizar Fechamento](#secao-9)
-- 🖥️ [10. Conferir Fechamento](#secao-10)
-- 🖥️ [11. Enviar Carga Bacen](#secao-11)
-- 🖥️ [12. Obter Relatório 3040](#secao-12)
-- 🖥️ [13. Obter Relatório 3044](#secao-13)
-- 🖥️ [14. Obter Relatório 3050](#secao-14)
-- 🖥️ [15. Abertura contábil (complemento do módulo IFRS)](#secao-15)
+- 🖥️ [7. Dar Baixa Automatica em Proposta](#secao-7)
+- 🖥️ [8. Consultar Baixa Automática de uma Proposta](#secao-8)
+- 🖥️ [9. Realizar Pré-Fechamento](#secao-9)
+- 🖥️ [10. Conferir Pré-Fechamento](#secao-10)
+- 🖥️ [11. Realizar Fechamento](#secao-11)
+- 🖥️ [12. Conferir Fechamento](#secao-12)
+- 🖥️ [13. Abertura contábil (Exceção)](#secao-13)
+- 🖥️ [14. Enviar Carga Bacen](#secao-14)
+- 🖥️ [15. Obter Relatório 3040](#secao-15)
+- 🖥️ [16. Obter Relatório 3044](#secao-16)
+- 🖥️ [17. Obter Relatório 3050](#secao-17)
+
 - [Resumo de cobertura e lacunas](#resumo-cobertura)
 
 📟 Terminal
@@ -69,6 +70,8 @@ Cada item liga ao BDD de origem. As seções 1–14 seguem a ordem original; a 0
 O acesso web antecede as rotinas de interface. Autenticar no hook é preparação; as variações de login/home continuam casos de verificação próprios.
 
 ---
+
+### [↩️ Voltar](#índice)
 
 <a id="secao-1"></a>
 
@@ -255,7 +258,6 @@ Consultar Proposta recém criada.
 - Testar melhor os filtros aqui
 - Testar continuação de Propostas em diferentes estágios
 
-
 ### [↩️ Voltar](#índice)
 
 ---
@@ -264,32 +266,9 @@ Consultar Proposta recém criada.
 
 # 🖥️ Dar Baixa em Proposta
 
-**Rastreabilidade BDD — seção 5 (9 BDDs relacionados).** Parcial: sete BDDs confirmados e dois condicionais.
-
-- [BDD-BXP-001 — Acessar Baixa de Parcelas](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-001--acessar-baixa-de-parcelas)
-- [BDD-BXP-002 — Visualizar os tipos de baixa](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-002--visualizar-os-tipos-de-baixa)
-- [BDD-BXP-003 — Preencher o valor da parcela a partir das datas](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-003--preencher-o-valor-da-parcela-a-partir-das-datas)
-- [BDD-BXP-004 — Calcular os valores pagos da parcela](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-004--calcular-os-valores-pagos-da-parcela)
-- [BDD-BXP-005 — Liquidar a parcela por baixa normal com valor exato](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-005--liquidar-a-parcela-por-baixa-normal-com-valor-exato)
-- [BDD-BXP-006 — Manter a parcela aberta por baixa normal com valor diferente](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-006--manter-a-parcela-aberta-por-baixa-normal-com-valor-diferente)
-- [BDD-BXP-007 — Aplicar desconto com e sem diferença](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-007--aplicar-desconto-com-e-sem-diferença)
-- [BDD-BXP-008 — Verificar o estado da parcela na baixa antecipada com desconto de RAP](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-008--verificar-o-estado-da-parcela-na-baixa-antecipada-com-desconto-de-rap)
-- [BDD-BXP-009 — Verificar a resposta da interface após confirmar a baixa](interface/baixa-parcelas-01/01-cenarios-bdd.md#bdd-bxp-009--verificar-a-resposta-da-interface-após-confirmar-a-baixa)
-
-**Leitura da cobertura:** A baixa é da parcela. 001–004 cobrem acesso, quatro tipos, Dt. Liquid./Dt. Efetiv., preenchimento e cálculo. 005 cobre normal exata; 006 tem maior/menor; 007 tem desconto SEM/COM diferença. Junto de RAP (008), são seis variações de efeito financeiro, não somente quatro execuções. O roteiro não detalha Dt. Efetiv., Vlr. Acrésc. e seleção da última conta Banco/Agência/Conta Corrente dos BDDs. 008 depende de confirmar se RAP liquida ou deixa saldo (PEN-BXP-001); 009 depende de confirmar a resposta após Confirmar, com recebimento e consulta de estado a preparar (PEN-BXP-002). A mensagem de sucesso do roteiro não é resultado confirmado por esses BDDs. Preparar parcela independente por confirmação e valores esperados, sem fixar 40.000,00. Baixa no mesmo dia do cadastro e parcela atrasada não têm BDD específico.
-
-
-Ao ter uma Proposta Criada (pelo menos no Dia Anterior, por conta do Fechamento do dia), é possível dar baixa de diferentes formas (valores, parcelas, tipos de desconto, etc).
-
-Tipos de Baixa: [TipoBaixa]
-- Baixa Normal
-- Baixa com desconto SEM diferença
-- Baixa com desconto COM diferença
-- Baixa antecipada com desconto de rap
-
 🌐 Home > 👆 Backoffice
 🌐 > ⬇️ Backoffice > 👆 Corporate Ativo
-⬇️ Lançamentos > 👆 Baixa de Parcelas
+⬇️ Lançamentos > 👆 Baixa de Parcelas Automática
 🌐 Baixa de Parcelas - BackOffice: Corporate Ativo:
 - ⬇️ Tipo da Baixa: > 👆 [TipoBaixa]
 - 👆 Código Financeiro > 📦 Pesquisa > 📝 001 > 👆 Pesquisar > 👆 001
@@ -301,8 +280,6 @@ Tipos de Baixa: [TipoBaixa]
 - 👆 Caclcular
 - 👆 Confirmar
 - ⚠️ Agendamento de Baixa concluído com Sucesso! > 👆 Ok
-
-> ⚠️ Validar valores de descontos, Parcelas Atrasadas
 
 ### [↩️ Voltar](#índice)
 
@@ -318,7 +295,7 @@ Tipos de Baixa: [TipoBaixa]
 - [BDD-CPI-002 — Abrir Consulta de Cobrança em Corporate Ativo](interface/consulta-propostas-integradas-01/01-cenarios-bdd.md#bdd-cpi-002--abrir-consulta-de-cobrança-em-corporate-ativo)
 - [BDD-CPI-003 — Visualizar os tipos de pesquisa disponíveis](interface/consulta-propostas-integradas-01/01-cenarios-bdd.md#bdd-cpi-003--visualizar-os-tipos-de-pesquisa-disponíveis)
 - [BDD-CPI-004 — Buscar uma operação integrada por número e situação do contrato](interface/consulta-propostas-integradas-01/01-cenarios-bdd.md#bdd-cpi-004--buscar-uma-operação-integrada-por-número-e-situação-do-contrato)
-- [BDD-CPI-005 — Visualizar os dados da operação selecionada](interface/consulta-propostas-integradas-01/01-cenarios-bdd.md#bdd-cpi-005--visualizar-os-dados-da-operação-selecionada)
+-  [BDD-CPI-005 — Visualizar os dados da operação selecionada](interface/consulta-propostas-integradas-01/01-cenarios-bdd.md#bdd-cpi-005--visualizar-os-dados-da-operação-selecionada)
 
 **Leitura da cobertura:** 001–005 cobrem acesso, tipos de pesquisa, busca por número com Abertos/Liquidados/Todos e dados da operação selecionada. A integração já é pré-condição. O roteiro vai além: abrir Parcelas, selecionar a parcela, conferir Bx.Atr, Movimento, valores e saldo; não há BDD dedicado a esses passos ou à prova da baixa feita na seção 5. Esses casos servem de apoio à consulta, sem comprovar sozinhos o estado financeiro da parcela. Igualar número da proposta/operação é escolha do cadastro deste percurso, não regra universal.
 
@@ -345,6 +322,75 @@ Tipos de Baixa: [TipoBaixa]
 ---
 
 <a id="secao-7"></a>
+
+# 🖥️ Dar Baixa Automatica em Proposta
+
+Ao configurar uma Baixa de Parcelas Automática, é passadao a Data Inicial e Data Final para achar entre o vencimento e a Data de Lançamento é para quando foi de fato Lançada a parcela para a existencia.
+
+Tipo de Origem é 1 - Agencia e a Agencia deve ser uma que tenha Propostas com Parcelas para poder dar baixa
+
+🌐 Home > 👆 Backoffice
+🌐 > ⬇️ Backoffice > 👆 Corporate Ativo
+⬇️ Lançamentos > 👆 Baixa de Parcelas Automatica
+🌐 Baixa de Parcelas Automática - BackOffice: Corporate Ativo:
+- 📝 Inicial: = [DataVencimentoParcela]
+- 📝 Final: = [DataVencimentoParcela]
+- 📝 Data de Lançamento = [DataVencimentoParcela]
+- ⬇️ Tipo de origem: > 👆 1 - Agenda
+- 📝 Agencia = 00019
+- 👆 Buscar Parcelas
+
+- 👆 Checkbox das parcelas que serão usadas
+- 👆 Histórico (Código):
+  - 👆 Código do Histórico Financeiro
+  - 📝 Input Código = 316
+  - 👆 Pesquisar
+  - 👆 ID 316
+- 👆 Local do recebimento (Código):
+  - 👆 Código do Local do recebimento
+  - 📝 Input Código = 00001
+  - 👆 Pesquisar
+  - 👆 ID 00001
+
+
+### [↩️ Voltar](#índice)
+
+---
+
+<a id="secao-8"></a>
+
+# 🖥️ Consultar Baixa Automatica 
+
+🌐 Home > 👆 Duplo Controle
+🌐 Inicialização Diária
+📝 Data = [DataEscolhida]
+👆 Confirmar
+
+🌐 > ⬇️ Esteira > 👆 Aprovação / Consluta
+🌐 Aprovação / Consluta:
+- ⬇️ Categoria > 👆 Lançamento 
+- ⬇️ Roteiro > 👆 Baixa de Parcelas DC
+- 👆 Botão Filtro:
+  - 🌐 Opções de Consulta:
+    - 👆 Propostas em: > Marcar Todas
+    - 📝 Data Inicial = D-2
+    - 📝 Data Final = D
+    - Fases > 👆 Fase 1 > 👆 "botão >"
+    - 👆 Confirmar
+👆 Atualizar
+👆 Campo "Próxima Ação" > 👆 Análise
+🌐 Análise de Baixa de Parcela - Backoffice: Corporate Ativo
+👆 Botão Aprovar
+👀 Status muda > Integrado
+
+
+⚠️ Aprovar aprovar aprovar ?
+
+### [↩️ Voltar](#índice)
+
+---
+
+<a id="secao-9"></a>
 
 # 🖥️ Realizar Pré-Fechamento
 
@@ -383,7 +429,7 @@ Data Inicialização - 03
 
 ---
 
-<a id="secao-8"></a>
+<a id="secao-10"></a>
 
 # 🖥️ Conferir Pré-Fechamento
 
@@ -403,21 +449,11 @@ A "Data do Último Pré-Fechamento:" Deve ser a memsa útilizada no Step anterio
 ⬇️ Fechamento > 👆 Pré-Fechamento Contábil
 👀 Data do Último Pré-Fechamento: = [aMesmaUsadaAcima]
 
-🖥️ Web
-👆 Click
-📝 Form/Escrever
-👀 Conferir
-⚠️ Info
-🚀 Abrir
-⬇️ Dropdown
-🌐 Página/Diretório
-📦 Modal
-
 ### [↩️ Voltar](#índice)
 
 ---
 
-<a id="secao-9"></a>
+<a id="secao-11"></a>
 
 # 🖥️ Realizar Fechamento
 
@@ -458,7 +494,7 @@ Data Inicialização - 03
 
 ---
 
-<a id="secao-10"></a>
+<a id="secao-12"></a>
 
 # 🖥️ Conferir Fechamento
 
@@ -482,7 +518,29 @@ A "Data do Último Pré-Fechamento:" Deve ser a memsa útilizada no Step anterio
 
 ---
 
-<a id="secao-11"></a>
+<a id="secao-13"></a>
+
+## 15. Abertura contábil (Exceção)
+
+**Rastreabilidade BDD — seção 15 (3 BDDs relacionados).** Complemento: três BDDs sem seção no roteiro original.
+
+- [BDD-WCC-IFRS-003 — Realizar abertura contábil para a referência preparada](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-003--realizar-abertura-contábil-para-a-referência-preparada)
+- [BDD-WCC-IFRS-007 — Voltar de Abertura Contábil sem executar a rotina](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-007--voltar-de-abertura-contábil-sem-executar-a-rotina)
+- [BDD-WCC-IFRS-010 — Exportar o log de Abertura Contábil](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-010--exportar-o-log-de-abertura-contábil)
+
+**Leitura da cobertura:** Abertura Contábil não é inicialização diária CMD nem abertura de proposta. Os casos cobrem Fechamento > Abertura Contábil: referência em Abertura do dia, confirmar e conferir passos/data/mensagem atuais; também Voltar sem executar e Exportar Log. Não inserir automaticamente abertura em toda jornada diária: depende do estado e da referência preparada para o produto.
+
+🌐 Home > 👆 Web Corporate Contabil IFRS
+🌐 > ⬇️ Backoffice > 👆 [EscolherAtivo]
+⬇️ Fechamento > 👆 Abertura Contábil
+📝 Abertura do dia: = [DataDoFechamento] > 👆 Confirmar
+⚠️ *Texto a confirmar 👆 Ok
+
+<a id="secao-14"></a>
+
+### [↩️ Voltar](#índice)
+
+----
 
 # 🖥️ Enviar Carga Bacen
 
@@ -517,7 +575,7 @@ Data é o ultimo fechamento
 
 ---
 
-<a id="secao-12"></a>
+<a id="secao-15"></a>
 
 # 🖥️ Obter Relatório 3040
 
@@ -552,7 +610,7 @@ Gera a partir do Ultimo dia do Mês
 
 ---
 
-<a id="secao-13"></a>
+<a id="secao-16"></a>
 
 # 🖥️ Obter Relatório 3044
 
@@ -591,7 +649,7 @@ Ver se tem a ver com a Data do servidor
 
 ---
 
-<a id="secao-14"></a>
+<a id="secao-17"></a>
 
 # 🖥️ Obter Relatório 3050
 
@@ -623,18 +681,6 @@ Gera da Semana. Apenas Dias Úteis
 ### [↩️ Voltar](#índice)
 
 ---
-<a id="secao-15"></a>
-
-## 15. Abertura contábil (complemento do módulo IFRS)
-
-**Rastreabilidade BDD — seção 15 (3 BDDs relacionados).** Complemento: três BDDs sem seção no roteiro original.
-
-- [BDD-WCC-IFRS-003 — Realizar abertura contábil para a referência preparada](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-003--realizar-abertura-contábil-para-a-referência-preparada)
-- [BDD-WCC-IFRS-007 — Voltar de Abertura Contábil sem executar a rotina](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-007--voltar-de-abertura-contábil-sem-executar-a-rotina)
-- [BDD-WCC-IFRS-010 — Exportar o log de Abertura Contábil](interface/web-corporate-contabil-ifrs-01/01-cenarios-bdd.md#bdd-wcc-ifrs-010--exportar-o-log-de-abertura-contábil)
-
-**Leitura da cobertura:** Abertura Contábil não é inicialização diária CMD nem abertura de proposta. Os casos cobrem Fechamento > Abertura Contábil: referência em Abertura do dia, confirmar e conferir passos/data/mensagem atuais; também Voltar sem executar e Exportar Log. Não inserir automaticamente abertura em toda jornada diária: depende do estado e da referência preparada para o produto.
-
 
 <a id="resumo-cobertura"></a>
 
