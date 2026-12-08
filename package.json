@@ -20,6 +20,7 @@
     "test:inicializacao": "node Scripts/run-env.mjs homologacao --project=edge Tests/InicializacaoSistema.Test.ts",
     "test:sistema": "node Scripts/run-env.mjs homologacao --project=edge Tests/WebCorporateContabilIFRS.Test.ts",
     "test:backoffice": "node Scripts/run-env.mjs homologacao --project=edge Tests/Backoffice.Test.ts",
+    "test:baixa-automatica": "node Scripts/run-env.mjs homologacao --project=edge Tests/BaixaAutomatica.Test.ts",
     "test:consulta-baixa": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConsultaBaixa.Test.ts",
     "test:pre-fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts --grep @preFechamento",
     "test:contabil": "node Scripts/run-env.mjs homologacao --project=edge Tests/Contabil.Test.ts",

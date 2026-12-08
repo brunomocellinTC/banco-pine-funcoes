@@ -22,6 +22,17 @@ export type DadosPreviaContabil = {
   previa?: { ultimaData: string; data: string };
 };
 
+export type DadosPreviaBaixaAutomatica = {
+  dataInicial: string;
+  dataFinal: string;
+  dataLancamento: string;
+  numeroProposta: string;
+  parcela: string;
+  codigoOrigem: string;
+  codigoHistoricoFinanceiro: string;
+  codigoLocalRecebimento: string;
+};
+
 export type DadosProposta = {
   produto: string;
   porte: string;
@@ -43,6 +54,7 @@ export type FluxoData = {
   proposta: DadosProposta;
   inicializacao: { executar: boolean; diretorio: string; executavel: string; codigoBackoffice: string; limparErroAnterior: boolean };
   baixas: DadosBaixa[];
+  baixaAutomatica?: { previa?: DadosPreviaBaixaAutomatica };
   preFechamento: DadosProcessamento & DadosPreviaContabil;
   fechamento: DadosProcessamento & DadosPreviaContabil;
   aberturaContabil?: { previa?: { data: string } };

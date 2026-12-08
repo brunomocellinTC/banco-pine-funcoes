@@ -70,6 +70,7 @@ npm run test:inicializacao
 npm run test:sistema
 npm run test:proposta
 npm run test:backoffice
+npm run test:baixa-automatica
 npm run test:consulta-baixa
 npm run test:contabil
 npm run test:pre-fechamento
@@ -117,7 +118,7 @@ A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve
 
 ## Pendências do roteiro
 
-Baixa automática e sua consulta continuam TODO. A abertura contábil tem prévia de leitura da data; sua execução efetiva e a repetição de pré-fechamento/fechamento após a abertura continuam TODO. Estão registradas como `fixme` em `Tests/Pendencias.Test.ts` e como pendências no resultado do E2E. A cadeia atual não deve ser interpretada como cobertura dessas três fases.
+Baixa automática tem prévia sem confirmar; seu processamento efetivo e sua consulta continuam TODO. A abertura contábil tem prévia de leitura da data; sua execução efetiva e a repetição de pré-fechamento/fechamento após a abertura continuam TODO. Estão registradas como `fixme` em `Tests/Pendencias.Test.ts` e como pendências no resultado do E2E. A cadeia atual não deve ser interpretada como cobertura efetiva dessas três fases.
 
 ## Esperas e diagnóstico
 
@@ -126,3 +127,5 @@ Baixa automática e sua consulta continuam TODO. A abertura contábil tem prévi
 Cada etapa mostra ações e validações no terminal. Se a próxima etapa não começou, confira a validação ao fim da etapa atual. Não há Allure nem relatório HTML; `test-results` é apenas a saída interna do Playwright.
 
 A compilação e os testes locais com HTML simulado não substituem a execução real no notebook com VPN. Seletores, mensagens de conclusão e comportamento dos novos fluxos precisam ser confirmados nesse ambiente.
+
+`test:baixa-automatica` prepara a baixa automática sem clicar em Confirmar ou aceitar alertas. Usa `baixaAutomatica.previa` do JSON local, com fallback para o exemplo: período 30/11/2026 a 30/11/2026, lançamento 27/11/2026, agência/código de origem 000019, histórico financeiro 316 e recebimento 00001. Pesquisa os três códigos dentro dos respectivos iframes e marca a parcela 002 da proposta 7816, selecionada no HTML enviado. A primeira linha do exemplo está desabilitada; a seleção usa proposta e parcela, sem depender da posição da linha. As validações ficam em `Tests/Validacoes/BaixaAutomaticaValidacoes.ts` e conferem os valores escolhidos e um único checkbox marcado. Os conteúdos internos dos iframes não vieram no HTML; os campos de pesquisa seguem os seletores padrão já usados no projeto. O processamento efetivo continua pendente.

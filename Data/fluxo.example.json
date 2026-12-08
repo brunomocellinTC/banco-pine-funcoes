@@ -30,6 +30,18 @@
     "limparErroAnterior": true
   },
   "baixas": [],
+  "baixaAutomatica": {
+    "previa": {
+      "dataInicial": "30/11/2026",
+      "dataFinal": "30/11/2026",
+      "dataLancamento": "27/11/2026",
+      "numeroProposta": "7816",
+      "parcela": "002",
+      "codigoOrigem": "000019",
+      "codigoHistoricoFinanceiro": "316",
+      "codigoLocalRecebimento": "00001"
+    }
+  },
   "preFechamento": {
     "previa": {
       "ultimaData": "26/11/2026",
