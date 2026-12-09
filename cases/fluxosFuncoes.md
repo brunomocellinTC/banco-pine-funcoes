@@ -378,13 +378,12 @@ Tipo de Origem é 1 - Agencia e a Agencia deve ser uma que tenha Propostas com P
     - Fases > 👆 Fase 1 > 👆 "botão >"
     - 👆 Confirmar
 👆 Atualizar
+> ⚠️ Não foram mapeados os steps seguintes, apenas por video
 👆 Campo "Próxima Ação" > 👆 Análise
 🌐 Análise de Baixa de Parcela - Backoffice: Corporate Ativo
 👆 Botão Aprovar
 👀 Status muda > Integrado
 
-
-⚠️ Aprovar aprovar aprovar ?
 
 ### [↩️ Voltar](#índice)
 
