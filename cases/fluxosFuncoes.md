@@ -131,7 +131,11 @@ Refazer até Conferir novamente:
 
 Deve-se logar na máquina virtual **w19pnhhfcatc01**, com usuário e senha iguais de acesso ao Note do Banco Pine
 
-Deve ser Dia Útil 
+Deve ser Dia Útil
+
+A data da PRIMEIRA inicialização deve ser D -1 de Hoje, justamente para causar erro, checar se o arquivo existe, se o conteúdo tem algo específico, depois deleta, e por fim a SEGUNDA inicialização de fato é no dia de Hoje, seguindo corretamente o fluxo.
+
+Ao chegar na ultima linha do comando, deve-se apertar Enter para o último comando de inicialização rodar.
 
 Os **IDs** dos Sistemas são os seguintes:
 |    ID    | Nome CMD                            | Nome Web              |
@@ -152,8 +156,22 @@ Os **IDs** dos Sistemas são os seguintes:
 🌐 D:\Sistemas\Funcao\LinhasDeComando\FI.Atacado.CMD
 🚀 CMD
 ```bash
+cd D:\Sistemas\Funcao\LinhasDeComando\FI.Atacado.CMD
+FI.Atacado.CMD.exe INICIA CODBACK=IDs DTINICIA=DD/MM/YYY
+if exist "FIERRO.txt" (echo Arquivo de Erro Existe) else (echo Sem arquivo de erro)
+findstr /L /C:"EXCEPTION:" "FIERRO.txt"
 DEL FIERRO.TXT
 FI.Atacado.CMD.exe INICIA CODBACK=IDs DTINICIA=DD/MM/YYY
+```
+
+Ex.:
+```bash
+cd D:\Sistemas\Funcao\LinhasDeComando\FI.Atacado.CMD
+FI.Atacado.CMD.exe INICIA CODBACK=009 DTINICIA=D-1/11/2026
+if exist "FIERRO.txt" (echo Arquivo Erro Existe) else (echo Sem arquivo de erro)
+findstr /L /C:"EXCEPTION:" "FIERRO.txt"
+DEL FIERRO.TXT
+FI.Atacado.CMD.exe INICIA CODBACK=009 DTINICIA=D/11/2026
 ```
 
 **DEL FIERRO.TXT = Delete File Error txt**
