@@ -21,4 +21,7 @@ export class HomeActions {
   async acessarWebBacenIFRS() {
     await click(this.page, HomeObjects.linkWebBacenIFRS);
   }
+  async acessarDuploControle() {
+    await click(this.page, HomeObjects.linkDuploControle);
+  }
 }
