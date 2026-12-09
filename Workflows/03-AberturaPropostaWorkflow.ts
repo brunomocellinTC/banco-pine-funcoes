@@ -16,7 +16,7 @@ export type EtapaProposta =
 
 export type ValidacoesProposta = Record<EtapaProposta, (page: Page) => Promise<void>>;
 
-export class PropostaWorkflow {
+export class AberturaPropostaWorkflow {
   private proposta: PropostaActions;
   numeroDaOperacao = '';
 

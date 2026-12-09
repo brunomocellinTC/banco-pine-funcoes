@@ -30,6 +30,7 @@
     "limparErroAnterior": true
   },
   "baixas": [],
+  "consultaProposta": { "numeroProposta": "7830" },
   "baixaAutomatica": {
     "previa": {
       "dataInicial": "30/11/2026",
@@ -40,6 +41,14 @@
       "codigoOrigem": "000019",
       "codigoHistoricoFinanceiro": "316",
       "codigoLocalRecebimento": "00001"
+    }
+  },
+  "consultaBaixaAutomatica": {
+    "previa": {
+      "data": "30/11/2026",
+      "dataInicial": "27/11/2026",
+      "dataFinal": "30/11/2026",
+      "roteiro": "13_1"
     }
   },
   "preFechamento": {
@@ -85,6 +94,7 @@
     "cotacao": true,
     "proposta": true,
     "baixa": true,
+    "consultaBaixaAutomatica": true,
     "preFechamento": true,
     "fechamento": true,
     "cargaBacen": true,

@@ -11,6 +11,15 @@ export class ConsultaBaixaAutomaticaActions {
   constructor(private readonly page: Page) { }
 
   // Page - Duplo Controle
+  async prepararInicializacaoDiaria(data: string) {
+    const campo = this.page.locator(ConsultaBaixaAutomaticaObjects.inputData);
+    // A sessão pode abrir diretamente no menu quando já foi inicializada.
+    await campo.or(this.page.getByRole('button', { name: ConsultaBaixaAutomaticaObjects.textDropdownEsteira, exact: true })).first().waitFor();
+    if (await campo.isVisible()) {
+      await fillDate(this.page, campo, data);
+      await this.confirmarBtnInicializacaoDiaria();
+    }
+  }
   async confirmarBtnInicializacaoDiaria() {
     await click(this.page, ButtonsObjects.btnConfirmar)
   }
@@ -25,10 +34,10 @@ export class ConsultaBaixaAutomaticaActions {
 
   // Page - Aprovacao / Consulta
   async escolherCatgeoria() {
-    await selectDropdown(this.page, ConsultaBaixaAutomaticaObjects.dropdownCategoria, { label: ConsultaBaixaAutomaticaObjects.optionCategoria });
+    await selectDropdown(this.page, ConsultaBaixaAutomaticaObjects.dropdownCategoria, { value: ConsultaBaixaAutomaticaObjects.valueCategoria });
   }
-  async escolherRoteiro() {
-    await selectDropdown(this.page, ConsultaBaixaAutomaticaObjects.dropdownRoteiro, { label: ConsultaBaixaAutomaticaObjects.optionRoteiro });
+  async escolherRoteiro(roteiro: string = ConsultaBaixaAutomaticaObjects.valueRoteiro) {
+    await selectDropdown(this.page, ConsultaBaixaAutomaticaObjects.dropdownRoteiro, { value: roteiro });
   }
   async clicarBtnFiltro() {
     await click(this.page, ConsultaBaixaAutomaticaObjects.btnFiltro)
@@ -36,7 +45,9 @@ export class ConsultaBaixaAutomaticaActions {
 
   // Page - Opcoes de Consulta
   async marcarTodosChecksPropostas() {
-    await click(this.page, ConsultaBaixaAutomaticaObjects.checkAndamento)
+    for (const seletor of ConsultaBaixaAutomaticaObjects.checksPropostas) {
+      await this.page.locator(seletor).check();
+    }
   }
   async preencherDataInicial(data: string = ConsultaBaixaAutomaticaObjects.textDataInicial) {
     await fillDate(this.page, ConsultaBaixaAutomaticaObjects.inputDataInicial, data)
@@ -49,5 +60,28 @@ export class ConsultaBaixaAutomaticaActions {
   }
   async clicarBtnAdicionarFase() {
     await click(this.page, ConsultaBaixaAutomaticaObjects.btnAdicionarFase)
+  }
+  async garantirFaseSelecionada() {
+    const fase = this.page.locator(ConsultaBaixaAutomaticaObjects.fasesSelecionadas).locator('option')
+      .filter({ hasText: new RegExp('^' + ConsultaBaixaAutomaticaObjects.optionFases + '$') });
+    if (await fase.count() === 0) {
+      await this.escolherFases();
+      await this.clicarBtnAdicionarFase();
+    }
+  }
+  async confirmarFiltro() {
+    await click(this.page, ConsultaBaixaAutomaticaObjects.btnConfirmar);
+  }
+  async atualizarConsulta() {
+    await click(this.page, ConsultaBaixaAutomaticaObjects.btnAtualizar);
+  }
+  async obterPeriodoConsulta() {
+    return {
+      dataInicial: normalizarData(await readText(this.page, ConsultaBaixaAutomaticaObjects.inputDataInicial)),
+      dataFinal: normalizarData(await readText(this.page, ConsultaBaixaAutomaticaObjects.inputDataFinal)),
+    };
+  }
+  async obterResultadoConsulta() {
+    return readText(this.page, ConsultaBaixaAutomaticaObjects.resultados);
   }
 }

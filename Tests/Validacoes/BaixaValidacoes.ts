@@ -4,12 +4,12 @@ import { ConsultaBaixaDeParcelaObjects as Consulta } from '../../PageObjects/Bac
 import { getLocator, getScope } from '../../Scripts/actions';
 import { isPlaceholder } from '../../Scripts/environment';
 import { type DadosBaixa } from '../../Scripts/fluxoData';
-import { type ValidacoesBaixa } from '../../Workflows/BaixaPropostaWorkflow';
-import { type ValidacoesConsultaBaixa } from '../../Workflows/ConsultaBaixaWorkflow';
+import { type ValidacoesBaixa } from '../../Workflows/05-DarBaixaPropostaWorkflow';
+import { type ValidacoesConsultaBaixa } from '../../Workflows/06-ConsultarBaixaPropostaWorkflow';
 import { validarDadosParcela } from './BackofficeValidacoes';
 import { numeroBR, validarDataCampo } from './FluxoValidacoes';
 import { BaixaDePropostaActions } from '../../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaActions';
-import { type ValidacoesPreviaBaixa } from '../../Workflows/BaixaPropostaWorkflow';
+import { type ValidacoesPreviaBaixa } from '../../Workflows/05-DarBaixaPropostaWorkflow';
 
 type LinhaCalculo = { nome: string; parcela: string; pago: string; desconto: string; saldo: string };
 

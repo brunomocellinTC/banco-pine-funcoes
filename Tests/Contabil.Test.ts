@@ -1,19 +1,19 @@
 import { test, expect } from './fixtures';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
-import { PreFechamentoWorkflow } from '../Workflows/PreFechamentoWorkflow';
-import { FechamentoWorkflow } from '../Workflows/FechamentoWorkflow';
+import { RealizarPreFechamentoWorkflow } from '../Workflows/09-RealizarPreFechamentoWorkflow';
+import { RealizarFechamentoWorkflow } from '../Workflows/11-RealizarFechamentoWorkflow';
 import { PreFechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { validarDataCampo, validarUltimaData } from './Validacoes/FluxoValidacoes';
 import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
-import { AberturaContabilWorkflow } from '../Workflows/AberturaContabilWorkflow';
+import { AberturaContabilWorkflow } from '../Workflows/13-AberturaContabilWorkflow';
 import { AberturaContabilObjects } from '../PageObjects/WebCorporateContabilIFRS/aberturaContabil/AberturaContabilObjects';
 
 test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFechamento'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
-  const workflow = new PreFechamentoWorkflow(page, fluxo.backoffice.ativo);
+  const workflow = new RealizarPreFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.preFechamento.previa ?? dadosExemplo.preFechamento.previa;
   const previa = await workflow.preparar(async pagina => {
     await validarUltimaData(pagina, PreFechamentoObjects.elDataUltimoPreFechamento, esperado.ultimaData);
@@ -27,7 +27,7 @@ test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFecha
 test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
-  const workflow = new FechamentoWorkflow(page, fluxo.backoffice.ativo);
+  const workflow = new RealizarFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.fechamento.previa ?? dadosExemplo.fechamento.previa;
   const previa = await workflow.preparar(async pagina => {
     await validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, esperado.ultimaData);

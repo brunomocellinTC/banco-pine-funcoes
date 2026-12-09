@@ -2,8 +2,8 @@ import { expect } from '@playwright/test';
 import { PreFechamentoObjects as Pre } from '../../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects as Fechamento } from '../../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { getLocator } from '../../Scripts/actions';
-import { type ValidacoesPreFechamento } from '../../Workflows/PreFechamentoWorkflow';
-import { type ValidacoesFechamento } from '../../Workflows/FechamentoWorkflow';
+import { type ValidacoesPreFechamento } from '../../Workflows/09-RealizarPreFechamentoWorkflow';
+import { type ValidacoesFechamento } from '../../Workflows/11-RealizarFechamentoWorkflow';
 import { conferirConfiguracaoStatus, validarStatus, validarUltimaData, validarDataCampo } from './FluxoValidacoes';
 
 export function criarValidacoesPreFechamento(data: string, sucesso: string): ValidacoesPreFechamento {

@@ -6,10 +6,10 @@ import { ConsultaPropostaObjects } from '../../PageObjects/Proposta/ConsultaProp
 import { getLocator } from '../../Scripts/actions';
 import { type EnvironmentData } from '../../Scripts/environment';
 import { type DadosProposta } from '../../Scripts/fluxoData';
-import { type PropostaWorkflow, type ValidacoesProposta } from '../../Workflows/PropostaWorkflow';
-import { type ValidacoesConsultaProposta } from '../../Workflows/ConsultaPropostaWorkflow';
+import { type AberturaPropostaWorkflow, type ValidacoesProposta } from '../../Workflows/03-AberturaPropostaWorkflow';
+import { type ValidacoesConsultaProposta } from '../../Workflows/04-ConsultarPropostaWorkflow';
 
-export function criarValidacoesProposta(workflow: PropostaWorkflow, data: EnvironmentData, dados?: DadosProposta): ValidacoesProposta {
+export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data: EnvironmentData, dados?: DadosProposta): ValidacoesProposta {
   const confirmarDisponivel = async (pagina: Page) => {
     await expect(getLocator(pagina, ButtonsObjects.btnConfirmar)).toBeVisible();
     await expect(getLocator(pagina, ButtonsObjects.btnConfirmar)).toBeEnabled();

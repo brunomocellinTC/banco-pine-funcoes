@@ -3,7 +3,7 @@ import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { type EnvironmentData } from '../Scripts/environment';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 
-export type ModuloHome = 'tabelas' | 'backoffice' | 'contabil' | 'bacen';
+export type ModuloHome = 'tabelas' | 'backoffice' | 'contabil' | 'bacen' | 'duploControle' | 'proposta';
 
 export class HomeWorkflow {
   constructor(private readonly portal: Page, private readonly data: EnvironmentData) { }
@@ -12,7 +12,9 @@ export class HomeWorkflow {
     await this.portal.goto(new URL(this.data.home.path, this.data.baseURL).href);
     const home = new HomeActions(this.portal);
     const pronto = modulo === 'bacen'
-      ? 'a:has-text("Processamento"), a:has-text("Integrações")' : 'select#ValorSelecionado';
+      ? 'a:has-text("Processamento"), a:has-text("Integrações")'
+      : modulo === 'duploControle' ? '#ctl00_Cph_jn0_jn1_txtDtInicia_CAMPO, a[role="button"]:has-text("Esteira")'
+        : modulo === 'proposta' ? 'a:has-text("Esteira")' : 'select#ValorSelecionado';
     let timer: ReturnType<typeof setTimeout>;
     let onPopup: (page: Page) => void;
     const popup = new Promise<Page>((resolve, reject) => {
@@ -30,6 +32,8 @@ export class HomeWorkflow {
         backoffice: () => home.acessarbackoffice(),
         contabil: () => home.acessarWebCorporateContabilIFRS(),
         bacen: () => home.acessarWebBacenIFRS(),
+        duploControle: () => home.acessarDuploControle(),
+        proposta: () => home.acessarProposta(),
       };
       await abrir[modulo]();
       return await destino;

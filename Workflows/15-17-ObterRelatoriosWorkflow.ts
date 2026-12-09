@@ -7,7 +7,7 @@ export type ValidacoesRelatorio = Record<EtapaRelatorio, (page: Page) => Promise
 export type ValidacoesPreviaRelatorio = Pick<ValidacoesRelatorio, 'menu' | 'data' | 'empresa' | 'produto'>;
 export type DadosRelatorio = { data: string; dataInicial?: string; empresa: string; produto: string; codigoProduto?: string };
 
-export class RelatorioWorkflow {
+export class ObterRelatoriosWorkflow {
   constructor(private readonly page: Page) { }
 
   async preparar(tipo: TipoRelatorio, dados: DadosRelatorio, validar: ValidacoesPreviaRelatorio) {

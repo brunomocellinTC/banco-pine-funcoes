@@ -3,7 +3,7 @@ import { BaixaAutomaticaObjects } from '../../PageObjects/Backoffice/BaixaAutoma
 import { BaixaDePropostaActions as BaixaAutomaticaActions } from '../../PageObjects/Backoffice/BaixaAutomatica/BaixaAutomaticaActions';
 import { ButtonsObjects } from '../../PageObjects/Buttons/ButtonsObjects';
 import { type DadosPreviaBaixaAutomatica } from '../../Scripts/fluxoData';
-import { type ValidacoesBaixaAutomatica } from '../../Workflows/BaixaAutomaticaWorkflow';
+import { type ValidacoesBaixaAutomatica } from '../../Workflows/07-DarBaixaAutomaticaPropostaWorkflow';
 import { validarDataCampo } from './FluxoValidacoes';
 
 export function criarValidacoesPreviaBaixaAutomatica(dados: DadosPreviaBaixaAutomatica): ValidacoesBaixaAutomatica {

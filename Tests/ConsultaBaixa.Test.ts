@@ -2,7 +2,7 @@ import { test } from './fixtures';
 import { montarCenariosBaixa } from '../Scripts/fluxoData';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
-import { ConsultaBaixaWorkflow } from '../Workflows/ConsultaBaixaWorkflow';
+import { ConsultarBaixaPropostaWorkflow } from '../Workflows/06-ConsultarBaixaPropostaWorkflow';
 import { criarValidacoesConsultaBaixa } from './Validacoes/BaixaValidacoes';
 import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
 
@@ -12,5 +12,5 @@ test('Consultar parcela 001 controle 01, com Tipo e Movimento bypassados', { tag
   const dados = montarCenariosBaixa()[0];
   const validar = criarValidacoesConsultaBaixa(numero, dados, fluxo.backoffice.moduloConsulta);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('backoffice');
-  await new ConsultaBaixaWorkflow(page, fluxo.backoffice.ativo, fluxo.backoffice.moduloConsulta).executar(numero, dados.parcela, dados.controle, validar);
+  await new ConsultarBaixaPropostaWorkflow(page, fluxo.backoffice.ativo, fluxo.backoffice.moduloConsulta).executar(numero, dados.parcela, dados.controle, validar);
 });

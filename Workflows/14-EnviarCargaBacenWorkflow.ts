@@ -4,7 +4,7 @@ import { CargaBacenActions } from '../PageObjects/WebBacenIFRS/CargaBacen/CargaB
 export type EtapaCargaBacen = 'menu' | 'dados' | 'requisicao' | 'processamento';
 export type ValidacoesCargaBacen = Record<EtapaCargaBacen, (page: Page) => Promise<void>>;
 
-export class CargaBacenWorkflow {
+export class EnviarCargaBacenWorkflow {
   constructor(private readonly page: Page) { }
 
   async preparar(dataReferencia: string, validar: Pick<ValidacoesCargaBacen, 'menu' | 'dados'>, somenteConferirData = false) {

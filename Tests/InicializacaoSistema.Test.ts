@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { getFluxoData } from '../Scripts/fluxoData';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
-import { InicializacaoSistemaWorkflow } from '../Workflows/InicializacaoSistemaWorkflow';
+import { InicializacaoSistemaWorkflow } from '../Workflows/02-InicializacaoSistemaWorkflow';
 
 test('Inicializar sistema por CMD', { tag: ['@inicializacao'] }, async () => {
   const fluxo = getFluxoData();

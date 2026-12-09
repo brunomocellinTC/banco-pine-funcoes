@@ -1,10 +1,11 @@
 import { test, type Page } from '@playwright/test';
 import { PreFechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoActions';
 import { normalizarData } from '../Scripts/dates';
+import { ConferirPreFechamentoWorkflow } from './10-ConferirPreFechamentoWorkflow';
 
 export type ValidacoesPreFechamento = Record<'menu' | 'data' | 'processamento' | 'conferencia', (page: Page) => Promise<void>>;
 
-export class PreFechamentoWorkflow {
+export class RealizarPreFechamentoWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
   private async abrir() {
@@ -50,11 +51,7 @@ export class PreFechamentoWorkflow {
   async conferir(data: string, validar: (page: Page) => Promise<void>, etapa = '04 - Reabrir e conferir último pré-fechamento') {
     return test.step(etapa, async () => {
       await new PreFechamentoActions(this.page).voltarBtnPreFechamentoContabil();
-      const acoes = await this.abrir();
-      await validar(this.page);
-      const ultimaData = normalizarData(await acoes.obterUltimaDataPreFechamento());
-      await acoes.voltarBtnPreFechamentoContabil();
-      return { page: this.page, data, ultimaData };
+      return new ConferirPreFechamentoWorkflow(this.page, this.ativo).executar(data, validar);
     });
   }
 }

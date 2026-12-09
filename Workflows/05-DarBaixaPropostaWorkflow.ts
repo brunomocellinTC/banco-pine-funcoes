@@ -6,7 +6,7 @@ export type EtapaBaixa = 'menu' | 'tipo' | 'codigoFinanceiro' | 'pesquisaOperaca
 export type ValidacoesBaixa = Record<EtapaBaixa, (page: Page) => Promise<void>>;
 export type ValidacoesPreviaBaixa = Omit<ValidacoesBaixa, 'baixa'>;
 
-export class BaixaPropostaWorkflow {
+export class DarBaixaPropostaWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
   async preparar(numeroProposta: string, dataLiquidacao: string, dados: DadosBaixa, validar: ValidacoesPreviaBaixa) {

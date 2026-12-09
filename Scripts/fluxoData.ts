@@ -33,6 +33,13 @@ export type DadosPreviaBaixaAutomatica = {
   codigoLocalRecebimento: string;
 };
 
+export type DadosConsultaBaixaAutomatica = {
+  data: string;
+  dataInicial: string;
+  dataFinal: string;
+  roteiro: string;
+};
+
 export type DadosProposta = {
   produto: string;
   porte: string;
@@ -52,9 +59,11 @@ export type FluxoData = {
     consultaPrevia?: { numeroProposta: string } };
   cotacao: { indexador: string; taxa: string };
   proposta: DadosProposta;
+  consultaProposta?: { numeroProposta: string };
   inicializacao: { executar: boolean; diretorio: string; executavel: string; codigoBackoffice: string; limparErroAnterior: boolean };
   baixas: DadosBaixa[];
   baixaAutomatica?: { previa?: DadosPreviaBaixaAutomatica };
+  consultaBaixaAutomatica?: { previa?: DadosConsultaBaixaAutomatica };
   preFechamento: DadosProcessamento & DadosPreviaContabil;
   fechamento: DadosProcessamento & DadosPreviaContabil;
   aberturaContabil?: { previa?: { data: string } };
@@ -63,7 +72,7 @@ export type FluxoData = {
     '3040': DadosProcessamento & { previa?: { data: string; dataInicial?: string } };
     '3044': DadosProcessamento & { previa?: { data: string; dataInicial?: string } };
     '3050': DadosProcessamento & { previa?: { data: string; dataInicial?: string } } };
-  executar: { cotacao: boolean; proposta: boolean; baixa: boolean; preFechamento: boolean;
+  executar: { cotacao: boolean; proposta: boolean; baixa: boolean; consultaBaixaAutomatica?: boolean; preFechamento: boolean;
     fechamento: boolean; cargaBacen: boolean; relatorios: Array<'3040' | '3044' | '3050'> };
 };
 
@@ -107,6 +116,11 @@ export function obterDatasFluxo(dataCapturada: string) {
     preFechamento: somarDias(inicializacao, -1),
     fechamento: somarDias(inicializacao, -1),
   };
+}
+
+export function obterDadosConsultaBaixaAutomatica(dataCapturada: string, roteiro = '13_1'): DadosConsultaBaixaAutomatica {
+  lerData(dataCapturada);
+  return { data: dataCapturada, dataInicial: somarDias(dataCapturada, -2), dataFinal: dataCapturada, roteiro };
 }
 
 export function obterDatasRelatorios(dataReferenciaCapturada: string) {

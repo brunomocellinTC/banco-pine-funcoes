@@ -5,7 +5,7 @@ import { type DadosPreviaBaixaAutomatica } from '../Scripts/fluxoData';
 export type EtapaBaixaAutomatica = 'menu' | 'datas' | 'origem' | 'pesquisaParcelas' | 'parcela' | 'historico' | 'recebimento' | 'previa';
 export type ValidacoesBaixaAutomatica = Record<EtapaBaixaAutomatica, (page: Page) => Promise<void>>;
 
-export class BaixaAutomaticaWorkflow {
+export class DarBaixaAutomaticaPropostaWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
   async preparar(dados: DadosPreviaBaixaAutomatica, validar: ValidacoesBaixaAutomatica) {

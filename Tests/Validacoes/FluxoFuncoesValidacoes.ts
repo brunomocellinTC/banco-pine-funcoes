@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { type EnvironmentData, requireConfigured } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
-import { type ValidacoesFluxoFuncoes } from '../../Workflows/FluxoFuncoesWorkflow';
+import { type ValidacoesFluxoFuncoes } from '../../Workflows/FluxoCompletoFuncoesWorkflow';
 import { criarValidacoesProposta, criarValidacoesConsultaProposta } from './PropostaValidacoes';
 import { criarValidacoesCotacao } from './CotacaoValidacoes';
 import { criarValidacoesBaixa, criarValidacoesConsultaBaixa } from './BaixaValidacoes';
@@ -13,6 +13,7 @@ import { FechamentoObjects } from '../../PageObjects/WebCorporateContabilIFRS/Fe
 import { CargaBacenObjects } from '../../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenObjects';
 import { RelatoriosObjects } from '../../PageObjects/WebBacenIFRS/Relatorios/RelatoriosObjects';
 import { WebCorporateContabilIFRSActions } from '../../PageObjects/WebCorporateContabilIFRS/WebCorporateContabilIFRSActions';
+import { criarValidacoesConsultaBaixaAutomatica } from './ConsultaBaixaAutomaticaValidacoes';
 
 export function criarValidacoesFluxoFuncoes(ambiente: EnvironmentData, fluxo: FluxoData): ValidacoesFluxoFuncoes {
   requireConfigured(fluxo.backoffice.ativo, 'backoffice.ativo');
@@ -64,6 +65,7 @@ export function criarValidacoesFluxoFuncoes(ambiente: EnvironmentData, fluxo: Fl
     consultaProposta: numero => criarValidacoesConsultaProposta(numero),
     baixa: (numero, baixa, dataLiquidacao) => criarValidacoesBaixa(numero, dataLiquidacao, baixa),
     consultaBaixa: (numero, baixa, registro) => criarValidacoesConsultaBaixa(numero, baixa, fluxo.backoffice.moduloConsulta, registro),
+    consultaBaixaAutomatica: dados => criarValidacoesConsultaBaixaAutomatica(dados),
     preFechamento: data => criarValidacoesPreFechamento(data, fluxo.preFechamento.textoSucesso),
     fechamento: data => criarValidacoesFechamento(data, fluxo.fechamento.textoSucesso),
     cargaBacen: data => criarValidacoesCargaBacen(data, fluxo.cargaBacen),

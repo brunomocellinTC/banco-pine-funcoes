@@ -8,7 +8,7 @@ export type ValidacoesConsultaBaixa = Record<EtapaConsultaBaixa, (page: Page) =>
   dados: (dados: DadosParcela) => Promise<void>;
 };
 
-export class ConsultaBaixaWorkflow {
+export class ConsultarBaixaPropostaWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo', private readonly moduloConsulta = '009 - Corporate Ativo') { }
 
   async executar(numeroProposta: string, parcela: string, controle: string, validar: ValidacoesConsultaBaixa) {

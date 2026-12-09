@@ -7,7 +7,7 @@ export type EtapaConsultaProposta =
 
 export type ValidacoesConsultaProposta = Record<EtapaConsultaProposta, (page: Page) => Promise<void>>;
 
-export class ConsultaPropostaWorkflow {
+export class ConsultarPropostaWorkflow {
   private proposta: PropostaActions;
   situacaoProposta = '';
 

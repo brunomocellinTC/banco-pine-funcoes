@@ -1,35 +1,37 @@
 import { test, type Page } from '@playwright/test';
 import { type EnvironmentData, requireConfigured } from '../Scripts/environment';
-import { type FluxoData, type DadosBaixa, obterDatasRelatorios } from '../Scripts/fluxoData';
+import { type FluxoData, type DadosBaixa, type DadosConsultaBaixaAutomatica, obterDatasRelatorios, obterDadosConsultaBaixaAutomatica } from '../Scripts/fluxoData';
 import { type ContextoExecucao, type RegistroBaixa, associarProposta } from '../Scripts/contextoFluxo';
 import { HomeWorkflow } from './HomeWorkflow';
 import { ContextoSistemaWorkflow } from './ContextoSistemaWorkflow';
-import { CotacaoWorkflow, type ValidacoesCotacao } from './CotacaoWorkflow';
-import { InicializacaoSistemaWorkflow, type ResultadoInicializacao } from './InicializacaoSistemaWorkflow';
-import { PropostaWorkflow, type ValidacoesProposta } from './PropostaWorkflow';
-import { ConsultaPropostaWorkflow, type ValidacoesConsultaProposta } from './ConsultaPropostaWorkflow';
-import { BaixaPropostaWorkflow, type ValidacoesBaixa } from './BaixaPropostaWorkflow';
-import { ConsultaBaixaWorkflow, type ValidacoesConsultaBaixa } from './ConsultaBaixaWorkflow';
-import { PreFechamentoWorkflow, type ValidacoesPreFechamento } from './PreFechamentoWorkflow';
-import { FechamentoWorkflow, type ValidacoesFechamento } from './FechamentoWorkflow';
-import { CargaBacenWorkflow, type ValidacoesCargaBacen } from './CargaBacenWorkflow';
-import { RelatorioWorkflow, type TipoRelatorio, type ValidacoesRelatorio } from './RelatorioWorkflow';
+import { InicializarTaxasWorkflow, type ValidacoesCotacao } from './01-InicializarTaxasWorkflow';
+import { InicializacaoSistemaWorkflow, type ResultadoInicializacao } from './02-InicializacaoSistemaWorkflow';
+import { AberturaPropostaWorkflow, type ValidacoesProposta } from './03-AberturaPropostaWorkflow';
+import { ConsultarPropostaWorkflow, type ValidacoesConsultaProposta } from './04-ConsultarPropostaWorkflow';
+import { DarBaixaPropostaWorkflow, type ValidacoesBaixa } from './05-DarBaixaPropostaWorkflow';
+import { ConsultarBaixaPropostaWorkflow, type ValidacoesConsultaBaixa } from './06-ConsultarBaixaPropostaWorkflow';
+import { RealizarPreFechamentoWorkflow, type ValidacoesPreFechamento } from './09-RealizarPreFechamentoWorkflow';
+import { RealizarFechamentoWorkflow, type ValidacoesFechamento } from './11-RealizarFechamentoWorkflow';
+import { EnviarCargaBacenWorkflow, type ValidacoesCargaBacen } from './14-EnviarCargaBacenWorkflow';
+import { ObterRelatoriosWorkflow, type TipoRelatorio, type ValidacoesRelatorio } from './15-17-ObterRelatoriosWorkflow';
+import { ConsultarBaixaAutomaticaWorkflow, type ValidacoesConsultaBaixaAutomatica } from './08-ConsultarBaixaAutomaticaWorkflow';
 
 export type ValidacoesFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
   inicializacao: (resultado: ResultadoInicializacao) => Promise<void>;
   sistema: (page: Page) => Promise<void>;
-  proposta: (workflow: PropostaWorkflow) => ValidacoesProposta;
+  proposta: (workflow: AberturaPropostaWorkflow) => ValidacoesProposta;
   consultaProposta: (numero: string) => ValidacoesConsultaProposta;
   baixa: (numero: string, dados: DadosBaixa, dataLiquidacao: string) => ValidacoesBaixa;
   consultaBaixa: (numero: string, dados: DadosBaixa, baixa: RegistroBaixa) => ValidacoesConsultaBaixa;
+  consultaBaixaAutomatica: (dados: DadosConsultaBaixaAutomatica) => ValidacoesConsultaBaixaAutomatica;
   preFechamento: (data: string) => ValidacoesPreFechamento;
   fechamento: (data: string) => ValidacoesFechamento;
   cargaBacen: (data: string) => ValidacoesCargaBacen;
   relatorio: (tipo: TipoRelatorio, data: string) => ValidacoesRelatorio;
 };
 
-export class FluxoFuncoesWorkflow {
+export class FluxoCompletoFuncoesWorkflow {
   constructor(private readonly portal: Page, private readonly ambiente: EnvironmentData, private readonly fluxo: FluxoData) { }
 
   async executar(validar: ValidacoesFluxoFuncoes) {
@@ -37,14 +39,15 @@ export class FluxoFuncoesWorkflow {
     const captura = new ContextoSistemaWorkflow(this.portal, this.ambiente, this.fluxo);
     const contexto: ContextoExecucao = { sistemas: {} };
     let numeroProposta = '';
-    const baixas: Array<Awaited<ReturnType<BaixaPropostaWorkflow['executar']>> & {
-      consulta?: Awaited<ReturnType<ConsultaBaixaWorkflow['executar']>>;
+    const baixas: Array<Awaited<ReturnType<DarBaixaPropostaWorkflow['executar']>> & {
+      consulta?: Awaited<ReturnType<ConsultarBaixaPropostaWorkflow['executar']>>;
     }> = [];
     const relatorios = [];
+    let consultaBaixaAutomatica: Awaited<ReturnType<ConsultarBaixaAutomaticaWorkflow['executar']>> | undefined;
     if (this.fluxo.executar.cotacao) {
       await test.step('Inicializar taxa', async () => {
         const page = await home.acessarModulo('tabelas');
-        await new CotacaoWorkflow(page).executar(this.fluxo.cotacao, validar.cotacao);
+        await new InicializarTaxasWorkflow(page).executar(this.fluxo.cotacao, validar.cotacao);
       });
     }
     if (this.fluxo.inicializacao.executar) {
@@ -57,13 +60,13 @@ export class FluxoFuncoesWorkflow {
 
     if (this.fluxo.executar.proposta) {
       await this.portal.goto(new URL(this.ambiente.home.path, this.ambiente.baseURL).href);
-      const proposta = new PropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
+      const proposta = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
       const criada = await test.step('Cadastrar e aprovar proposta',
         () => proposta.executarAteAprovar(validar.proposta(proposta), { fazerLogin: false }));
       numeroProposta = criada.numeroDaOperacao;
       associarProposta(sistema, numeroProposta);
       await test.step('Consultar proposta criada',
-        () => new ConsultaPropostaWorkflow(criada.page).executar(numeroProposta, validar.consultaProposta(numeroProposta)));
+        () => new ConsultarPropostaWorkflow(criada.page).executar(numeroProposta, validar.consultaProposta(numeroProposta)));
     }
     if (this.fluxo.executar.baixa) {
       numeroProposta = requireConfigured(numeroProposta || this.fluxo.numeroProposta, 'número da proposta para a baixa');
@@ -72,7 +75,7 @@ export class FluxoFuncoesWorkflow {
         for (const dados of this.fluxo.baixas) {
           const resultado = await test.step('Baixar parcela ' + dados.parcela + ' - ' + dados.tipo, async () => {
             const page = await home.acessarModulo('backoffice');
-            return new BaixaPropostaWorkflow(page, sistema.ativo).executar(numeroProposta, sistema.datas.liquidacao, dados,
+            return new DarBaixaPropostaWorkflow(page, sistema.ativo).executar(numeroProposta, sistema.datas.liquidacao, dados,
               validar.baixa(numeroProposta, dados, sistema.datas.liquidacao));
           });
           baixas.push(resultado);
@@ -87,7 +90,7 @@ export class FluxoFuncoesWorkflow {
           const registro = proposta.baixas[indice];
           const consulta = await test.step('Consultar parcela ' + registro.parcela + '/' + registro.controle, async () => {
             const page = await home.acessarModulo('backoffice');
-            return new ConsultaBaixaWorkflow(page, sistema.ativo, this.fluxo.backoffice.moduloConsulta).executar(
+            return new ConsultarBaixaPropostaWorkflow(page, sistema.ativo, this.fluxo.backoffice.moduloConsulta).executar(
               numeroProposta, registro.parcela, registro.controle, validar.consultaBaixa(numeroProposta, registro.dados, registro));
           });
           registro.consulta = { parcela: consulta.parcela, controle: consulta.controle, tipo: consulta.tipo, movimento: consulta.movimento };
@@ -95,11 +98,25 @@ export class FluxoFuncoesWorkflow {
         }
       });
     }
+    if (this.fluxo.executar.consultaBaixaAutomatica) {
+      await test.step('Consultar baixa automática no Duplo Controle, sem aprovar', async () => {
+        // No fluxo conectado, a referência vem da baixa capturada ou da inicialização; não do mock isolado.
+        const referencia = baixas.at(-1)?.dataLiquidacao ?? sistema.dataInicializacao;
+        const dados = obterDadosConsultaBaixaAutomatica(referencia, this.fluxo.consultaBaixaAutomatica?.previa?.roteiro);
+        const page = await home.acessarModulo('duploControle');
+        consultaBaixaAutomatica = await new ConsultarBaixaAutomaticaWorkflow(page).executar(dados, validar.consultaBaixaAutomatica(dados));
+        sistema.consultaBaixaAutomatica = {
+          numeroProposta: numeroProposta || undefined, dataReferencia: referencia,
+          dataInicial: consultaBaixaAutomatica.dataInicial, dataFinal: consultaBaixaAutomatica.dataFinal,
+          roteiro: consultaBaixaAutomatica.roteiro, resultado: consultaBaixaAutomatica.resultado,
+        };
+      });
+    }
     if (this.fluxo.executar.preFechamento) {
       await test.step('Realizar e conferir pré-fechamento', async () => {
         const data = sistema.datas.preFechamento;
         const page = await home.acessarModulo('contabil');
-        const resultado = await new PreFechamentoWorkflow(page, sistema.ativo).executar(data, validar.preFechamento(data));
+        const resultado = await new RealizarPreFechamentoWorkflow(page, sistema.ativo).executar(data, validar.preFechamento(data));
         sistema.preFechamento = { dataSolicitada: data, ultimaData: resultado.ultimaData };
       });
     }
@@ -107,7 +124,7 @@ export class FluxoFuncoesWorkflow {
       await test.step('Realizar e conferir fechamento', async () => {
         const data = sistema.preFechamento?.ultimaData ?? sistema.datas.fechamento;
         const page = await home.acessarModulo('contabil');
-        const resultado = await new FechamentoWorkflow(page, sistema.ativo).executar(data, validar.fechamento(data));
+        const resultado = await new RealizarFechamentoWorkflow(page, sistema.ativo).executar(data, validar.fechamento(data));
         sistema.fechamento = { dataSolicitada: data, ultimaData: resultado.ultimaData };
       });
     }
@@ -119,7 +136,7 @@ export class FluxoFuncoesWorkflow {
       await test.step('Enviar e conferir Carga Bacen', async () => {
         const data = requireConfigured(sistema.fechamento?.ultimaData ?? '', 'última data de fechamento capturada');
         const page = await home.acessarModulo('bacen');
-        const resultado = await new CargaBacenWorkflow(page).executar(data, validar.cargaBacen(data));
+        const resultado = await new EnviarCargaBacenWorkflow(page).executar(data, validar.cargaBacen(data));
         sistema.cargaBacen = { dataReferencia: resultado.dataReferencia, ultimasCargas: resultado.ultimasCargas };
       });
     }
@@ -130,11 +147,11 @@ export class FluxoFuncoesWorkflow {
       const data = datas[('relatorio' + tipo) as keyof typeof datas];
       const resultado = await test.step('Obter relatório ' + tipo, async () => {
         const page = await home.acessarModulo('bacen');
-        return new RelatorioWorkflow(page).executar(tipo, { ...this.fluxo.relatorios, data }, validar.relatorio(tipo, data));
+        return new ObterRelatoriosWorkflow(page).executar(tipo, { ...this.fluxo.relatorios, data }, validar.relatorio(tipo, data));
       });
       relatorios.push(resultado);
     }
-    return { numeroProposta, datas: sistema.datas, contexto, sistema, baixas, relatorios,
-      pendencias: ['Dar baixa automática', 'Consultar baixa automática', 'Abertura contábil'] };
+    return { numeroProposta, datas: sistema.datas, contexto, sistema, baixas, consultaBaixaAutomatica, relatorios,
+      pendencias: ['Confirmar baixa automática', 'Análise/aprovação da baixa automática e status Integrado', 'Abertura contábil'] };
   }
 }

@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { InclusaoDeCotacoesObjects as Objects } from '../../PageObjects/TabelasCorporativas/InclusaoDeCotaoes/InclusaoDeCotacoesObjects';
 import { getLocator, getScope } from '../../Scripts/actions';
 import { type FluxoData } from '../../Scripts/fluxoData';
-import { type ValidacoesCotacao } from '../../Workflows/CotacaoWorkflow';
+import { type ValidacoesCotacao } from '../../Workflows/01-InicializarTaxasWorkflow';
 import { numeroBR } from './FluxoValidacoes';
 
 export function criarValidacoesCotacao(dados: FluxoData['cotacao']): ValidacoesCotacao {

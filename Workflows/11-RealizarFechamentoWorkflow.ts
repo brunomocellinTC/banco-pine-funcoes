@@ -1,10 +1,11 @@
 import { test, type Page } from '@playwright/test';
 import { FechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoActions';
 import { normalizarData } from '../Scripts/dates';
+import { ConferirFechamentoWorkflow } from './12-ConferirFechamentoWorkflow';
 
 export type ValidacoesFechamento = Record<'menu' | 'data' | 'processamento' | 'conferencia', (page: Page) => Promise<void>>;
 
-export class FechamentoWorkflow {
+export class RealizarFechamentoWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
   private async abrir() {
@@ -50,11 +51,7 @@ export class FechamentoWorkflow {
   async conferir(data: string, validar: (page: Page) => Promise<void>, etapa = '04 - Reabrir e conferir último fechamento') {
     return test.step(etapa, async () => {
       await new FechamentoActions(this.page).voltarBtnFechamentoContabil();
-      const acoes = await this.abrir();
-      await validar(this.page);
-      const ultimaData = normalizarData(await acoes.obterUltimaDataFechamento());
-      await acoes.voltarBtnFechamentoContabil();
-      return { page: this.page, data, ultimaData };
+      return new ConferirFechamentoWorkflow(this.page, this.ativo).executar(data, validar);
     });
   }
 }

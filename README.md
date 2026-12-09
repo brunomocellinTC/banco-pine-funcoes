@@ -100,17 +100,18 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 ## Cadeia E2E
 
-`Tests/FluxoFuncoesE2E.Test.ts` faz login uma vez e chama `Workflows/FluxoFuncoesWorkflow.ts`:
+`Tests/FluxoFuncoesE2E.Test.ts` faz login uma vez e chama `Workflows/FluxoCompletoFuncoesWorkflow.ts`:
 
 1. Incluir cotação.
 2. Inicializar o sistema por CMD, se habilitado.
 3. Capturar a data de inicialização no Web Corporate Contábil IFRS e abrir o contexto do sistema.
 4. Cadastrar, aprovar e consultar a proposta criada.
 5. Executar as quatro baixas na mesma proposta, combinando os arrays de parcela e tipo; depois consultar as quatro com os dados capturados individualmente.
-6. Realizar e conferir pré-fechamento.
-7. Realizar e conferir fechamento.
-8. Enviar a carga Bacen e esperar a conclusão.
-9. Gerar os relatórios selecionados, em ordem.
+6. Consultar a baixa no Duplo Controle, se `executar.consultaBaixaAutomatica` estiver habilitado, sem aprovar.
+7. Realizar e conferir pré-fechamento.
+8. Realizar e conferir fechamento.
+9. Enviar a carga Bacen e esperar a conclusão.
+10. Gerar os relatórios selecionados, em ordem.
 
 Os dados são passados por argumentos e retornos. Se uma etapa falhar, as seguintes não executam. As Actions de confirmação e aprovação alteram a massa do ambiente configurado.
 
@@ -118,7 +119,7 @@ A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve
 
 ## Pendências do roteiro
 
-Baixa automática tem prévia sem confirmar; seu processamento efetivo e sua consulta continuam TODO. A abertura contábil tem prévia de leitura da data; sua execução efetiva e a repetição de pré-fechamento/fechamento após a abertura continuam TODO. Estão registradas como `fixme` em `Tests/Pendencias.Test.ts` e como pendências no resultado do E2E. A cadeia atual não deve ser interpretada como cobertura efetiva dessas três fases.
+Baixa automática tem prévia sem confirmar e consulta dos filtros/lista no Duplo Controle. Seu processamento efetivo, análise/aprovação e comparação com status Integrado continuam TODO. A abertura contábil tem prévia de leitura da data; sua execução efetiva e a repetição de pré-fechamento/fechamento após a abertura continuam TODO. Estão registradas como `fixme` em `Tests/Pendencias.Test.ts` e como pendências no resultado do E2E. A cadeia atual não deve ser interpretada como cobertura efetiva dessas fases.
 
 ## Esperas e diagnóstico
 
@@ -129,3 +130,35 @@ Cada etapa mostra ações e validações no terminal. Se a próxima etapa não c
 A compilação e os testes locais com HTML simulado não substituem a execução real no notebook com VPN. Seletores, mensagens de conclusão e comportamento dos novos fluxos precisam ser confirmados nesse ambiente.
 
 `test:baixa-automatica` prepara a baixa automática sem clicar em Confirmar ou aceitar alertas. Usa `baixaAutomatica.previa` do JSON local, com fallback para o exemplo: período 30/11/2026 a 30/11/2026, lançamento 27/11/2026, agência/código de origem 000019, histórico financeiro 316 e recebimento 00001. Pesquisa os três códigos dentro dos respectivos iframes e marca a parcela 002 da proposta 7816, selecionada no HTML enviado. A primeira linha do exemplo está desabilitada; a seleção usa proposta e parcela, sem depender da posição da linha. As validações ficam em `Tests/Validacoes/BaixaAutomaticaValidacoes.ts` e conferem os valores escolhidos e um único checkbox marcado. Os conteúdos internos dos iframes não vieram no HTML; os campos de pesquisa seguem os seletores padrão já usados no projeto. O processamento efetivo continua pendente.
+
+## Ordem dos comandos conforme cases/fluxosFuncoes.md
+
+Os arquivos em `Workflows` usam o número e o nome aproximado das seções do roteiro. Login, Home e ContextoSistema são preparação compartilhada. Os relatórios 15 a 17 compartilham `15-17-ObterRelatoriosWorkflow.ts`, com comando isolado para cada relatório. Os comandos antigos continuam disponíveis como atalhos.
+
+| Seção | Comando npm run | Workflow |
+| --- | --- | --- |
+| 0 | `test:00-login` | `LoginWorkflow` |
+| 1 | `test:01-inicializar-taxas` | `01-InicializarTaxasWorkflow` |
+| 2 | `test:02-inicializacao-sistema` | `02-InicializacaoSistemaWorkflow` |
+| 3 | `test:03-abertura-proposta` | `03-AberturaPropostaWorkflow` |
+| 4 | `test:04-consultar-proposta` | `04-ConsultarPropostaWorkflow` |
+| 5 | `test:05-dar-baixa-proposta` | `05-DarBaixaPropostaWorkflow` |
+| 6 | `test:06-consultar-baixa-proposta` | `06-ConsultarBaixaPropostaWorkflow` |
+| 7 | `test:07-dar-baixa-automatica` | `07-DarBaixaAutomaticaPropostaWorkflow` |
+| 8 | `test:08-consultar-baixa-automatica` | `08-ConsultarBaixaAutomaticaWorkflow` |
+| 9 | `test:09-realizar-pre-fechamento` | `09-RealizarPreFechamentoWorkflow` |
+| 10 | `test:10-conferir-pre-fechamento` | `10-ConferirPreFechamentoWorkflow` |
+| 11 | `test:11-realizar-fechamento` | `11-RealizarFechamentoWorkflow` |
+| 12 | `test:12-conferir-fechamento` | `12-ConferirFechamentoWorkflow` |
+| 13 | `test:13-abertura-contabil` | `13-AberturaContabilWorkflow` |
+| 14 | `test:14-enviar-carga-bacen` | `14-EnviarCargaBacenWorkflow` |
+| 15 | `test:15-obter-relatorio-3040` | `15-17-ObterRelatoriosWorkflow` |
+| 16 | `test:16-obter-relatorio-3044` | `15-17-ObterRelatoriosWorkflow` |
+| 17 | `test:17-obter-relatorio-3050` | `15-17-ObterRelatoriosWorkflow` |
+| Conectado | `test:fluxo-completo` | `FluxoCompletoFuncoesWorkflow` |
+
+`test:03-abertura-proposta` termina no cadastro/aprovação, sem executar a consulta. `test:04-consultar-proposta` consulta uma proposta existente usando `consultaProposta.numeroProposta` (7830 no exemplo). Os comandos 10 e 12 conferem somente a última data, a partir de `preFechamento.previa.ultimaData` e `fechamento.previa.ultimaData`. Os comandos 9 e 11 preservam a prévia com reabertura/conferência, sem confirmar o processamento. A numeração organiza a execução manual; cada comando isolado abre sua própria sessão, e não transmite variáveis para o próximo processo npm.
+
+`test:08-consultar-baixa-automatica` usa `consultaBaixaAutomatica.previa`: inicialização diária 30/11/2026, filtro 27/11/2026 até 30/11/2026 e roteiro `13_1` (Baixa de Parcelas DC), conforme o HTML e o Markdown. Para consultar o outro roteiro existente no HTML, Baixa de Parcelas Automáticas, informe `14_1`. A inicialização diária só é preenchida/confirmada se essa tela aparecer; uma sessão já inicializada segue pelo menu Esteira. Marca os sete status de proposta, garante Fase 1 no destino, confirma apenas o filtro e clica Atualizar. Se a fase já estiver no destino, mantém a seleção. Não abre Análise nem clica Aprovar. O HTML enviado tem a lista vazia: passar valida os filtros e a navegação, sem comprovar uma baixa integrada.
+
+`test:fluxo-completo` mantém a execução conectada existente e suas confirmações nas etapas já implementadas; não executa os comandos npm isolados em sequência. Reutiliza os workflows com argumentos e retornos, conservando proposta, sistema e datas no contexto da execução. A nova consulta, habilitada por `executar.consultaBaixaAutomatica`, recebe a última data efetiva de liquidação capturada, ou a data real de inicialização se não houver baixa, e monta o período de D-2 até D em dias corridos. Datas do mock isolado não substituem essa referência. O período e o texto da lista retornados ficam em `sistema.consultaBaixaAutomatica`; a associação com o número da proposta registra o contexto, sem afirmar que a lista filtrou aquele número. A geração/confirmação da baixa automática e a aprovação/status Integrado continuam pendentes: preparar a prévia do comando 7 não grava uma baixa para a consulta 8. Não foi alterado o limite entre prévia e processamento efetivo.

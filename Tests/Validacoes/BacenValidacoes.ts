@@ -4,8 +4,8 @@ import { RelatoriosObjects as Relatorio } from '../../PageObjects/WebBacenIFRS/R
 import { getLocator } from '../../Scripts/actions';
 import { requireConfigured } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
-import { type ValidacoesCargaBacen } from '../../Workflows/CargaBacenWorkflow';
-import { type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from '../../Workflows/RelatorioWorkflow';
+import { type ValidacoesCargaBacen } from '../../Workflows/14-EnviarCargaBacenWorkflow';
+import { type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from '../../Workflows/15-17-ObterRelatoriosWorkflow';
 import { conferirConfiguracaoStatus, validarDataCampo, validarStatus } from './FluxoValidacoes';
 
 export function criarValidacoesPreviaCargaBacen(data: string): Pick<ValidacoesCargaBacen, 'menu' | 'dados'> {

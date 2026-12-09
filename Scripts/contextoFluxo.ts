@@ -26,6 +26,8 @@ export type ContextoSistema = {
   preFechamento?: { dataSolicitada: string; ultimaData: string };
   fechamento?: { dataSolicitada?: string; ultimaData: string };
   cargaBacen?: { dataReferencia: string; ultimasCargas: Record<string, string> };
+  consultaBaixaAutomatica?: { numeroProposta?: string; dataReferencia: string; dataInicial: string;
+    dataFinal: string; roteiro: string; resultado: string };
 };
 
 export type ContextoExecucao = { sistemas: Record<string, ContextoSistema> };

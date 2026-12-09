@@ -5,7 +5,7 @@ import { TabelasCorporativasActions as InclusaoActions } from '../PageObjects/Ta
 export type EtapaCotacao = 'menu' | 'pesquisa' | 'indexador' | 'cadastro' | 'taxa' | 'inclusao';
 export type ValidacoesCotacao = Record<EtapaCotacao, (page: Page) => Promise<void>>;
 
-export class CotacaoWorkflow {
+export class InicializarTaxasWorkflow {
   constructor(private readonly page: Page) { }
 
   async executar(dados: { indexador: string; taxa: string }, validar: ValidacoesCotacao) {
