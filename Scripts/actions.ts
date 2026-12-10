@@ -38,17 +38,14 @@ export async function fill(page: Page, target: Target, value: string) {
   await getLocator(page, target).fill(value);
 }
 
-// Para campos ASP.NET que disparam __doPostBack ao sair com Tab.
-export async function fillWithPost(page: Page, target: Target, value: string) {
-  const campo = getLocator(page, target);
-  const aguardarAtualizacao = () => page.waitForFunction(
+export async function waitForPostback(page: Page) {
+  await page.waitForFunction(
     '() => !window.Sys?.WebForms?.PageRequestManager?.getInstance()?.get_isInAsyncPostBack()',
     undefined, { timeout: TIMEOUT_BASE },
   );
-  await aguardarAtualizacao();
-  await campo.click();
-  await aguardarAtualizacao();
-  await campo.fill(value);
+}
+
+async function runWithPostback(page: Page, campo: Locator, action: () => Promise<unknown>) {
   const nome = requireConfigured(await campo.getAttribute('name') || '', 'name do campo com postback');
   const [resposta] = await Promise.all([
     page.waitForResponse(response => {
@@ -56,10 +53,31 @@ export async function fillWithPost(page: Page, target: Target, value: string) {
       return request.method() === 'POST'
         && new URLSearchParams(request.postData() || '').get('__EVENTTARGET') === nome;
     }, { timeout: TIMEOUT_BASE }),
-    campo.press('Tab'),
+    action(),
   ]);
   await resposta.finished();
-  await aguardarAtualizacao();
+  await waitForPostback(page);
+}
+
+// Para campos ASP.NET que disparam __doPostBack ao sair com Tab.
+export async function fillWithPost(page: Page, target: Target, value: string) {
+  const campo = getLocator(page, target);
+  await waitForPostback(page);
+  await campo.click();
+  await waitForPostback(page);
+  await campo.fill(value);
+  await runWithPostback(page, campo, () => campo.press('Tab'));
+}
+
+// Para selects ASP.NET que atualizam os outros campos ao mudar a opção.
+export async function selectWithPost(page: Page, target: Target, option: { value: string } | { label: string }) {
+  await waitForPostback(page);
+  const campo = getLocator(page, target);
+  const selecionada = 'value' in option
+    ? await campo.inputValue() === option.value
+    : (await campo.locator('option:checked').innerText()).trim() === option.label;
+  if (selecionada) return;
+  await runWithPostback(page, campo, () => campo.selectOption(option));
 }
 
 // Para select nativo: aceita string, { label }, { value }, { index } e listas.

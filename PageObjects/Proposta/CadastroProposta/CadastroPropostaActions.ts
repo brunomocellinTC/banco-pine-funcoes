@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { CadastroPropostaObjects } from './CadastroPropostaObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects.js';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment.js';
-import { selectDropdown, click, fill, fillWithPost, alertCheck, getLocator, pressTab } from '../../../Scripts/actions.js';
+import { selectDropdown, selectWithPost, click, fill, fillWithPost, waitForPostback, alertCheck, getLocator } from '../../../Scripts/actions.js';
 import { lerData } from '../../../Scripts/dates';
 
 export class CadastroPropostaActions {
@@ -57,30 +57,40 @@ export class CadastroPropostaActions {
   // Page - Condicoes da Operacao
   async preencherDataBase(data: string) {
     lerData(data);
+    await waitForPostback(this.page);
     if (await getLocator(this.page, CadastroPropostaObjects.inputDataBase).inputValue() !== data) {
       await fillWithPost(this.page, CadastroPropostaObjects.inputDataBase, data);
     }
   }
   async escolherPorteDaEmpresa(porte: string = CadastroPropostaObjects.optionMedia) {
-    await selectDropdown(this.page, CadastroPropostaObjects.dropdownPorteDaEmpresa, { label: porte });
+    await selectWithPost(this.page, CadastroPropostaObjects.dropdownPorteDaEmpresa, { label: porte });
   }
   async escolherTipoDeCalculo(tipo: string = CadastroPropostaObjects.valueTipoDeCalculo) {
-    await selectDropdown(this.page, CadastroPropostaObjects.dropdownTipoDeCalculo, { value: tipo });
+    await selectWithPost(this.page, CadastroPropostaObjects.dropdownTipoDeCalculo, { value: tipo });
   }
   async preencherQtdParcelas(quantidade: string = CadastroPropostaObjects.textQtdParcelas) {
-    await fill(this.page, CadastroPropostaObjects.qtdParcelas, quantidade)
+    await waitForPostback(this.page);
+    if (await getLocator(this.page, CadastroPropostaObjects.qtdParcelas).inputValue() !== quantidade) {
+      await fillWithPost(this.page, CadastroPropostaObjects.qtdParcelas, quantidade);
+    }
   }
   async preencherPrazo1Vencimento(prazo: string = CadastroPropostaObjects.textPrazo1Vencimento) {
-    await fill(this.page, CadastroPropostaObjects.prazo1Vencimento, prazo)
-    await pressTab(this.page, CadastroPropostaObjects.prazo1Vencimento);
-    await fill(this.page, CadastroPropostaObjects.prazo1Vencimento, prazo)
-    await pressTab(this.page, CadastroPropostaObjects.prazo1Vencimento);
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      await waitForPostback(this.page);
+      if (await getLocator(this.page, CadastroPropostaObjects.prazo1Vencimento).inputValue() !== prazo) {
+        await fillWithPost(this.page, CadastroPropostaObjects.prazo1Vencimento, prazo);
+      }
+    }
   }
   async escolherIndexMoeda(indexador: string = CadastroPropostaObjects.optionIndexMoeda) {
-    await selectDropdown(this.page, CadastroPropostaObjects.dropdownIndexMoeda, { label: indexador });
+    await selectWithPost(this.page, CadastroPropostaObjects.dropdownIndexMoeda, { label: indexador });
   }
   async preencherTaxaJurosAa(taxa: string = CadastroPropostaObjects.textTaxaAaPercent) {
-    await fill(this.page, CadastroPropostaObjects.taxaAaPercent, taxa)
+    await waitForPostback(this.page);
+    const atual = await getLocator(this.page, CadastroPropostaObjects.taxaAaPercent).inputValue();
+    if (Number(atual.replace(',', '.')) !== Number(taxa.replace(',', '.'))) {
+      await fillWithPost(this.page, CadastroPropostaObjects.taxaAaPercent, taxa);
+    }
   }
   async voltarBtnCondicoesDaOperacao() {
     await click(this.page, ButtonsObjects.btnVoltar);

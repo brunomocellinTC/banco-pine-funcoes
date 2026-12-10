@@ -82,7 +82,6 @@ export class AberturaPropostaWorkflow {
       await this.proposta.preencherPrazo1Vencimento(this.dados?.prazo);
       await this.proposta.escolherIndexMoeda(this.dados?.indexMoeda);
       await this.proposta.preencherTaxaJurosAa(this.dados?.taxa);
-      await this.proposta.confirmarBtnCondicoesDaOperacao();
       await this.proposta.alertClicarOkAtualizarFluxoDeParcelas();
     });
 
