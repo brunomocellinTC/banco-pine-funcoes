@@ -23,6 +23,7 @@ import { criarContextoE2E, dadosSemPagina, registrarParametro, type EtapaE2E } f
 import { ConsultaPropostaObjects } from '../PageObjects/Proposta/ConsultaProposta/ConsultaPropostaObjects';
 import { ConferirPreFechamentoWorkflow } from './10-ConferirPreFechamentoWorkflow';
 import { ConferirFechamentoWorkflow } from './12-ConferirFechamentoWorkflow';
+import { somarDias } from '../Scripts/dates';
 
 export type ValidacoesPreviaFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
@@ -97,13 +98,16 @@ export class FluxoCompletoFuncoesWorkflow {
       () => new ContextoSistemaWorkflow(this.portal, this.ambiente, this.fluxo, true).capturar(validar.sistema));
     let numeroProposta = '';
     if (this.fluxo.executar.proposta) {
-      const criada = await this.etapa('03', 'Abertura e aprovação de proposta', this.fluxo.proposta, async () => {
+      const dadosProposta = { ...this.fluxo.proposta, dataBase: somarDias(sistema.dataInicializacao, -1) };
+      const criada = await this.etapa('03', 'Abertura e aprovação de proposta', dadosProposta, async () => {
         await home.voltarParaHome();
-        const workflow = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
+        const workflow = new AberturaPropostaWorkflow(this.portal, this.ambiente, dadosProposta);
         return workflow.executarAteAprovar(validar.proposta(workflow), { fazerLogin: false });
       });
       numeroProposta = requireConfigured(criada.numeroDaOperacao, 'número capturado da proposta criada');
       associarProposta(sistema, numeroProposta);
+      parametro('03', 'DataBase', criada.parametros.dataBase, dadosProposta.dataBase,
+        'D-1 de 02-WEB.dataInicializacao do sistema ' + sistema.codigo);
       parametro('03', 'Produto', criada.parametros.produto, this.fluxo.proposta.produto, 'Produto lido no cadastro');
       parametro('03', 'TipoCalculo', criada.parametros.tipoCalculo, this.fluxo.proposta.tipoCalculo, 'Tipo de cálculo lido nas condições');
       parametro('03', 'Index/Moeda', criada.parametros.indexMoeda, this.fluxo.proposta.indexMoeda, 'Opção lida nas condições');
@@ -272,7 +276,8 @@ export class FluxoCompletoFuncoesWorkflow {
 
     if (this.fluxo.executar.proposta) {
       await home.voltarParaHome();
-      const proposta = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
+      const dadosProposta = { ...this.fluxo.proposta, dataBase: somarDias(sistema.dataInicializacao, -1) };
+      const proposta = new AberturaPropostaWorkflow(this.portal, this.ambiente, dadosProposta);
       const criada = await test.step('Cadastrar e aprovar proposta',
         () => proposta.executarAteAprovar(validar.proposta(proposta), { fazerLogin: false }));
       numeroProposta = criada.numeroDaOperacao;

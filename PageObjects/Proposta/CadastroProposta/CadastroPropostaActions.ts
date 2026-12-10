@@ -2,7 +2,8 @@ import { type Page } from '@playwright/test';
 import { CadastroPropostaObjects } from './CadastroPropostaObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects.js';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment.js';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab } from '../../../Scripts/actions.js';
+import { selectDropdown, click, fill, fillWithPost, alertCheck, getLocator, pressTab } from '../../../Scripts/actions.js';
+import { lerData } from '../../../Scripts/dates';
 
 export class CadastroPropostaActions {
   private numeroDaOperacao = '';
@@ -54,6 +55,12 @@ export class CadastroPropostaActions {
     await click(this.page, ButtonsObjects.btnConfirmar);
   }
   // Page - Condicoes da Operacao
+  async preencherDataBase(data: string) {
+    lerData(data);
+    if (await getLocator(this.page, CadastroPropostaObjects.inputDataBase).inputValue() !== data) {
+      await fillWithPost(this.page, CadastroPropostaObjects.inputDataBase, data);
+    }
+  }
   async escolherPorteDaEmpresa(porte: string = CadastroPropostaObjects.optionMedia) {
     await selectDropdown(this.page, CadastroPropostaObjects.dropdownPorteDaEmpresa, { label: porte });
   }
@@ -157,6 +164,13 @@ export class CadastroPropostaActions {
   }
   async alertClicarOkAprovaAnaliseDeCredito(acao = () => this.aprovaBtnAnaliseDeCrédito()) {
     await alertCheck(this.page, CadastroPropostaObjects.textAlertDataFutura, acao);
+  }
+  // Page - Operação Integrada com sucesso
+  async obterMensagemSucesso() {
+    return (await getLocator(this.page, CadastroPropostaObjects.elMensagemSucesso).innerText()).trim();
+  }
+  async fecharBtnOperacaoIntegrada() {
+    await click(this.page, CadastroPropostaObjects.btnFecharOperacaoIntegrada);
   }
   
 }

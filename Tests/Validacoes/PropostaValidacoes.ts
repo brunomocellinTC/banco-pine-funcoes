@@ -58,6 +58,7 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
       await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toBeEnabled();
     },
     condicoesPreenchidas: async pagina => {
+      await expect(getLocator(pagina, PropostaObjects.inputDataBase)).toHaveValue(workflow.dataBase);
       await opcao(pagina, PropostaObjects.dropdownPorteDaEmpresa, dados?.porte ?? PropostaObjects.optionMedia);
       await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toHaveValue(dados?.tipoCalculo ?? PropostaObjects.valueTipoDeCalculo);
       await opcao(pagina, PropostaObjects.dropdownIndexMoeda, dados?.indexMoeda ?? PropostaObjects.optionIndexMoeda);
@@ -74,6 +75,7 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
     },
     condicoesAtualizadas: async pagina => {
       await titulo(pagina, /fluxo de parcelas atualizado/i);
+      await expect(getLocator(pagina, PropostaObjects.inputDataBase)).toHaveValue(workflow.dataBase);
       await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toBeVisible();
       await confirmarDisponivel(pagina);
     },
@@ -104,8 +106,16 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
       await confirmarDisponivel(pagina);
     },
     analiseCredito: async pagina => {
-      await expect(pagina.locator(ConsultaPropostaObjects.dropdownProposta)
-        .filter({ hasText: ConsultaPropostaObjects.dropdownTextEsteira.trim() })).toBeVisible();
+      await expect(getLocator(pagina, ButtonsObjects.btnAprova)).toBeVisible();
+      await expect(getLocator(pagina, ButtonsObjects.btnAprova)).toBeEnabled();
+    },
+    propostaCriada: async pagina => {
+      await expect(getLocator(pagina, PropostaObjects.elMensagemSucesso))
+        .toHaveText(PropostaObjects.textMensagemSucesso.replace('{numero}', workflow.numeroDaOperacao));
+      await expect(getLocator(pagina, PropostaObjects.btnFecharOperacaoIntegrada)).toBeVisible();
+    },
+    propostaConcluida: async pagina => {
+      await expect(getLocator(pagina, PropostaObjects.btnFecharOperacaoIntegrada)).not.toBeVisible();
     },
   };
 }

@@ -50,4 +50,8 @@ export const CadastroPropostaObjects = {
   elNomeBanco: '#ctl00_Cph_jnlPrincipal_jnl1_TBDescBanco_CAMPO',
   // Page - Análise de Crédito
   textAlertDataFutura: '3 - Proposta com data base futura.',
+  // Page - Operação Integrada com sucesso
+  elMensagemSucesso: '#ctl00_Cph_jnlPrincipal_jnl1_lblMsg',
+  textMensagemSucesso: 'Operação {numero} integrada com sucesso.',
+  btnFecharOperacaoIntegrada: '#ctl00_Cph_jnlPrincipal_jnl1_BBOk',
 } as const;

@@ -25,6 +25,8 @@ if (-not (Test-Path -LiteralPath 'Data/homologacao.fluxo.json')) {
 
 Use os objetos `cotacao`, `proposta`, `inicializacao`, `baixas`, `preFechamento`, `fechamento`, `cargaBacen` e `relatorios` para variar os dados. As Actions recebem strings por parâmetro; não precisa mudar índices dos arrays nos arquivos Objects.
 
+`proposta.dataBase` define a data-base do cadastro isolado (29/11/2026 no exemplo). No E2E, esse valor é substituído por D-1 da data de inicialização capturada do Corporate Ativo / 009, em dias corridos. Após aprovar, o teste confere a mensagem `Operação <número criado> integrada com sucesso.` na página de confirmação e clica em Fechar; não aguarda um alert de sucesso.
+
 `backoffice.ativo` controla a opção usada nas telas de baixa, consulta, pré-fechamento e fechamento. `backoffice.moduloConsulta` controla o filtro da consulta de cobrança. Mantenha essas opções coerentes com `inicializacao.codigoBackoffice`; o exemplo usa Corporate Ativo / 009.
 
 Os cenários de baixa são montados pelos arrays existentes em `BaixaDePropostaObjects`: a primeira parcela recebe o primeiro tipo, a segunda recebe o segundo e assim por diante. Com os arrays atuais, são quatro baixas na mesma proposta. Primeiro executa as quatro; somente depois consulta as quatro. `baixas: []` no JSON significa usar essas combinações, não desativar as baixas. Se precisar de um ajuste específico, cada posição da lista do JSON pode sobrescrever os dados daquela combinação; uma posição não altera as outras.

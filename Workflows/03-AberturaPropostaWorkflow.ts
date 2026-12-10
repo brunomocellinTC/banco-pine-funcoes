@@ -5,23 +5,26 @@ import { CadastroPropostaActions as PropostaActions } from '../PageObjects/Propo
 import { CadastroPropostaObjects as PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects';
 import { getLocator } from '../Scripts/actions';
 import { type EnvironmentData } from '../Scripts/environment';
-import { type DadosProposta } from '../Scripts/fluxoData';
+import { type DadosProposta, getFluxoData } from '../Scripts/fluxoData';
 
 export type EtapaProposta =
   | 'login' | 'modulo' | 'cadastro' | 'produto' | 'dadosBasicos'
   | 'pesquisaCliente' | 'clienteSelecionado' | 'condicoes' | 'condicoesPreenchidas'
   | 'fluxoParcelas' | 'fluxoValidado' | 'condicoesAtualizadas' | 'numeroOperacao'
-  | 'recebimento' | 'eventos' | 'liberacao' | 'contaIncluida' | 'analiseCredito';
+  | 'recebimento' | 'eventos' | 'liberacao' | 'contaIncluida' | 'analiseCredito' | 'propostaCriada' | 'propostaConcluida';
 
 export type ValidacoesProposta = Record<EtapaProposta, (page: Page) => Promise<void>>;
 
 export class AberturaPropostaWorkflow {
   private proposta: PropostaActions;
   numeroDaOperacao = '';
-  parametros = { produto: '', tipoCalculo: '', indexMoeda: '', quantidadeParcelas: '' };
+  mensagemSucesso = '';
+  readonly dataBase: string;
+  parametros = { produto: '', dataBase: '', tipoCalculo: '', indexMoeda: '', quantidadeParcelas: '' };
 
   constructor(private page: Page, private readonly data: EnvironmentData, private readonly dados?: DadosProposta) {
     this.proposta = new PropostaActions(page);
+    this.dataBase = dados?.dataBase ?? getFluxoData().proposta.dataBase;
   }
 
   private async acessarModulo() {
@@ -72,6 +75,7 @@ export class AberturaPropostaWorkflow {
       () => this.proposta.confirmarBtnDadosBasicosDaProposta());
 
     await etapa('condicoesPreenchidas', '09 - Preencher Condições da Operação', async () => {
+      await this.proposta.preencherDataBase(this.dataBase);
       await this.proposta.escolherPorteDaEmpresa(this.dados?.porte);
       await this.proposta.escolherTipoDeCalculo(this.dados?.tipoCalculo);
       await this.proposta.preencherQtdParcelas(this.dados?.quantidadeParcelas);
@@ -89,6 +93,7 @@ export class AberturaPropostaWorkflow {
     this.parametros.tipoCalculo = await getLocator(this.page, PropostaObjects.dropdownTipoDeCalculo).inputValue();
     this.parametros.indexMoeda = (await getLocator(this.page, PropostaObjects.dropdownIndexMoeda).locator('option:checked').innerText()).trim();
     this.parametros.quantidadeParcelas = await getLocator(this.page, PropostaObjects.qtdParcelas).inputValue();
+    this.parametros.dataBase = await getLocator(this.page, PropostaObjects.inputDataBase).inputValue();
 
     await etapa('numeroOperacao', '13 - Informar número da operação', async () => {
       await this.proposta.confirmarBtnCondicoesDaOperacao();
@@ -110,12 +115,18 @@ export class AberturaPropostaWorkflow {
       await this.proposta.clicarIncluirBtnConta();
     });
 
-    await etapa('analiseCredito', '18 - Aprovar proposta', async () => {
+    await etapa('analiseCredito', '18 - Abrir Análise de Crédito', async () => {
       await this.proposta.clicarElNomeBanco();
       await this.proposta.confirmarBtnLiberacaoCredito();
-      await this.proposta.alertClicarOkAprovaAnaliseDeCredito();
     });
 
-    return { page: this.page, numeroDaOperacao: this.numeroDaOperacao, parametros: { ...this.parametros } };
+    await etapa('propostaCriada', '19 - Aprovar proposta e conferir mensagem de sucesso',
+      () => this.proposta.aprovaBtnAnaliseDeCrédito());
+    this.mensagemSucesso = await this.proposta.obterMensagemSucesso();
+
+    await etapa('propostaConcluida', '20 - Fechar confirmação da operação integrada',
+      () => this.proposta.fecharBtnOperacaoIntegrada());
+
+    return { page: this.page, numeroDaOperacao: this.numeroDaOperacao, mensagemSucesso: this.mensagemSucesso, parametros: { ...this.parametros } };
   }
 }

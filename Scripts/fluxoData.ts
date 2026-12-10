@@ -3,6 +3,7 @@ import { requireConfigured } from './environment';
 import { lerData, proximoDiaUtil, somarDias, ultimoDiaDoMes } from './dates';
 import { BaixaDePropostaObjects } from '../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
 import { ConsultaBaixaDeParcelaObjects } from '../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
+import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
 
 export type DadosBaixa = {
   tipo: string;
@@ -42,6 +43,7 @@ export type DadosConsultaBaixaAutomatica = {
 
 export type DadosProposta = {
   produto: string;
+  dataBase: string;
   porte: string;
   tipoCalculo: string;
   quantidadeParcelas: string;
@@ -83,7 +85,7 @@ export function getFluxoData(): FluxoData {
   const local = new URL(`../Data/${ambiente}.fluxo.json`, import.meta.url);
   const exemplo = new URL('../Data/fluxo.example.json', import.meta.url);
   const dados = JSON.parse(readFileSync(existsSync(local) ? local : exemplo, 'utf8').replace(/^\uFEFF/, ''));
-  return { ...dados, baixas: montarCenariosBaixa(dados.baixas) };
+  return { ...dados, proposta: { dataBase: dadosExemplo.proposta.dataBase, ...dados.proposta }, baixas: montarCenariosBaixa(dados.baixas) };
 }
 
 // Uma combinação por posição: parcela 001/tipo 0, 002/tipo 1, 003/tipo 2, 004/tipo 3.
