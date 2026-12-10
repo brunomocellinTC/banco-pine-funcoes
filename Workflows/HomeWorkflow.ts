@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { expect, test, type Frame, type Page } from '@playwright/test';
 import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { HomeObjects } from '../PageObjects/Home/HomeObjects';
 import { LoginObjects } from '../PageObjects/Login/LoginObjects';
@@ -21,10 +21,7 @@ export class HomeWorkflow {
   async acessarModulo(modulo: ModuloHome): Promise<Page> {
     await this.voltarParaHome();
     const home = new HomeActions(this.portal);
-    const pronto = modulo === 'bacen'
-      ? 'a:has-text("Processamento"), a:has-text("Integrações")'
-      : modulo === 'duploControle' ? '#ctl00_Cph_jn0_jn1_txtDtInicia_CAMPO, a[role="button"]:has-text("Esteira")'
-        : modulo === 'proposta' ? 'a:has-text("Esteira")' : 'select#ValorSelecionado';
+    const pronto = HomeObjects.modulosProntos[modulo];
     const seletores = {
       tabelas: HomeObjects.linkTabelasCorporativas,
       backoffice: HomeObjects.linkBackoffice,
@@ -34,6 +31,17 @@ export class HomeWorkflow {
       proposta: HomeObjects.linkProposta,
     };
     const link = this.portal.locator(seletores[modulo]);
+    const contexto = this.portal.context();
+    const abasAnteriores = contexto.pages();
+    const prontasAntes = new Set<Page>();
+    for (const page of abasAnteriores) {
+      if (await page.locator(pronto).first().isVisible().catch(() => false)) prontasAntes.add(page);
+    }
+    const alteradas = new Set<Page>();
+    const aoNavegar = (frame: Frame) => {
+      if (frame === frame.page().mainFrame()) alteradas.add(frame.page());
+    };
+    const aoAbrir = (page: Page) => { alteradas.add(page); };
     // LinkButton do WebForms envia o form por __doPostBack; só target no <a> não basta.
     const alvos = await link.evaluate(elemento => {
       const form = elemento.closest('form') ?? elemento.ownerDocument.forms[0];
@@ -43,6 +51,8 @@ export class HomeWorkflow {
       form?.setAttribute('target', '_blank');
       return anteriores;
     });
+    for (const page of abasAnteriores) page.on('framenavigated', aoNavegar);
+    contexto.on('page', aoAbrir);
     try {
       const abrir = {
         tabelas: () => home.acessarTabelasCorporativas(),
@@ -52,13 +62,33 @@ export class HomeWorkflow {
         duploControle: () => home.acessarDuploControle(),
         proposta: () => home.acessarProposta(),
       };
-      const [page] = await Promise.all([
-        this.portal.waitForEvent('popup', { timeout: TIMEOUT_BASE }),
-        abrir[modulo](),
-      ]);
-      await page.locator(pronto).first().waitFor({ state: 'visible', timeout: TIMEOUT_BASE });
-      return page;
+      await test.step('Home - clicar no módulo ' + modulo, abrir[modulo]);
+      let destino: Page | undefined;
+      await test.step('Home - localizar módulo ' + modulo + ' em aba nova ou reutilizada', async () => {
+        try {
+          await expect.poll(async () => {
+            for (const page of contexto.pages()) {
+              if (page.isClosed()) continue;
+              // Não aceita uma tela antiga só porque já estava aberta antes do clique.
+              if (prontasAntes.has(page) && !alteradas.has(page)) continue;
+              if (await page.locator(pronto).first().isVisible().catch(() => false)) {
+                destino = page;
+                return true;
+              }
+            }
+            return false;
+          }, { timeout: TIMEOUT_BASE, intervals: [100, 250, 500], message: 'Aguardar o menu do módulo ' + modulo }).toBe(true);
+        } catch (erro) {
+          // Sem query string para não colocar FISession no diagnóstico.
+          const caminhos = contexto.pages().filter(page => !page.isClosed()).map(page => new URL(page.url()).pathname);
+          throw new Error('O clique foi realizado, mas o menu do módulo ' + modulo + ' não apareceu. Abas abertas: ' + caminhos.join(' | '), { cause: erro });
+        }
+      });
+      await destino!.bringToFront();
+      return destino!;
     } finally {
+      contexto.off('page', aoAbrir);
+      for (const page of abasAnteriores) page.off('framenavigated', aoNavegar);
       if (await link.count()) await link.evaluate((elemento, anteriores) => {
         const form = elemento.closest('form') ?? elemento.ownerDocument.forms[0];
         if (anteriores.link === null) elemento.removeAttribute('target');

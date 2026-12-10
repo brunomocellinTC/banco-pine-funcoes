@@ -102,9 +102,9 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 `npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
 
-A home original recebida após o login permanece aberta durante a run. Cada módulo, inclusive Proposta, é aberto em outra aba pelo link real do portal: links normais recebem `target="_blank"`, e LinkButtons WebForms usam o formulário com `target="_blank"` para preservar o `__doPostBack`, ViewState e os campos de sessão. Os targets anteriores são restaurados após a abertura. A troca de módulo não faz GET/reload da home, não navega para uma URL guardada e não realiza outro login.
+A home original recebida após o login permanece aberta durante a run. Cada módulo, inclusive Proposta, é acionado pelo link real do portal: links normais recebem `target="_blank"`, e LinkButtons WebForms usam o formulário com `target="_blank"` para preservar o `__doPostBack`, ViewState e os campos de sessão. Se o JavaScript do portal reaproveitar uma janela nomeada, o workflow acompanha a navegação dessa aba; não exige um novo evento popup. O destino só é aceito quando o menu específico do módulo aparece, sem confundir o select comum de Tabelas com o contábil. Os targets anteriores são restaurados após a abertura. A troca de módulo não faz GET/reload da home, não navega para uma URL guardada e não realiza outro login.
 
-1. Login e home uma vez; incluir a taxa com os dados atuais.
+1. Login e home uma vez; incluir a taxa com os dados atuais e clicar Voltar na seleção de indexador após aceitar o alerta.
 2. Ignorar a inicialização por CMD, mesmo se `inicializacao.executar` estiver `true`, e ler na interface o sistema já inicializado.
 3. Cadastrar/aprovar a proposta e capturar o número, produto, tipo de cálculo e indexador/moeda selecionados.
 4. Consultar a proposta usando o número gerado.

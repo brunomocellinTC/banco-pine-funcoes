@@ -13,6 +13,7 @@ export type EtapaE2E = {
   situacao: 'em execução' | 'concluída' | 'falhou' | 'ignorada';
   entradas: unknown;
   saidas?: unknown;
+  erro?: string;
 };
 
 // Apenas dados desta execução. Não guarda Page, senha ou estado de outra run.

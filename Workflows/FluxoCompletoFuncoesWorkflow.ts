@@ -21,6 +21,7 @@ import { type DadosPreviaBaixaAutomatica } from '../Scripts/fluxoData';
 import { obterDadosPreviaE2E } from '../Scripts/dadosPreviaE2E';
 import { criarContextoE2E, dadosSemPagina, registrarParametro, type EtapaE2E } from '../Scripts/contextoE2E';
 import { ConsultaPropostaObjects } from '../PageObjects/Proposta/ConsultaProposta/ConsultaPropostaObjects';
+import { TabelasCorporativasActions as InclusaoCotacaoActions } from '../PageObjects/TabelasCorporativas/InclusaoDeCotaoes/InclusaoDeCotacoesActions';
 
 export type ValidacoesPreviaFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
@@ -70,6 +71,7 @@ export class FluxoCompletoFuncoesWorkflow {
         return resultado;
       } catch (erro) {
         registro.situacao = 'falhou';
+        registro.erro = erro instanceof Error ? erro.message : String(erro);
         throw erro;
       }
     });
@@ -85,7 +87,10 @@ export class FluxoCompletoFuncoesWorkflow {
     if (this.fluxo.executar.cotacao) {
       await this.etapa('01', 'Inicializar taxa', this.fluxo.cotacao, async () => {
         const page = await home.acessarModulo('tabelas');
-        return new InicializarTaxasWorkflow(page).executar(this.fluxo.cotacao, validar.cotacao);
+        const resultado = await new InicializarTaxasWorkflow(page).executar(this.fluxo.cotacao, validar.cotacao);
+        await test.step('07 - Voltar da seleção de indexador após incluir a cotação',
+          () => new InclusaoCotacaoActions(page).voltarBtnInclusaoCotacoes());
+        return resultado;
       });
     }
     // Esta run nunca executa CMD, mesmo que o JSON local tenha inicializacao.executar=true.
