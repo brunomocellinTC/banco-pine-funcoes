@@ -19,6 +19,7 @@ export type ValidacoesProposta = Record<EtapaProposta, (page: Page) => Promise<v
 export class AberturaPropostaWorkflow {
   private proposta: PropostaActions;
   numeroDaOperacao = '';
+  parametros = { produto: '', tipoCalculo: '', indexMoeda: '', quantidadeParcelas: '' };
 
   constructor(private page: Page, private readonly data: EnvironmentData, private readonly dados?: DadosProposta) {
     this.proposta = new PropostaActions(page);
@@ -73,6 +74,7 @@ export class AberturaPropostaWorkflow {
     });
 
     await etapa('produto', '04 - Selecionar produto', () => this.proposta.escolherProduto(this.dados?.produto));
+    this.parametros.produto = await getLocator(this.page, PropostaObjects.dropdownProduto).inputValue();
 
     await etapa('dadosBasicos', '05 - Abrir Dados Básicos da Proposta',
       () => this.proposta.confirmarBtnCadastroProposta());
@@ -105,6 +107,9 @@ export class AberturaPropostaWorkflow {
     await etapa('fluxoValidado', '11 - Validar Fluxo de Parcelas', async () => await this.proposta.clicarBtnValidarFluxoDeParcelas());
 
     await etapa('condicoesAtualizadas', '12 - Retornar às Condições com fluxo validado', async () => this.proposta.confirmarBtnFluxoParcelas());
+    this.parametros.tipoCalculo = await getLocator(this.page, PropostaObjects.dropdownTipoDeCalculo).inputValue();
+    this.parametros.indexMoeda = (await getLocator(this.page, PropostaObjects.dropdownIndexMoeda).locator('option:checked').innerText()).trim();
+    this.parametros.quantidadeParcelas = await getLocator(this.page, PropostaObjects.qtdParcelas).inputValue();
 
     await etapa('numeroOperacao', '13 - Informar número da operação', async () => {
       await this.proposta.confirmarBtnCondicoesDaOperacao();
@@ -132,6 +137,6 @@ export class AberturaPropostaWorkflow {
       await this.proposta.alertClicarOkAprovaAnaliseDeCredito();
     });
 
-    return { page: this.page, numeroDaOperacao: this.numeroDaOperacao };
+    return { page: this.page, numeroDaOperacao: this.numeroDaOperacao, parametros: { ...this.parametros } };
   }
 }

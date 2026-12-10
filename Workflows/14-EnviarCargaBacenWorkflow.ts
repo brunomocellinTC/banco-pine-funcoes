@@ -1,5 +1,8 @@
 import { test, type Page } from '@playwright/test';
 import { CargaBacenActions } from '../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenActions';
+import { CargaBacenObjects } from '../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenObjects';
+import { readText } from '../Scripts/actions';
+import { normalizarData } from '../Scripts/dates';
 
 export type EtapaCargaBacen = 'menu' | 'dados' | 'requisicao' | 'processamento';
 export type ValidacoesCargaBacen = Record<EtapaCargaBacen, (page: Page) => Promise<void>>;
@@ -21,7 +24,7 @@ export class EnviarCargaBacenWorkflow {
       await acoes.checarTodosMenosAntecipacaoDeRecebiveis();
       await validar.dados(this.page);
     });
-    return { page: this.page, dataReferencia };
+    return { page: this.page, dataReferencia: normalizarData(await readText(this.page, CargaBacenObjects.inputDataReferencia)) };
   }
 
   async executar(dataReferencia: string, validar: ValidacoesCargaBacen) {

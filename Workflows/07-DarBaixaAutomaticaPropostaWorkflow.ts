@@ -1,6 +1,9 @@
 import { test, type Page } from '@playwright/test';
 import { BaixaDePropostaActions as BaixaAutomaticaActions } from '../PageObjects/Backoffice/BaixaAutomatica/BaixaAutomaticaActions';
 import { type DadosPreviaBaixaAutomatica } from '../Scripts/fluxoData';
+import { readText } from '../Scripts/actions';
+import { normalizarData } from '../Scripts/dates';
+import { BaixaAutomaticaObjects } from '../PageObjects/Backoffice/BaixaAutomatica/BaixaAutomaticaObjects';
 
 export type EtapaBaixaAutomatica = 'menu' | 'datas' | 'origem' | 'pesquisaParcelas' | 'parcela' | 'historico' | 'recebimento' | 'previa';
 export type ValidacoesBaixaAutomatica = Record<EtapaBaixaAutomatica, (page: Page) => Promise<void>>;
@@ -52,6 +55,11 @@ export class DarBaixaAutomaticaPropostaWorkflow {
       await baixa.clicarIdCodigoLocalRecebimento(dados.codigoLocalRecebimento);
     });
     await test.step('08 - Conferir prévia sem clicar em Confirmar', () => validar.previa(this.page));
-    return { page: this.page, numeroProposta: dados.numeroProposta, parcela: dados.parcela };
+    return { page: this.page, numeroProposta: dados.numeroProposta, parcela: dados.parcela,
+      dataInicial: normalizarData(await readText(this.page, BaixaAutomaticaObjects.inputDataInicial)),
+      dataFinal: normalizarData(await readText(this.page, BaixaAutomaticaObjects.inputDataFinal)),
+      dataLancamento: normalizarData(await readText(this.page, BaixaAutomaticaObjects.inputDataLancamento)),
+      codigoHistoricoFinanceiro: await readText(this.page, BaixaAutomaticaObjects.inputCodigoHistoricoFinanceiroSelecionado),
+    };
   }
 }

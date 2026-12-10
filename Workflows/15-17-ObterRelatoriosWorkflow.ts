@@ -1,5 +1,8 @@
 import { test, type Page } from '@playwright/test';
 import { RelatoriosActions } from '../PageObjects/WebBacenIFRS/Relatorios/RelatoriosActions';
+import { RelatoriosObjects } from '../PageObjects/WebBacenIFRS/Relatorios/RelatoriosObjects';
+import { readText } from '../Scripts/actions';
+import { normalizarData } from '../Scripts/dates';
 
 export type TipoRelatorio = '3040' | '3044' | '3050';
 export type EtapaRelatorio = 'menu' | 'data' | 'empresa' | 'produto' | 'processamento';
@@ -47,7 +50,13 @@ export class ObterRelatoriosWorkflow {
       if (dados.codigoProduto !== undefined) await acoes.preencherProduto000(dados.codigoProduto);
       await validar.produto(this.page);
     });
-    return { page: this.page, tipo, data: dados.data, empresa: dados.empresa, produto: dados.codigoProduto ?? dados.produto };
+    const campoData = tipo === '3040' ? RelatoriosObjects.inputDataReferencia
+      : tipo === '3044' ? RelatoriosObjects.inputDataFinal : RelatoriosObjects.inputFimReferencia;
+    const dataInicial = tipo === '3040' ? undefined : normalizarData(await readText(this.page,
+      tipo === '3044' ? RelatoriosObjects.inputDataInicial : RelatoriosObjects.inputInicioReferencia));
+    return { page: this.page, tipo, data: normalizarData(await readText(this.page, campoData)), dataInicial,
+      empresa: await readText(this.page, RelatoriosObjects.inputCodigoEmpresa),
+      produto: await readText(this.page, RelatoriosObjects.inputCodigoProduto) };
   }
 
   async prepararEmSequencia(cenarios: Array<{ tipo: TipoRelatorio; dados: DadosRelatorio }>, validar: (tipo: TipoRelatorio, dados: DadosRelatorio) => ValidacoesPreviaRelatorio) {

@@ -67,6 +67,7 @@ export type FluxoData = {
   preFechamento: DadosProcessamento & DadosPreviaContabil;
   fechamento: DadosProcessamento & DadosPreviaContabil;
   aberturaContabil?: { previa?: { data: string } };
+  e2e?: { baixaAutomatica?: boolean; aberturaContabil?: boolean; consultarTodasParcelas?: boolean };
   cargaBacen: DadosProcessamento & { alertaRequisicao: string; previa?: { dataReferencia: string } };
   relatorios: { empresa: string; produto: string; codigoProduto: string;
     '3040': DadosProcessamento & { previa?: { data: string; dataInicial?: string } };

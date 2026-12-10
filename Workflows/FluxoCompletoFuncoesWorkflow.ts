@@ -8,13 +8,37 @@ import { InicializarTaxasWorkflow, type ValidacoesCotacao } from './01-Inicializ
 import { InicializacaoSistemaWorkflow, type ResultadoInicializacao } from './02-InicializacaoSistemaWorkflow';
 import { AberturaPropostaWorkflow, type ValidacoesProposta } from './03-AberturaPropostaWorkflow';
 import { ConsultarPropostaWorkflow, type ValidacoesConsultaProposta } from './04-ConsultarPropostaWorkflow';
-import { DarBaixaPropostaWorkflow, type ValidacoesBaixa } from './05-DarBaixaPropostaWorkflow';
+import { DarBaixaPropostaWorkflow, type ValidacoesBaixa, type ValidacoesPreviaBaixa } from './05-DarBaixaPropostaWorkflow';
 import { ConsultarBaixaPropostaWorkflow, type ValidacoesConsultaBaixa } from './06-ConsultarBaixaPropostaWorkflow';
 import { RealizarPreFechamentoWorkflow, type ValidacoesPreFechamento } from './09-RealizarPreFechamentoWorkflow';
 import { RealizarFechamentoWorkflow, type ValidacoesFechamento } from './11-RealizarFechamentoWorkflow';
 import { EnviarCargaBacenWorkflow, type ValidacoesCargaBacen } from './14-EnviarCargaBacenWorkflow';
-import { ObterRelatoriosWorkflow, type TipoRelatorio, type ValidacoesRelatorio } from './15-17-ObterRelatoriosWorkflow';
+import { ObterRelatoriosWorkflow, type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from './15-17-ObterRelatoriosWorkflow';
 import { ConsultarBaixaAutomaticaWorkflow, type ValidacoesConsultaBaixaAutomatica } from './08-ConsultarBaixaAutomaticaWorkflow';
+import { DarBaixaAutomaticaPropostaWorkflow, type ValidacoesBaixaAutomatica } from './07-DarBaixaAutomaticaPropostaWorkflow';
+import { AberturaContabilWorkflow, type ValidacoesAberturaContabil } from './13-AberturaContabilWorkflow';
+import { type DadosPreviaBaixaAutomatica } from '../Scripts/fluxoData';
+import { obterDadosPreviaE2E } from '../Scripts/dadosPreviaE2E';
+import { criarContextoE2E, dadosSemPagina, registrarParametro, type EtapaE2E } from '../Scripts/contextoE2E';
+import { ConsultaPropostaObjects } from '../PageObjects/Proposta/ConsultaProposta/ConsultaPropostaObjects';
+
+export type ValidacoesPreviaFluxoFuncoes = {
+  cotacao: ValidacoesCotacao;
+  sistema: (page: Page) => Promise<void>;
+  proposta: (workflow: AberturaPropostaWorkflow) => ValidacoesProposta;
+  consultaProposta: (numero: string) => ValidacoesConsultaProposta;
+  baixa: (numero: string, dados: DadosBaixa, data: string) => ValidacoesPreviaBaixa;
+  consultaBaixa: (numero: string, dados: DadosBaixa) => ValidacoesConsultaBaixa;
+  baixaAutomatica: (dados: DadosPreviaBaixaAutomatica) => ValidacoesBaixaAutomatica;
+  consultaBaixaAutomatica: (dados: DadosConsultaBaixaAutomatica) => ValidacoesConsultaBaixaAutomatica;
+  preFechamento: (dados: { data: string; ultimaData: string }) => (page: Page, data: string) => Promise<void>;
+  conferirPreFechamento: (data: string) => (page: Page) => Promise<void>;
+  fechamento: (dados: { data: string; ultimaData: string }) => (page: Page, data: string) => Promise<void>;
+  conferirFechamento: (data: string) => (page: Page) => Promise<void>;
+  aberturaContabil: (data: string) => ValidacoesAberturaContabil;
+  cargaBacen: (data: string) => Pick<ValidacoesCargaBacen, 'menu' | 'dados'>;
+  relatorio: (tipo: TipoRelatorio, dados: DadosRelatorio) => ValidacoesPreviaRelatorio;
+};
 
 export type ValidacoesFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
@@ -32,9 +56,179 @@ export type ValidacoesFluxoFuncoes = {
 };
 
 export class FluxoCompletoFuncoesWorkflow {
+  readonly contextoE2E = criarContextoE2E();
   constructor(private readonly portal: Page, private readonly ambiente: EnvironmentData, private readonly fluxo: FluxoData) { }
 
-  async executar(validar: ValidacoesFluxoFuncoes) {
+  private async etapa<T>(etapa: string, descricao: string, entradas: unknown, acao: () => Promise<T>): Promise<T> {
+    const registro: EtapaE2E = { etapa, descricao, entradas, situacao: 'em execução' };
+    this.contextoE2E.etapas.push(registro);
+    return test.step(etapa + ' - ' + descricao, async () => {
+      try {
+        const resultado = await acao();
+        registro.saidas = dadosSemPagina(resultado);
+        registro.situacao = 'concluída';
+        return resultado;
+      } catch (erro) {
+        registro.situacao = 'falhou';
+        throw erro;
+      }
+    });
+  }
+
+  // Mesmo comportamento dos individuais: só cotação e proposta mantêm suas gravações existentes.
+  async executar(validar: ValidacoesPreviaFluxoFuncoes) {
+    const home = new HomeWorkflow(this.portal, this.ambiente);
+    const dados = obterDadosPreviaE2E(this.fluxo);
+    const parametro = (etapa: string, nome: string, usado: string | undefined, referencia: string | undefined, origem: string) =>
+      registrarParametro(this.contextoE2E, etapa, nome, usado, referencia, origem);
+    await this.etapa('00', 'Login e home preparados pela fixture portal', {}, async () => ({ autenticado: true }));
+    if (this.fluxo.executar.cotacao) {
+      await this.etapa('01', 'Inicializar taxa', this.fluxo.cotacao, async () => {
+        const page = await home.acessarModulo('tabelas');
+        return new InicializarTaxasWorkflow(page).executar(this.fluxo.cotacao, validar.cotacao);
+      });
+    }
+    // Esta run nunca executa CMD, mesmo que o JSON local tenha inicializacao.executar=true.
+    this.contextoE2E.etapas.push({ etapa: '02-CMD', descricao: 'Inicialização por CMD fora desta execução', situacao: 'ignorada', entradas: {} });
+    const { sistema } = await this.etapa('02-WEB', 'Capturar o sistema já inicializado na interface', {},
+      () => new ContextoSistemaWorkflow(this.portal, this.ambiente, this.fluxo).capturar(validar.sistema));
+    let numeroProposta = '';
+    if (this.fluxo.executar.proposta) {
+      const criada = await this.etapa('03', 'Abertura e aprovação de proposta', this.fluxo.proposta, async () => {
+        await this.portal.goto(new URL(this.ambiente.home.path, this.ambiente.baseURL).href);
+        const workflow = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
+        return workflow.executarAteAprovar(validar.proposta(workflow), { fazerLogin: false });
+      });
+      numeroProposta = requireConfigured(criada.numeroDaOperacao, 'número capturado da proposta criada');
+      associarProposta(sistema, numeroProposta);
+      parametro('03', 'Produto', criada.parametros.produto, this.fluxo.proposta.produto, 'Produto lido no cadastro');
+      parametro('03', 'TipoCalculo', criada.parametros.tipoCalculo, this.fluxo.proposta.tipoCalculo, 'Tipo de cálculo lido nas condições');
+      parametro('03', 'Index/Moeda', criada.parametros.indexMoeda, this.fluxo.proposta.indexMoeda, 'Opção lida nas condições');
+      const consulta = await this.etapa('04', 'Consultar a proposta criada', { numeroProposta },
+        () => new ConsultarPropostaWorkflow(criada.page).executar(numeroProposta, validar.consultaProposta(numeroProposta)));
+      parametro('04', 'NumeroOperacao', consulta.numeroDaProposta, numeroProposta, '03.numeroDaOperacao; substitui o número fixo do teste isolado');
+      parametro('04', 'SituacaoProposta', consulta.situacaoProposta, ConsultaPropostaObjects.situacaProposta[0], 'Situação esperada no mesmo Objects usado pelo individual');
+    }
+    const baixas: Array<Awaited<ReturnType<DarBaixaPropostaWorkflow['preparar']>>> = [];
+    const consultasBaixa: Array<Awaited<ReturnType<ConsultarBaixaPropostaWorkflow['executar']>>> = [];
+    if (this.fluxo.executar.baixa) {
+      numeroProposta = requireConfigured(numeroProposta || this.fluxo.numeroProposta, 'proposta existente quando o cadastro estiver desabilitado');
+      const proposta = associarProposta(sistema, numeroProposta);
+      parametro('05', 'DataLiquidacao', dados.baixa.dataLiquidacao, sistema.dataInicializacao, '02-WEB.dataInicializacao; valor dos individuais mantido para comparação');
+      const resultados = await this.etapa('05', 'Preparar quatro baixas, voltando sem confirmar cada uma',
+        { numeroProposta, dataLiquidacao: dados.baixa.dataLiquidacao, cenarios: this.fluxo.baixas }, async () => {
+          const page = await home.acessarModulo('backoffice');
+          return new DarBaixaPropostaWorkflow(page, sistema.ativo).prepararEmSequencia(numeroProposta, dados.baixa.dataLiquidacao,
+            this.fluxo.baixas, cenario => validar.baixa(numeroProposta, cenario, dados.baixa.dataLiquidacao));
+        });
+      baixas.push(...resultados);
+      for (const [indice, resultado] of baixas.entries()) {
+        proposta.baixas.push({ dados: this.fluxo.baixas[indice], parcela: resultado.parcela, controle: resultado.controle,
+          tipo: resultado.tipo, valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao, confirmada: false });
+        parametro('05/' + resultado.parcela, 'NumeroOperacao', resultado.numeroProposta, numeroProposta, '03.numeroDaOperacao');
+        parametro('05/' + resultado.parcela, 'DataLiquidacaoCapturada', resultado.dataLiquidacao, dados.baixa.dataLiquidacao, 'Campo lido após calcular a parcela; baixa não confirmada');
+      }
+      // Mantém a consulta da primeira parcela como no individual; opção para ampliar depois.
+      const cenarios = this.fluxo.e2e?.consultarTodasParcelas ? this.fluxo.baixas : this.fluxo.baixas.slice(0, 1);
+      await this.etapa('06', 'Consultar as parcelas da mesma proposta', { numeroProposta, parcelas: cenarios.map(cenario => cenario.parcela) }, async () => {
+        for (const cenario of cenarios) {
+          const page = await home.acessarModulo('backoffice');
+          const consulta = await new ConsultarBaixaPropostaWorkflow(page, sistema.ativo, this.fluxo.backoffice.moduloConsulta)
+            .executar(numeroProposta, cenario.parcela, cenario.controle, validar.consultaBaixa(numeroProposta, cenario));
+          consultasBaixa.push(consulta);
+          parametro('06/' + cenario.parcela, 'NumeroOperacao', consulta.numeroProposta, numeroProposta, '03.numeroDaOperacao');
+          parametro('06/' + cenario.parcela, 'Movimento', consulta.movimento || undefined,
+            baixas.find(baixa => baixa.parcela === cenario.parcela)?.dataLiquidacao, '05.dataLiquidacao capturada; leitura sem presumir gravação da prévia');
+          parametro('06/' + cenario.parcela, 'Tipo', consulta.tipo || undefined, undefined, 'Capturar o estado real por tipo de baixa antes de habilitar a comparação');
+        }
+        return { consultas: consultasBaixa.map(({ page, ...consulta }) => consulta) };
+      });
+    }
+    let baixaAutomatica: Awaited<ReturnType<DarBaixaAutomaticaPropostaWorkflow['preparar']>> | undefined;
+    if (this.fluxo.e2e?.baixaAutomatica !== false) {
+      numeroProposta = requireConfigured(numeroProposta || this.fluxo.numeroProposta, 'proposta para baixa automática');
+      const entrada = { ...dados.baixaAutomatica, numeroProposta };
+      parametro('07', 'VencInicial', entrada.dataInicial, undefined, 'Falta capturar vencimentos efetivos da proposta; mantido o individual');
+      parametro('07', 'VencFinal', entrada.dataFinal, undefined, 'Falta capturar vencimentos efetivos da proposta; mantido o individual');
+      baixaAutomatica = await this.etapa('07', 'Preparar baixa automática, sem confirmar', entrada, async () => {
+        const page = await home.acessarModulo('backoffice');
+        return new DarBaixaAutomaticaPropostaWorkflow(page, sistema.ativo).preparar(entrada, validar.baixaAutomatica(entrada));
+      });
+      parametro('07', 'NumeroOperacao', baixaAutomatica.numeroProposta, numeroProposta, '03.numeroDaOperacao; substitui o número fixo do individual');
+      parametro('07', 'VencLancamento', baixaAutomatica.dataLancamento, baixas[0]?.dataLiquidacao, '05.dataLiquidacao efetiva da primeira parcela');
+      parametro('07', 'CodigoHistFinanceiro', baixaAutomatica.codigoHistoricoFinanceiro, entrada.codigoHistoricoFinanceiro, 'Código realmente selecionado na prévia automática');
+    }
+    let consultaBaixaAutomatica: Awaited<ReturnType<ConsultarBaixaAutomaticaWorkflow['executar']>> | undefined;
+    if (this.fluxo.executar.consultaBaixaAutomatica) {
+      const entrada = dados.consultaBaixaAutomatica;
+      parametro('08', 'DataInicializacaoDiaria', entrada.data, sistema.dataInicializacao, '02-WEB.dataInicializacao');
+      parametro('08', 'DataInicialFiltro', entrada.dataInicial, baixaAutomatica?.dataLancamento, '07.dataLancamento capturada; período individual mantido');
+      parametro('08', 'DataFinalFiltro', entrada.dataFinal, baixaAutomatica?.dataFinal, '07.dataFinal capturada; prévia não gera registro de aprovação');
+      consultaBaixaAutomatica = await this.etapa('08', 'Consultar baixa automática, sem aprovar', entrada, async () => {
+        const page = await home.acessarModulo('duploControle');
+        return new ConsultarBaixaAutomaticaWorkflow(page).executar(entrada, validar.consultaBaixaAutomatica(entrada));
+      });
+    }
+    let ultimoPreFechamento: string | undefined;
+    if (this.fluxo.executar.preFechamento) {
+      const page = await home.acessarModulo('contabil');
+      const workflow = new RealizarPreFechamentoWorkflow(page, sistema.ativo);
+      const previa = await this.etapa('09', 'Pré-fechamento com os dados individuais, sem confirmar', dados.preFechamento,
+        () => workflow.preparar(validar.preFechamento(dados.preFechamento)));
+      parametro('09', 'DataPreFechamento', previa.data, sistema.datas.preFechamento, 'D-1 da inicialização capturada; apenas comparar nesta run');
+      const conferencia = await this.etapa('10', 'Reabrir e conferir último pré-fechamento', { data: previa.ultimaDataAnterior },
+        () => workflow.conferir(previa.ultimaDataAnterior, validar.conferirPreFechamento(previa.ultimaDataAnterior)));
+      ultimoPreFechamento = conferencia.ultimaData;
+      parametro('10', 'DataUltimoPreFechamento', conferencia.ultimaData, previa.data,
+        '09.data proposta para processamento; pode divergir porque não houve confirmação');
+    }
+    let ultimoFechamento: string | undefined;
+    if (this.fluxo.executar.fechamento) {
+      const page = await home.acessarModulo('contabil');
+      const workflow = new RealizarFechamentoWorkflow(page, sistema.ativo);
+      const previa = await this.etapa('11', 'Fechamento com os dados individuais, sem confirmar', dados.fechamento,
+        () => workflow.preparar(validar.fechamento(dados.fechamento)));
+      parametro('11', 'DataFechamento', previa.data, ultimoPreFechamento, '10.ultimaData de pré-fechamento realmente lida');
+      const conferencia = await this.etapa('12', 'Reabrir e conferir último fechamento', { data: previa.ultimaDataAnterior },
+        () => workflow.conferir(previa.ultimaDataAnterior, validar.conferirFechamento(previa.ultimaDataAnterior)));
+      ultimoFechamento = conferencia.ultimaData;
+      parametro('12', 'DataUltimoFechamento', conferencia.ultimaData, previa.data, '11.data lida no campo; processamento não confirmado');
+    }
+    if (this.fluxo.e2e?.aberturaContabil !== false) {
+      const abertura = await this.etapa('13', 'Conferir abertura contábil, sem confirmar', dados.aberturaContabil, async () => {
+        const page = await home.acessarModulo('contabil');
+        return new AberturaContabilWorkflow(page, sistema.ativo).preparar(validar.aberturaContabil(dados.aberturaContabil.data));
+      });
+      parametro('13', 'DataAberturaContabil', abertura.data, ultimoFechamento, '12.ultimaData capturada do fechamento');
+    }
+    let carga: Awaited<ReturnType<EnviarCargaBacenWorkflow['preparar']>> | undefined;
+    if (this.fluxo.executar.cargaBacen) {
+      parametro('14', 'DataReferencia', dados.cargaBacen.dataReferencia, ultimoFechamento,
+        '12.ultimaData realmente fechada; sem substituir a referência individual nesta run');
+      carga = await this.etapa('14', 'Preparar Carga Bacen mensal, sem confirmar', dados.cargaBacen, async () => {
+        const page = await home.acessarModulo('bacen');
+        return new EnviarCargaBacenWorkflow(page).preparar(dados.cargaBacen.dataReferencia, validar.cargaBacen(dados.cargaBacen.dataReferencia), true);
+      });
+    }
+    const relatorios: Array<Awaited<ReturnType<ObterRelatoriosWorkflow['preparar']>>> = [];
+    for (const tipo of this.fluxo.executar.relatorios) {
+      const entrada = dados.relatorio(tipo);
+      const etapa = ({ '3040': '15', '3044': '16', '3050': '17' })[tipo];
+      const resultado = await this.etapa(etapa, 'Preparar relatório ' + tipo + ', sem confirmar', entrada, async () => {
+        const page = await home.acessarModulo('bacen');
+        return new ObterRelatoriosWorkflow(page).preparar(tipo, entrada, validar.relatorio(tipo, entrada));
+      });
+      relatorios.push(resultado);
+      parametro(etapa, 'DataReferencia/Final', resultado.data, carga?.dataReferencia, '14.dataReferencia realmente lida; regras futuras de +5 dias ainda não aplicadas');
+      if (tipo !== '3040') parametro(etapa, 'DataInicioReferencia', resultado.dataInicial,
+        tipo === '3050' ? carga?.dataReferencia : undefined, tipo === '3050' ? '14.dataReferencia capturada' : '3044: manter início individual 01/06/2026; definir a origem funcional');
+    }
+    return { numeroProposta, sistema, baixas, consultasBaixa, baixaAutomatica, consultaBaixaAutomatica,
+      ultimoPreFechamento, ultimoFechamento, carga, relatorios, contexto: this.contextoE2E };
+  }
+
+  // Cadeia anterior de processamento, separada da prévia usada por test:fluxo-completo.
+  async executarProcessamento(validar: ValidacoesFluxoFuncoes) {
     const home = new HomeWorkflow(this.portal, this.ambiente);
     const captura = new ContextoSistemaWorkflow(this.portal, this.ambiente, this.fluxo);
     const contexto: ContextoExecucao = { sistemas: {} };

@@ -103,5 +103,10 @@
       "3044",
       "3050"
     ]
+  },
+  "e2e": {
+    "baixaAutomatica": true,
+    "aberturaContabil": true,
+    "consultarTodasParcelas": false
   }
 }

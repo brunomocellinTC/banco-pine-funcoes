@@ -100,22 +100,45 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 ## Cadeia E2E
 
-`Tests/FluxoFuncoesE2E.Test.ts` faz login uma vez e chama `Workflows/FluxoCompletoFuncoesWorkflow.ts`:
+`npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
 
-1. Incluir cotação.
-2. Inicializar o sistema por CMD, se habilitado.
-3. Capturar a data de inicialização no Web Corporate Contábil IFRS e abrir o contexto do sistema.
-4. Cadastrar, aprovar e consultar a proposta criada.
-5. Executar as quatro baixas na mesma proposta, combinando os arrays de parcela e tipo; depois consultar as quatro com os dados capturados individualmente.
-6. Consultar a baixa no Duplo Controle, se `executar.consultaBaixaAutomatica` estiver habilitado, sem aprovar.
-7. Realizar e conferir pré-fechamento.
-8. Realizar e conferir fechamento.
-9. Enviar a carga Bacen e esperar a conclusão.
-10. Gerar os relatórios selecionados, em ordem.
+1. Login e home uma vez; incluir a taxa com os dados atuais.
+2. Ignorar a inicialização por CMD, mesmo se `inicializacao.executar` estiver `true`, e ler na interface o sistema já inicializado.
+3. Cadastrar/aprovar a proposta e capturar o número, produto, tipo de cálculo e indexador/moeda selecionados.
+4. Consultar a proposta usando o número gerado.
+5. Preparar os quatro tipos de baixa nas parcelas 001 a 004 da mesma proposta, calcular, capturar cada resultado e voltar sem confirmar.
+6. Consultar a parcela 001 / controle 01 da mesma proposta, mantendo o bypass de Tipo/Movimento do individual. `e2e.consultarTodasParcelas: true` amplia a consulta para as quatro.
+7. Preparar a baixa automática da mesma proposta com o período, parcela, agência, histórico financeiro e recebimento do individual, sem confirmar.
+8. Consultar no Duplo Controle com os dados individuais e sem aprovar.
+9. Abrir pré-fechamento, capturar as datas e reabrir para conferir a última data efetiva, sem confirmar processamento.
+10. Fazer o mesmo para fechamento; depois conferir a data da abertura contábil, sem confirmar.
+11. Preparar a Carga Bacen mensal e os relatórios 3040, 3044 e 3050 com as mesmas datas, empresa 001 e produto 009 dos individuais, sem confirmar.
 
-Os dados são passados por argumentos e retornos. Se uma etapa falhar, as seguintes não executam. As Actions de confirmação e aprovação alteram a massa do ambiente configurado.
+Produto, cálculo, indexador/moeda, datas, códigos e combinações de baixa continuam vindo dos mesmos JSONs e Objects dos individuais. Os fallbacks são resolvidos por `Scripts/dadosPreviaE2E.ts`. O número da proposta gerada substitui os números fixos 7828, 7830 e 7816 nos workflows seguintes. Se o cadastro for desabilitado para depuração, configure `numeroProposta` com uma operação existente. Se a proposta recém-criada não aparecer na janela de vencimentos mantida do individual, a baixa automática falha nessa etapa; isso identifica a captura/ajuste que falta, sem selecionar outra proposta para fazer a run passar.
 
-A inicialização por CMD fica desativada no exemplo. Nesse caso, o sistema deve estar previamente inicializado; sua data real será capturada, sem exigir uma data antecipada no JSON. Para executar o comando, habilite `inicializacao.executar`, informe `dataInicializacao` como data solicitada e configure o diretório acessível pelo notebook e o executável. Depois do comando, a data é conferida e capturada na interface. Não acessa servidor remoto por conta própria. Executa o `.exe` sem shell, com `INICIA`, `CODBACK` e `DTINICIA`. Se `limparErroAnterior` estiver ativo, remove somente `FIERRO.txt` desse diretório; erro de execução ou um novo arquivo de erro interrompe a etapa.
+Os controles existentes em `executar` continuam selecionando as etapas. `e2e.baixaAutomatica` e `e2e.aberturaContabil` são `true` por padrão; podem ser `false` para depurar o restante enquanto essas telas ainda estiverem TODO. Não executa CMD nessa run nem exige diretório do executável, datas solicitadas para CMD ou seletores/textos de conclusão dos processamentos ainda não mapeados. Cotação e cadastro/aprovação preservam as gravações que já existem nos respectivos individuais.
+
+### Parâmetros usados, capturados e ainda pendentes
+
+Ao final, o terminal mostra uma tabela com etapa, parâmetro, valor usado, referência capturada e situação (`alinhado`, `divergente` ou `pendente`). O anexo JSON `contexto-e2e`, na saída interna do Playwright, contém entradas e saídas de cada etapa e a origem de cada referência, inclusive quando uma etapa falha. Não inclui credenciais nem objetos Page. Divergências de alinhamento são diagnósticas nesta run; as validações reais de cada tela continuam falhando normalmente e interrompem as etapas seguintes.
+
+| Parâmetro | Valor atual / origem | Próximo uso ou captura necessária |
+| --- | --- | --- |
+| Número da operação | Capturado no cadastro da proposta | Já passado às consultas e às prévias de baixa manual/automática; não usa outra proposta como fallback |
+| Produto, tipo de cálculo, index/moeda | 50, 51 e 01 - PREF; também lidos das opções selecionadas | Guardados no contexto da proposta |
+| Data de inicialização | Header do sistema selecionado | Comparada com liquidação, inicialização diária do Duplo Controle e D-1 do pré-fechamento |
+| Data de liquidação | 27/11/2026 do individual; capturada separadamente após o cálculo de cada parcela | Referência para comparar Movimento; uma prévia não comprova gravação de baixa |
+| Tipo / Movimento | Leitura na consulta da parcela 001 / controle 01 | Capturar estados reais por tipo de baixa antes de retirar o bypass |
+| Vencimento inicial / final | 30/11/2026 do individual | Falta capturar os vencimentos efetivos das parcelas da nova proposta; não calcular só pelo prazo digitado |
+| Lançamento da baixa automática | 27/11/2026 do individual | Comparado com a liquidação capturada; as datas/código histórico selecionados são lidos ao final da prévia |
+| Inicialização diária / filtro do Duplo Controle | 30/11/2026 e período 27/11/2026 a 30/11/2026 | Comparados com inicialização e datas da prévia automática; período mantido para diagnóstico |
+| Pré-fechamento / última data | 30/11/2026 / 26/11/2026 | Mantém ambas: data proposta não vira última data porque não houve confirmação |
+| Fechamento / última data | 26/11/2026 / 26/11/2026 | Última data realmente lida é referência para abertura contábil e carga |
+| Referência da carga | 30/11/2026 | Diagnóstico aponta diferença contra último fechamento 26/11/2026; não presume carga processada |
+| Relatórios 3040, 3044 e 3050 | Finais em 30/11/2026; início 3044 em 01/06/2026 e início 3050 em 30/11/2026 | Datas e códigos realmente lidos ao final; comparados com referência da carga. Regra futura de +5 dias não aplicada nesta verificação |
+| Validade da cotação | Ainda sem captura | Necessária para conferir cobertura da data de inicialização |
+
+A cadeia antiga de processamento permanece no método `executarProcessamento`, sem comando npm próprio. `test:fluxo-completo` chama somente `executar`, descrito acima.
 
 ## Pendências do roteiro
 
@@ -123,7 +146,7 @@ Baixa automática tem prévia sem confirmar e consulta dos filtros/lista no Dupl
 
 ## Esperas e diagnóstico
 
-`Scripts/timeouts.ts` mantém 3 minutos como limite de ações, navegação e validações. Esse limite não é um sleep. `slowMo: 1000` no Edge adiciona o atraso global das operações; os sleeps locais existentes foram preservados. Os testes com várias telas têm limite total maior, inclusive o E2E conectado.
+`Scripts/timeouts.ts` define o limite de ações, navegação e validações. O valor atual desse arquivo foi preservado. Esse limite não é um sleep. `slowMo: 1000` no Edge adiciona o atraso global das operações; os sleeps locais existentes foram preservados. Os testes com várias telas têm limite total maior, inclusive o E2E conectado.
 
 Cada etapa mostra ações e validações no terminal. Se a próxima etapa não começou, confira a validação ao fim da etapa atual. Não há Allure nem relatório HTML; `test-results` é apenas a saída interna do Playwright.
 
@@ -160,5 +183,3 @@ Os arquivos em `Workflows` usam o número e o nome aproximado das seções do ro
 `test:03-abertura-proposta` termina no cadastro/aprovação, sem executar a consulta. `test:04-consultar-proposta` consulta uma proposta existente usando `consultaProposta.numeroProposta` (7830 no exemplo). Os comandos 10 e 12 conferem somente a última data, a partir de `preFechamento.previa.ultimaData` e `fechamento.previa.ultimaData`. Os comandos 9 e 11 preservam a prévia com reabertura/conferência, sem confirmar o processamento. A numeração organiza a execução manual; cada comando isolado abre sua própria sessão, e não transmite variáveis para o próximo processo npm.
 
 `test:08-consultar-baixa-automatica` usa `consultaBaixaAutomatica.previa`: inicialização diária 30/11/2026, filtro 27/11/2026 até 30/11/2026 e roteiro `13_1` (Baixa de Parcelas DC), conforme o HTML e o Markdown. Para consultar o outro roteiro existente no HTML, Baixa de Parcelas Automáticas, informe `14_1`. A inicialização diária só é preenchida/confirmada se essa tela aparecer; uma sessão já inicializada segue pelo menu Esteira. Marca os sete status de proposta, garante Fase 1 no destino, confirma apenas o filtro e clica Atualizar. Se a fase já estiver no destino, mantém a seleção. Não abre Análise nem clica Aprovar. O HTML enviado tem a lista vazia: passar valida os filtros e a navegação, sem comprovar uma baixa integrada.
-
-`test:fluxo-completo` mantém a execução conectada existente e suas confirmações nas etapas já implementadas; não executa os comandos npm isolados em sequência. Reutiliza os workflows com argumentos e retornos, conservando proposta, sistema e datas no contexto da execução. A nova consulta, habilitada por `executar.consultaBaixaAutomatica`, recebe a última data efetiva de liquidação capturada, ou a data real de inicialização se não houver baixa, e monta o período de D-2 até D em dias corridos. Datas do mock isolado não substituem essa referência. O período e o texto da lista retornados ficam em `sistema.consultaBaixaAutomatica`; a associação com o número da proposta registra o contexto, sem afirmar que a lista filtrou aquele número. A geração/confirmação da baixa automática e a aprovação/status Integrado continuam pendentes: preparar a prévia do comando 7 não grava uma baixa para a consulta 8. Não foi alterado o limite entre prévia e processamento efetivo.
