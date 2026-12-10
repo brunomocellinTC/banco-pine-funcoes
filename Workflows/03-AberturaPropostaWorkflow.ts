@@ -1,5 +1,6 @@
 import { test, type Page } from '@playwright/test';
 import { HomeActions } from '../PageObjects/Home/HomeActions';
+import { HomeWorkflow } from './HomeWorkflow';
 import { LoginActions } from '../PageObjects/Login/LoginActions';
 import { CadastroPropostaActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
 import { CadastroPropostaObjects as PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects';
@@ -26,6 +27,7 @@ export class AberturaPropostaWorkflow {
   }
 
   private async acessarModulo() {
+    await new HomeWorkflow(this.page, this.data).voltarParaHome();
     // O portal pode abrir o módulo na mesma aba ou em uma nova janela.
     const origem = this.page;
     let timer: ReturnType<typeof setTimeout>;

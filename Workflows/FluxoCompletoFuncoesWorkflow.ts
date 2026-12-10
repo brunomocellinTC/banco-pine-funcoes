@@ -95,7 +95,7 @@ export class FluxoCompletoFuncoesWorkflow {
     let numeroProposta = '';
     if (this.fluxo.executar.proposta) {
       const criada = await this.etapa('03', 'Abertura e aprovação de proposta', this.fluxo.proposta, async () => {
-        await this.portal.goto(new URL(this.ambiente.home.path, this.ambiente.baseURL).href);
+        await home.voltarParaHome();
         const workflow = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
         return workflow.executarAteAprovar(validar.proposta(workflow), { fazerLogin: false });
       });
@@ -253,7 +253,7 @@ export class FluxoCompletoFuncoesWorkflow {
     contexto.sistemas[sistema.codigo] = sistema;
 
     if (this.fluxo.executar.proposta) {
-      await this.portal.goto(new URL(this.ambiente.home.path, this.ambiente.baseURL).href);
+      await home.voltarParaHome();
       const proposta = new AberturaPropostaWorkflow(this.portal, this.ambiente, this.fluxo.proposta);
       const criada = await test.step('Cadastrar e aprovar proposta',
         () => proposta.executarAteAprovar(validar.proposta(proposta), { fazerLogin: false }));
