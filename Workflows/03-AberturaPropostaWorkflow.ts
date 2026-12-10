@@ -1,12 +1,10 @@
 import { test, type Page } from '@playwright/test';
-import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { HomeWorkflow } from './HomeWorkflow';
 import { LoginActions } from '../PageObjects/Login/LoginActions';
 import { CadastroPropostaActions as PropostaActions } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaActions';
 import { CadastroPropostaObjects as PropostaObjects } from '../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects';
 import { getLocator } from '../Scripts/actions';
 import { type EnvironmentData } from '../Scripts/environment';
-import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { type DadosProposta } from '../Scripts/fluxoData';
 
 export type EtapaProposta =
@@ -27,29 +25,8 @@ export class AberturaPropostaWorkflow {
   }
 
   private async acessarModulo() {
-    await new HomeWorkflow(this.page, this.data).voltarParaHome();
-    // O portal pode abrir o módulo na mesma aba ou em uma nova janela.
-    const origem = this.page;
-    let timer: ReturnType<typeof setTimeout>;
-    let onPopup: (page: Page) => void;
-    const popup = new Promise<Page>((resolve, reject) => {
-      onPopup = resolve;
-      origem.once('popup', onPopup);
-      timer = setTimeout(() => reject(new Error('O módulo Proposta não abriu em uma nova janela.')), TIMEOUT_BASE);
-    });
-    const mesmaAba = origem.getByRole('button', { name: PropostaObjects.dropdownTextProposta, exact: true })
-      .waitFor({ state: 'visible', timeout: TIMEOUT_BASE }).then(() => origem);
-    const destino = Promise.any([mesmaAba, popup]);
-    // Registra também rejeição caso o clique falhe antes de aguardar o destino.
-    void destino.catch(() => { });
-    try {
-      await new HomeActions(origem).acessarProposta();
-      this.page = await destino;
-      this.proposta = new PropostaActions(this.page);
-    } finally {
-      clearTimeout(timer!);
-      origem.off('popup', onPopup!);
-    }
+    this.page = await new HomeWorkflow(this.page, this.data).acessarModulo('proposta');
+    this.proposta = new PropostaActions(this.page);
   }
 
   async executarAteAprovar(validar: ValidacoesProposta, opcoes = { fazerLogin: true }) {

@@ -8,28 +8,14 @@ import { TIMEOUT_BASE } from '../Scripts/timeouts';
 export type ModuloHome = 'tabelas' | 'backoffice' | 'contabil' | 'bacen' | 'duploControle' | 'proposta';
 
 export class HomeWorkflow {
-  private static readonly homesAutenticadas = new WeakMap<Page, string>();
   constructor(private readonly portal: Page, private readonly data: EnvironmentData) { }
 
-  static registrarHomeAutenticada(portal: Page) {
-    // Guarda a URL completa desta aba, incluindo os parâmetros recebidos no login.
-    HomeWorkflow.homesAutenticadas.set(portal, portal.url());
-  }
-
   async voltarParaHome() {
-    const menu = this.portal.locator(HomeObjects.linkProposta);
-    if (await menu.isVisible()) {
-      HomeWorkflow.registrarHomeAutenticada(this.portal);
-      return;
-    }
-    const url = HomeWorkflow.homesAutenticadas.get(this.portal);
-    if (!url) throw new Error('A home autenticada ainda não foi capturada nesta aba. Inicie pelo fluxo de login.');
-    await this.portal.goto(url);
+    // A home original permanece aberta; não refaz GET nem autenticação entre módulos.
     if (await this.portal.locator(LoginObjects.usuario).isVisible()) {
-      throw new Error('O portal retornou ao login ao reabrir a home autenticada. A sessão não foi mantida pelo sistema.');
+      throw new Error('A aba original do portal está no login. Ela deve permanecer na home durante a execução dos módulos.');
     }
-    await menu.waitFor({ state: 'visible', timeout: TIMEOUT_BASE });
-    HomeWorkflow.registrarHomeAutenticada(this.portal);
+    await this.portal.locator(HomeObjects.linkProposta).waitFor({ state: 'visible', timeout: TIMEOUT_BASE });
   }
 
   async acessarModulo(modulo: ModuloHome): Promise<Page> {
@@ -39,17 +25,24 @@ export class HomeWorkflow {
       ? 'a:has-text("Processamento"), a:has-text("Integrações")'
       : modulo === 'duploControle' ? '#ctl00_Cph_jn0_jn1_txtDtInicia_CAMPO, a[role="button"]:has-text("Esteira")'
         : modulo === 'proposta' ? 'a:has-text("Esteira")' : 'select#ValorSelecionado';
-    let timer: ReturnType<typeof setTimeout>;
-    let onPopup: (page: Page) => void;
-    const popup = new Promise<Page>((resolve, reject) => {
-      onPopup = resolve;
-      this.portal.once('popup', onPopup);
-      timer = setTimeout(() => reject(new Error('O módulo não abriu em uma nova janela.')), TIMEOUT_BASE);
+    const seletores = {
+      tabelas: HomeObjects.linkTabelasCorporativas,
+      backoffice: HomeObjects.linkBackoffice,
+      contabil: HomeObjects.linkWebCorporateContabilIFRS,
+      bacen: HomeObjects.linkWebBacenIFRS,
+      duploControle: HomeObjects.linkDuploControle,
+      proposta: HomeObjects.linkProposta,
+    };
+    const link = this.portal.locator(seletores[modulo]);
+    // LinkButton do WebForms envia o form por __doPostBack; só target no <a> não basta.
+    const alvos = await link.evaluate(elemento => {
+      const form = elemento.closest('form') ?? elemento.ownerDocument.forms[0];
+      const anteriores = { link: elemento.getAttribute('target'), form: form?.getAttribute('target') ?? null };
+      const href = elemento.getAttribute('href') ?? '';
+      if (href && href !== '#' && !/^javascript:/i.test(href)) elemento.setAttribute('target', '_blank');
+      form?.setAttribute('target', '_blank');
+      return anteriores;
     });
-    const mesmaAba = this.portal.locator(pronto).first()
-      .waitFor({ state: 'visible', timeout: TIMEOUT_BASE }).then(() => this.portal);
-    const destino = Promise.any([popup, mesmaAba]);
-    void destino.catch(() => {});
     try {
       const abrir = {
         tabelas: () => home.acessarTabelasCorporativas(),
@@ -59,11 +52,22 @@ export class HomeWorkflow {
         duploControle: () => home.acessarDuploControle(),
         proposta: () => home.acessarProposta(),
       };
-      await abrir[modulo]();
-      return await destino;
+      const [page] = await Promise.all([
+        this.portal.waitForEvent('popup', { timeout: TIMEOUT_BASE }),
+        abrir[modulo](),
+      ]);
+      await page.locator(pronto).first().waitFor({ state: 'visible', timeout: TIMEOUT_BASE });
+      return page;
     } finally {
-      clearTimeout(timer!);
-      this.portal.off('popup', onPopup!);
+      if (await link.count()) await link.evaluate((elemento, anteriores) => {
+        const form = elemento.closest('form') ?? elemento.ownerDocument.forms[0];
+        if (anteriores.link === null) elemento.removeAttribute('target');
+        else elemento.setAttribute('target', anteriores.link);
+        if (form) {
+          if (anteriores.form === null) form.removeAttribute('target');
+          else form.setAttribute('target', anteriores.form);
+        }
+      }, alvos);
     }
   }
 }

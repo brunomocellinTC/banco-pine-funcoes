@@ -102,7 +102,7 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 `npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
 
-A URL completa da home recebida após o login é guardada por aba, preservando os parâmetros de sessão. Ao trocar de módulo, se a home continuar aberta, o workflow usa os links existentes sem recarregá-la. Se o módulo ocupou a mesma aba, retorna à URL autenticada capturada; não reconstrói a URL com `baseURL + path` nem faz outro login. Se o servidor redirecionar essa URL ao login, a execução informa que a sessão não foi mantida.
+A home original recebida após o login permanece aberta durante a run. Cada módulo, inclusive Proposta, é aberto em outra aba pelo link real do portal: links normais recebem `target="_blank"`, e LinkButtons WebForms usam o formulário com `target="_blank"` para preservar o `__doPostBack`, ViewState e os campos de sessão. Os targets anteriores são restaurados após a abertura. A troca de módulo não faz GET/reload da home, não navega para uma URL guardada e não realiza outro login.
 
 1. Login e home uma vez; incluir a taxa com os dados atuais.
 2. Ignorar a inicialização por CMD, mesmo se `inicializacao.executar` estiver `true`, e ler na interface o sistema já inicializado.
