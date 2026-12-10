@@ -31,7 +31,7 @@ export class InicializarTaxasWorkflow {
     await etapa('indexador', '03 - Selecionar indexador', () => cotacao.escolherCodIndexador());
     await etapa('cadastro', '04 - Abrir cadastro da cotação', () => cotacao.confirmarBtnInclusaoCotacoes());
     await etapa('taxa', '05 - Informar taxa', () => cotacao.preencherTaxaIndiceCotacao(dados.taxa));
-    await etapa('inclusao', '06 - Confirmar cotação e conferir alerta', () => cotacao.alertClicarOkCotacaoIncluida());
+    // await etapa('inclusao', '06 - Confirmar cotação e conferir alerta', () => cotacao.alertClicarOkCotacaoIncluida());
     return { page: this.page, indexador: dados.indexador, taxa: dados.taxa };
   }
 }

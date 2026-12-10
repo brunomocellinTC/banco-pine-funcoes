@@ -75,13 +75,14 @@ export class AberturaPropostaWorkflow {
       () => this.proposta.confirmarBtnDadosBasicosDaProposta());
 
     await etapa('condicoesPreenchidas', '09 - Preencher Condições da Operação', async () => {
-      await this.proposta.preencherDataBase(this.dataBase);
       await this.proposta.escolherPorteDaEmpresa(this.dados?.porte);
       await this.proposta.escolherTipoDeCalculo(this.dados?.tipoCalculo);
+      await this.proposta.preencherDataBase(this.dataBase);
       await this.proposta.preencherQtdParcelas(this.dados?.quantidadeParcelas);
       await this.proposta.preencherPrazo1Vencimento(this.dados?.prazo);
       await this.proposta.escolherIndexMoeda(this.dados?.indexMoeda);
       await this.proposta.preencherTaxaJurosAa(this.dados?.taxa);
+      await this.proposta.confirmarBtnCondicoesDaOperacao();
       await this.proposta.alertClicarOkAtualizarFluxoDeParcelas();
     });
 
