@@ -1,25 +1,26 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { HomeActions } from '../PageObjects/Home/HomeActions';
 import { HomeObjects } from '../PageObjects/Home/HomeObjects';
-import { LoginObjects } from '../PageObjects/Login/LoginObjects';
+import { LoginWorkflow } from './LoginWorkflow';
 import { type EnvironmentData } from '../Scripts/environment';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 
 export type ModuloHome = 'tabelas' | 'backoffice' | 'contabil' | 'bacen' | 'duploControle' | 'proposta';
 
 export class HomeWorkflow {
-  constructor(private readonly portal: Page, private readonly data: EnvironmentData) { }
+  constructor(private readonly portal: Page, private readonly data: EnvironmentData, private readonly refazerLoginEntreModulos = false) { }
 
-  async voltarParaHome() {
-    // A home original permanece aberta; não refaz GET nem autenticação entre módulos.
-    if (await this.portal.locator(LoginObjects.usuario).isVisible()) {
-      throw new Error('A aba original do portal está no login. Ela deve permanecer na home durante a execução dos módulos.');
-    }
-    await this.portal.locator(HomeObjects.linkProposta).waitFor({ state: 'visible', timeout: TIMEOUT_BASE });
+  async voltarParaHome(refazerLogin = this.refazerLoginEntreModulos) {
+    if (!refazerLogin && await this.portal.locator(HomeObjects.linkProposta).isVisible()) return;
+    // Reinicia a navegação pela autenticação; os parâmetros do E2E continuam em memória.
+    await new LoginWorkflow(this.portal, this.data).executar(async page => {
+      await expect(page.locator(HomeObjects.linkProposta)).toBeVisible();
+      await expect(page.locator(HomeObjects.usuario)).toHaveText(this.data.login.usuario, { ignoreCase: true });
+    });
   }
 
-  async acessarModulo(modulo: ModuloHome): Promise<Page> {
-    await this.voltarParaHome();
+  async acessarModulo(modulo: ModuloHome, opcoes = { refazerLogin: this.refazerLoginEntreModulos }): Promise<Page> {
+    await this.voltarParaHome(opcoes.refazerLogin);
     const home = new HomeActions(this.portal);
     const pronto = HomeObjects.modulosProntos[modulo];
     const seletores = {
@@ -42,13 +43,12 @@ export class HomeWorkflow {
       if (frame === frame.page().mainFrame()) alteradas.add(frame.page());
     };
     const aoAbrir = (page: Page) => { alteradas.add(page); };
-    // LinkButton do WebForms envia o form por __doPostBack; só target no <a> não basta.
+    // Mantém a navegação na mesma aba, inclusive no postback do LinkButton WebForms.
     const alvos = await link.evaluate(elemento => {
       const form = elemento.closest('form') ?? elemento.ownerDocument.forms[0];
       const anteriores = { link: elemento.getAttribute('target'), form: form?.getAttribute('target') ?? null };
-      const href = elemento.getAttribute('href') ?? '';
-      if (href && href !== '#' && !/^javascript:/i.test(href)) elemento.setAttribute('target', '_blank');
-      form?.setAttribute('target', '_blank');
+      elemento.setAttribute('target', '_self');
+      form?.setAttribute('target', '_self');
       return anteriores;
     });
     for (const page of abasAnteriores) page.on('framenavigated', aoNavegar);
@@ -64,7 +64,7 @@ export class HomeWorkflow {
       };
       await test.step('Home - clicar no módulo ' + modulo, abrir[modulo]);
       let destino: Page | undefined;
-      await test.step('Home - localizar módulo ' + modulo + ' em aba nova ou reutilizada', async () => {
+      await test.step('Home - aguardar menu do módulo ' + modulo, async () => {
         try {
           await expect.poll(async () => {
             for (const page of contexto.pages()) {

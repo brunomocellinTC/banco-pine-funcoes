@@ -25,7 +25,7 @@ export class AberturaPropostaWorkflow {
   }
 
   private async acessarModulo() {
-    this.page = await new HomeWorkflow(this.page, this.data).acessarModulo('proposta');
+    this.page = await new HomeWorkflow(this.page, this.data).acessarModulo('proposta', { refazerLogin: false });
     this.proposta = new PropostaActions(this.page);
   }
 

@@ -8,11 +8,12 @@ import { FechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/Fecha
 import { HomeWorkflow } from './HomeWorkflow';
 
 export class ContextoSistemaWorkflow {
-  constructor(private readonly portal: Page, private readonly ambiente: EnvironmentData, private readonly fluxo: FluxoData) { }
+  constructor(private readonly portal: Page, private readonly ambiente: EnvironmentData, private readonly fluxo: FluxoData,
+    private readonly refazerLoginEntreModulos = false) { }
 
   async capturar(validar?: (page: Page) => Promise<void>) {
     return test.step('Capturar data de inicialização do sistema ' + this.fluxo.inicializacao.codigoBackoffice, async () => {
-      const page = await new HomeWorkflow(this.portal, this.ambiente).acessarModulo('contabil');
+      const page = await new HomeWorkflow(this.portal, this.ambiente, this.refazerLoginEntreModulos).acessarModulo('contabil');
       const acoes = new WebCorporateContabilIFRSActions(page);
       await acoes.selecionarAtivo(this.fluxo.backoffice.ativo);
       if (validar) await validar(page);
@@ -24,7 +25,7 @@ export class ContextoSistemaWorkflow {
 
   async capturarUltimoFechamento(sistema: ContextoSistema) {
     return test.step('Capturar último fechamento do sistema ' + sistema.codigo, async () => {
-      const page = await new HomeWorkflow(this.portal, this.ambiente).acessarModulo('contabil');
+      const page = await new HomeWorkflow(this.portal, this.ambiente, this.refazerLoginEntreModulos).acessarModulo('contabil');
       const acoes = new FechamentoActions(page);
       await acoes.escolherBackofficeAtivo(sistema.ativo);
       await acoes.escolherDropdownFechamento();

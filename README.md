@@ -102,17 +102,17 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 `npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
 
-A home original recebida após o login permanece aberta durante a run. Cada módulo, inclusive Proposta, é acionado pelo link real do portal: links normais recebem `target="_blank"`, e LinkButtons WebForms usam o formulário com `target="_blank"` para preservar o `__doPostBack`, ViewState e os campos de sessão. Se o JavaScript do portal reaproveitar uma janela nomeada, o workflow acompanha a navegação dessa aba; não exige um novo evento popup. O destino só é aceito quando o menu específico do módulo aparece, sem confundir o select comum de Tabelas com o contábil. Os targets anteriores são restaurados após a abertura. A troca de módulo não faz GET/reload da home, não navega para uma URL guardada e não realiza outro login.
+A fixture faz o login inicial. Entre os fluxos seguintes, o E2E abre o login novamente, autentica e entra no próximo módulo pelo link real da home. Isso também acontece entre cada parcela de baixa e entre preparar e conferir os fechamentos. Os parâmetros capturados continuam em memória no contexto da mesma run. Os links e o formulário WebForms usam `target="_self"` durante o clique, sem forçar nova guia; o workflow aguarda o menu específico do módulo. Os targets anteriores são restaurados quando os elementos continuam presentes.
 
-1. Login e home uma vez; incluir a taxa com os dados atuais e clicar Voltar na seleção de indexador após aceitar o alerta.
+1. Usar o login inicial da fixture para incluir a taxa com os dados atuais e aceitar o alerta; o próximo fluxo começa com novo login.
 2. Ignorar a inicialização por CMD, mesmo se `inicializacao.executar` estiver `true`, e ler na interface o sistema já inicializado.
 3. Cadastrar/aprovar a proposta e capturar o número, produto, tipo de cálculo e indexador/moeda selecionados.
 4. Consultar a proposta usando o número gerado.
-5. Preparar os quatro tipos de baixa nas parcelas 001 a 004 da mesma proposta, calcular, capturar cada resultado e voltar sem confirmar.
+5. Preparar os quatro tipos de baixa nas parcelas 001 a 004 da mesma proposta, calcular e capturar cada resultado, sem confirmar. Cada parcela começa com novo login, sem depender de Voltar.
 6. Consultar a parcela 001 / controle 01 da mesma proposta, mantendo o bypass de Tipo/Movimento do individual. `e2e.consultarTodasParcelas: true` amplia a consulta para as quatro.
 7. Preparar a baixa automática da mesma proposta com o período, parcela, agência, histórico financeiro e recebimento do individual, sem confirmar.
 8. Consultar no Duplo Controle com os dados individuais e sem aprovar.
-9. Abrir pré-fechamento, capturar as datas e reabrir para conferir a última data efetiva, sem confirmar processamento.
+9. Abrir pré-fechamento, capturar as datas e fazer novo login para conferir a última data efetiva, sem confirmar processamento.
 10. Fazer o mesmo para fechamento; depois conferir a data da abertura contábil, sem confirmar.
 11. Preparar a Carga Bacen mensal e os relatórios 3040, 3044 e 3050 com as mesmas datas, empresa 001 e produto 009 dos individuais, sem confirmar.
 
