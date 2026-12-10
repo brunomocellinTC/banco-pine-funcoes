@@ -98,7 +98,7 @@ export class FluxoCompletoFuncoesWorkflow {
       () => new ContextoSistemaWorkflow(this.portal, this.ambiente, this.fluxo, true).capturar(validar.sistema));
     let numeroProposta = '';
     if (this.fluxo.executar.proposta) {
-      const dadosProposta = { ...this.fluxo.proposta, dataBase: somarDias(sistema.dataInicializacao, -1) };
+      const dadosProposta = { ...this.fluxo.proposta };
       const criada = await this.etapa('03', 'Abertura e aprovação de proposta', dadosProposta, async () => {
         await home.voltarParaHome();
         const workflow = new AberturaPropostaWorkflow(this.portal, this.ambiente, dadosProposta);
@@ -106,8 +106,8 @@ export class FluxoCompletoFuncoesWorkflow {
       });
       numeroProposta = requireConfigured(criada.numeroDaOperacao, 'número capturado da proposta criada');
       associarProposta(sistema, numeroProposta);
-      parametro('03', 'DataBase', criada.parametros.dataBase, dadosProposta.dataBase,
-        'D-1 de 02-WEB.dataInicializacao do sistema ' + sistema.codigo);
+      parametro('03', 'DataBase', criada.parametros.dataBase, somarDias(sistema.dataInicializacao, -1),
+        'proposta.dataBase configurada; referência D-1 de 02-WEB.dataInicializacao do sistema ' + sistema.codigo);
       parametro('03', 'Produto', criada.parametros.produto, this.fluxo.proposta.produto, 'Produto lido no cadastro');
       parametro('03', 'TipoCalculo', criada.parametros.tipoCalculo, this.fluxo.proposta.tipoCalculo, 'Tipo de cálculo lido nas condições');
       parametro('03', 'Index/Moeda', criada.parametros.indexMoeda, this.fluxo.proposta.indexMoeda, 'Opção lida nas condições');
@@ -116,7 +116,7 @@ export class FluxoCompletoFuncoesWorkflow {
         return new ConsultarPropostaWorkflow(page).executar(numeroProposta, validar.consultaProposta(numeroProposta));
       });
       parametro('04', 'NumeroOperacao', consulta.numeroDaProposta, numeroProposta, '03.numeroDaOperacao; substitui o número fixo do teste isolado');
-      parametro('04', 'SituacaoProposta', consulta.situacaoProposta, ConsultaPropostaObjects.situacaProposta[0], 'Situação esperada no mesmo Objects usado pelo individual');
+      parametro('04', 'SituacaoProposta', consulta.situacaoProposta, ConsultaPropostaObjects.situacaProposta[2], 'Situação esperada no mesmo Objects usado pelo individual');
     }
     const baixas: Array<Awaited<ReturnType<DarBaixaPropostaWorkflow['preparar']>>> = [];
     const consultasBaixa: Array<Awaited<ReturnType<ConsultarBaixaPropostaWorkflow['executar']>>> = [];
@@ -276,7 +276,7 @@ export class FluxoCompletoFuncoesWorkflow {
 
     if (this.fluxo.executar.proposta) {
       await home.voltarParaHome();
-      const dadosProposta = { ...this.fluxo.proposta, dataBase: somarDias(sistema.dataInicializacao, -1) };
+      const dadosProposta = { ...this.fluxo.proposta };
       const proposta = new AberturaPropostaWorkflow(this.portal, this.ambiente, dadosProposta);
       const criada = await test.step('Cadastrar e aprovar proposta',
         () => proposta.executarAteAprovar(validar.proposta(proposta), { fazerLogin: false }));

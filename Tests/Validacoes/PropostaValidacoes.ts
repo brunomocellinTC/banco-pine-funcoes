@@ -140,7 +140,7 @@ export function criarValidacoesConsultaProposta(numeroDaProposta: string): Valid
       await expect(getLocator(pagina, ConsultaPropostaObjects.elSituacaoProposta)).toBeVisible();
     },
     situacao: async pagina => {
-      await expect(getLocator(pagina, ConsultaPropostaObjects.elSituacaoProposta)).toHaveText(ConsultaPropostaObjects.situacaProposta[0]);
+      await expect(getLocator(pagina, ConsultaPropostaObjects.elSituacaoProposta)).toHaveText(ConsultaPropostaObjects.situacaProposta[2]);
     },
   };
 }

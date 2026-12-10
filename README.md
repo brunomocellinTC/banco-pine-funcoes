@@ -25,7 +25,7 @@ if (-not (Test-Path -LiteralPath 'Data/homologacao.fluxo.json')) {
 
 Use os objetos `cotacao`, `proposta`, `inicializacao`, `baixas`, `preFechamento`, `fechamento`, `cargaBacen` e `relatorios` para variar os dados. As Actions recebem strings por parâmetro; não precisa mudar índices dos arrays nos arquivos Objects.
 
-`proposta.dataBase` define a data-base do cadastro isolado (29/11/2026 no exemplo). No E2E, esse valor é substituído por D-1 da data de inicialização capturada do Corporate Ativo / 009, em dias corridos. Após aprovar, o teste confere a mensagem `Operação <número criado> integrada com sucesso.` na página de confirmação e clica em Fechar; não aguarda um alert de sucesso.
+`proposta.dataBase` define a data-base do cadastro isolado e do E2E (09/12/2026 no exemplo, para a validação atual). O E2E mantém D-1 da inicialização capturada do Corporate Ativo / 009 como referência diagnóstica, sem substituir a data configurada. Após aprovar, o teste confere a mensagem `Operação <número criado> integrada com sucesso.` na página de confirmação e clica em Fechar; não aguarda um alert de sucesso. A consulta exige situação `Integrado` antes de seguir para as baixas da mesma proposta.
 
 `backoffice.ativo` controla a opção usada nas telas de baixa, consulta, pré-fechamento e fechamento. `backoffice.moduloConsulta` controla o filtro da consulta de cobrança. Mantenha essas opções coerentes com `inicializacao.codigoBackoffice`; o exemplo usa Corporate Ativo / 009.
 
