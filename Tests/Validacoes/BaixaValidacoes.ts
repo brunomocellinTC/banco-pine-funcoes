@@ -91,6 +91,13 @@ export function criarValidacoesBaixa(numero: string, data: string, dados: DadosB
   };
 }
 
+export function criarValidacoesBaixaConfirmada(numero: string, data: string, dados: DadosBaixa): ValidacoesBaixa {
+  return {
+    ...criarValidacoesPreviaBaixa(numero, data, dados),
+    baixa: criarValidacoesBaixa(numero, data, dados).baixa,
+  };
+}
+
 export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, modulo = '009 - Corporate Ativo', baixa?: { dataLiquidacao: string }): ValidacoesConsultaBaixa {
   return {
     menu: async page => { await expect(getLocator(page, Consulta.inputConteudo)).toBeEditable(); },

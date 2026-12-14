@@ -11,7 +11,10 @@ test('Fluxo Funções conectado - dados individuais e captura de parâmetros, se
     if (fluxo.executar.proposta || fluxo.executar.baixa || fluxo.e2e?.baixaAutomatica !== false) {
       expect(resultado.numeroProposta).not.toBe('');
     }
-    for (const baixa of resultado.baixas) expect(baixa.numeroProposta).toBe(resultado.numeroProposta);
+    for (const baixa of resultado.baixas) {
+      expect(baixa.numeroProposta).toBe(resultado.numeroProposta);
+      expect(baixa.confirmada).toBe(true);
+    }
     for (const consulta of resultado.consultasBaixa) expect(consulta.numeroProposta).toBe(resultado.numeroProposta);
     if (resultado.baixaAutomatica) expect(resultado.baixaAutomatica.numeroProposta).toBe(resultado.numeroProposta);
     if (fluxo.executar.baixa) expect(resultado.baixas).toHaveLength(fluxo.baixas.length);

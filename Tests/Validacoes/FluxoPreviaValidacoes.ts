@@ -4,7 +4,7 @@ import { type FluxoData } from '../../Scripts/fluxoData';
 import { type ValidacoesPreviaFluxoFuncoes } from '../../Workflows/FluxoCompletoFuncoesWorkflow';
 import { criarValidacoesProposta, criarValidacoesConsultaProposta } from './PropostaValidacoes';
 import { criarValidacoesCotacao } from './CotacaoValidacoes';
-import { criarValidacoesPreviaBaixa, criarValidacoesConsultaBaixa } from './BaixaValidacoes';
+import { criarValidacoesBaixaConfirmada, criarValidacoesConsultaBaixa } from './BaixaValidacoes';
 import { criarValidacoesPreviaBaixaAutomatica } from './BaixaAutomaticaValidacoes';
 import { criarValidacoesConsultaBaixaAutomatica } from './ConsultaBaixaAutomaticaValidacoes';
 import { criarValidacoesPreviaCargaBacen, criarValidacoesPreviaRelatorio } from './BacenValidacoes';
@@ -23,7 +23,7 @@ export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, flu
     },
     proposta: workflow => criarValidacoesProposta(workflow, ambiente, fluxo.proposta),
     consultaProposta: numero => criarValidacoesConsultaProposta(numero),
-    baixa: (numero, dados, data) => criarValidacoesPreviaBaixa(numero, data, dados),
+    baixa: (numero, dados, data) => criarValidacoesBaixaConfirmada(numero, data, dados),
     consultaBaixa: (numero, dados) => criarValidacoesConsultaBaixa(numero, dados, fluxo.backoffice.moduloConsulta),
     baixaAutomatica: criarValidacoesPreviaBaixaAutomatica,
     consultaBaixaAutomatica: criarValidacoesConsultaBaixaAutomatica,

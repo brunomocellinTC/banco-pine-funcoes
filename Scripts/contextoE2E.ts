@@ -24,7 +24,7 @@ export function criarContextoE2E() {
     parametros: [] as ParametroE2E[],
     pendencias: [
       'Capturar data base e vencimentos efetivos das parcelas da proposta; não inferir pelo prazo digitado.',
-      'Baixas manuais e automática estão em prévia: confirmar e consultar os estados reais de Tipo/Movimento ainda são etapas distintas.',
+      'Baixas manuais confirmam o agendamento; falta capturar os estados reais de Tipo/Movimento. Baixa automática continua em prévia.',
       'Consulta automática: falta mapear análise/aprovação e status Integrado.',
       'Pré-fechamento, fechamento, abertura contábil, carga e relatórios mantêm a prévia dos individuais; não comprovam processamento.',
       'Capturar validade da cotação para relacioná-la à data de inicialização do sistema.',

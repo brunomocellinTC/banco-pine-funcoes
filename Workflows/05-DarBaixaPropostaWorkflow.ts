@@ -77,6 +77,6 @@ export class DarBaixaPropostaWorkflow {
       await new BaixaDePropostaActions(this.page).alertClicarOkConfirmarBaixaParcela();
       await validar.baixa(this.page);
     });
-    return resultado;
+    return { ...resultado, confirmada: true as const };
   }
 }
