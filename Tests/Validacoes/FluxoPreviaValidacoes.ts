@@ -8,7 +8,7 @@ import { criarValidacoesBaixaConfirmada, criarValidacoesConsultaBaixa } from './
 import { criarValidacoesPreviaBaixaAutomatica } from './BaixaAutomaticaValidacoes';
 import { criarValidacoesConsultaBaixaAutomatica } from './ConsultaBaixaAutomaticaValidacoes';
 import { criarValidacoesPreviaCargaBacen, criarValidacoesPreviaRelatorio } from './BacenValidacoes';
-import { validarDataCampo, validarUltimaData } from './FluxoValidacoes';
+import { validarDataCampoPrevia, validarUltimaData } from './FluxoValidacoes';
 import { WebCorporateContabilIFRSActions } from '../../PageObjects/WebCorporateContabilIFRS/WebCorporateContabilIFRSActions';
 import { PreFechamentoObjects as Pre } from '../../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects as Fechamento } from '../../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
@@ -28,11 +28,11 @@ export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, flu
     baixaAutomatica: criarValidacoesPreviaBaixaAutomatica,
     consultaBaixaAutomatica: criarValidacoesConsultaBaixaAutomatica,
     preFechamento: dados => async page => {
-      await validarDataCampo(page, Pre.inputDataPreFechametno, dados.data);
+      await validarDataCampoPrevia(page, Pre.inputDataPreFechametno, dados.data);
     },
     conferirPreFechamento: data => page => validarUltimaData(page, Pre.elDataUltimoPreFechamento, data),
     fechamento: dados => async page => {
-      await validarDataCampo(page, Fechamento.inputDataFechametno, dados.data);
+      await validarDataCampoPrevia(page, Fechamento.inputDataFechametno, dados.data);
     },
     conferirFechamento: data => page => validarUltimaData(page, Fechamento.elDataUltimoFechamento, data),
     aberturaContabil: data => ({

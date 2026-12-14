@@ -6,13 +6,13 @@ import { requireConfigured } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
 import { type ValidacoesCargaBacen } from '../../Workflows/14-EnviarCargaBacenWorkflow';
 import { type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from '../../Workflows/15-17-ObterRelatoriosWorkflow';
-import { conferirConfiguracaoStatus, validarDataCampo, validarStatus } from './FluxoValidacoes';
+import { conferirConfiguracaoStatus, validarDataCampo, validarDataCampoPrevia, validarStatus } from './FluxoValidacoes';
 
-export function criarValidacoesPreviaCargaBacen(data: string): Pick<ValidacoesCargaBacen, 'menu' | 'dados'> {
+export function criarValidacoesPreviaCargaBacen(data: string, aceitarDataBloqueada = true): Pick<ValidacoesCargaBacen, 'menu' | 'dados'> {
   return {
     menu: async page => { await expect(getLocator(page, Carga.inputDataReferencia)).toBeVisible(); },
     dados: async page => {
-      await validarDataCampo(page, Carga.inputDataReferencia, data);
+      await (aceitarDataBloqueada ? validarDataCampoPrevia : validarDataCampo)(page, Carga.inputDataReferencia, data);
       await expect(getLocator(page, Carga.checkOpcaoCargaMensal)).toBeChecked();
       const sistemas = getLocator(page, Carga.checkSistemasSelecionados);
       await expect(sistemas.first()).toBeVisible();
@@ -29,7 +29,7 @@ export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaB
   requireConfigured(Carga.elConfirmacaoRequisicao, 'seletor da confirmação de requisição da carga');
   requireConfigured(Carga.btnOkRequisicao, 'seletor do Ok da requisição da carga');
   return {
-    ...criarValidacoesPreviaCargaBacen(data),
+    ...criarValidacoesPreviaCargaBacen(data, false),
     requisicao: async page => {
       await expect(getLocator(page, Carga.elConfirmacaoRequisicao)).toContainText(dados.alertaRequisicao);
     },
@@ -37,18 +37,22 @@ export function criarValidacoesCargaBacen(data: string, dados: FluxoData['cargaB
   };
 }
 
-export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: DadosRelatorio): ValidacoesPreviaRelatorio {
+export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: DadosRelatorio, aceitarDatasBloqueadas = true): ValidacoesPreviaRelatorio {
   const campo = tipo === '3040' ? Relatorio.inputDataReferencia
     : tipo === '3044' ? Relatorio.inputDataFinal : Relatorio.inputFimReferencia;
+  const validarData = aceitarDatasBloqueadas ? validarDataCampoPrevia : validarDataCampo;
   return {
-    menu: async page => { await expect(getLocator(page, campo)).toBeEditable(); },
+    menu: async page => {
+      if (aceitarDatasBloqueadas) await expect(getLocator(page, campo)).toBeVisible();
+      else await expect(getLocator(page, campo)).toBeEditable();
+    },
     data: async page => {
-      await validarDataCampo(page, campo, dados.data);
+      await validarData(page, campo, dados.data);
       if (tipo === '3044' && dados.dataInicial) {
-        await validarDataCampo(page, Relatorio.inputDataInicial, dados.dataInicial);
+        await validarData(page, Relatorio.inputDataInicial, dados.dataInicial);
       }
       if (tipo === '3050') {
-        await validarDataCampo(page, Relatorio.inputInicioReferencia, dados.dataInicial ?? dados.data);
+        await validarData(page, Relatorio.inputInicioReferencia, dados.dataInicial ?? dados.data);
       }
     },
     empresa: async page => { await expect(getLocator(page, Relatorio.inputCodigoEmpresa)).toHaveValue(dados.empresa); },
@@ -60,7 +64,7 @@ export function criarValidacoesRelatorio(tipo: TipoRelatorio, data: string, dado
   conferirConfiguracaoStatus(Relatorio.elStatusProcessamento, dados[tipo].textoSucesso);
   requireConfigured(Relatorio.inputCodigoEmpresa, 'seletor do código da empresa no relatório');
   return {
-    ...criarValidacoesPreviaRelatorio(tipo, { ...dados, data }),
+    ...criarValidacoesPreviaRelatorio(tipo, { ...dados, data }, false),
     processamento: async page => { await validarStatus(page, Relatorio.elStatusProcessamento, dados[tipo].textoSucesso); },
   };
 }

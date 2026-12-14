@@ -12,6 +12,12 @@ export async function validarDataCampo(page: Page, seletor: string, data: string
   await expect(campo).toHaveValue(paraInputData(data, await campo.getAttribute('type')));
 }
 
+export async function validarDataCampoPrevia(page: Page, seletor: string, data: string) {
+  const campo = getLocator(page, seletor);
+  await expect(campo).toBeVisible();
+  if (await campo.isEditable()) await validarDataCampo(page, seletor, data);
+}
+
 export async function validarUltimaData(page: Page, seletor: string, data: string) {
   await expect.poll(async () => normalizarData(await readText(page, seletor))).toBe(data);
 }

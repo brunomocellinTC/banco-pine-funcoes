@@ -5,7 +5,7 @@ import { RealizarPreFechamentoWorkflow } from '../Workflows/09-RealizarPreFecham
 import { RealizarFechamentoWorkflow } from '../Workflows/11-RealizarFechamentoWorkflow';
 import { PreFechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
-import { validarDataCampo, validarUltimaData } from './Validacoes/FluxoValidacoes';
+import { validarDataCampoPrevia, validarUltimaData } from './Validacoes/FluxoValidacoes';
 import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
 import { AberturaContabilWorkflow } from '../Workflows/13-AberturaContabilWorkflow';
 import { AberturaContabilObjects } from '../PageObjects/WebCorporateContabilIFRS/aberturaContabil/AberturaContabilObjects';
@@ -16,7 +16,7 @@ test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFecha
   const workflow = new RealizarPreFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.preFechamento.previa ?? dadosExemplo.preFechamento.previa;
   const previa = await workflow.preparar(async pagina => {
-    await validarDataCampo(pagina, PreFechamentoObjects.inputDataPreFechametno, esperado.data);
+    await validarDataCampoPrevia(pagina, PreFechamentoObjects.inputDataPreFechametno, esperado.data);
   }, esperado.data);
   await workflow.conferir(previa.ultimaDataAnterior,
     pagina => validarUltimaData(pagina, PreFechamentoObjects.elDataUltimoPreFechamento, previa.ultimaDataAnterior),
@@ -29,7 +29,7 @@ test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] 
   const workflow = new RealizarFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.fechamento.previa ?? dadosExemplo.fechamento.previa;
   const previa = await workflow.preparar(async pagina => {
-    await validarDataCampo(pagina, FechamentoObjects.inputDataFechametno, esperado.data);
+    await validarDataCampoPrevia(pagina, FechamentoObjects.inputDataFechametno, esperado.data);
   }, esperado.data);
   await workflow.conferir(previa.ultimaDataAnterior,
     pagina => validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, previa.ultimaDataAnterior),

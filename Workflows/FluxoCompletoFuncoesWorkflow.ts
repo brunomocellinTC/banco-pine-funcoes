@@ -245,7 +245,7 @@ export class FluxoCompletoFuncoesWorkflow {
       });
       relatorios.push(resultado);
       parametro(etapa, 'DataReferencia/Final', resultado.data,
-        tipo === '3040' && carga ? ultimoDiaDoMes(carga.dataReferencia) : carga?.dataReferencia,
+        tipo === '3040' && carga?.dataReferencia ? ultimoDiaDoMes(carga.dataReferencia) : carga?.dataReferencia,
         tipo === '3040' ? 'Último dia do mês da referência da carga; geração não confirmada' : '14.dataReferencia realmente lida; geração não confirmada');
       if (tipo !== '3040') parametro(etapa, 'DataInicioReferencia', resultado.dataInicial,
         tipo === '3050' ? carga?.dataReferencia : undefined, tipo === '3050' ? '14.dataReferencia capturada' : '3044: manter início individual 01/06/2026; definir a origem funcional');

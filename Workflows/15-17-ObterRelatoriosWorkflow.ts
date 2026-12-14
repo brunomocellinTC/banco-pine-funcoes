@@ -1,7 +1,7 @@
 import { test, type Page } from '@playwright/test';
 import { RelatoriosActions } from '../PageObjects/WebBacenIFRS/Relatorios/RelatoriosActions';
 import { RelatoriosObjects } from '../PageObjects/WebBacenIFRS/Relatorios/RelatoriosObjects';
-import { readText } from '../Scripts/actions';
+import { getLocator, readText } from '../Scripts/actions';
 import { normalizarData } from '../Scripts/dates';
 
 export type TipoRelatorio = '3040' | '3044' | '3050';
@@ -27,13 +27,15 @@ export class ObterRelatoriosWorkflow {
       await validar.menu(this.page);
     });
     await test.step('02 - Informar data do relatório ' + tipo, async () => {
-      if (tipo === '3040') await acoes.preencherDataReferencia(dados.data);
+      if (tipo === '3040') {
+        if (await getLocator(this.page, RelatoriosObjects.inputDataReferencia).isEditable()) await acoes.preencherDataReferencia(dados.data);
+      }
       else if (tipo === '3044') {
         if (dados.dataInicial) await acoes.preencherDataInicial(dados.dataInicial);
-        await acoes.preencherDataFinal(dados.data);
+        if (await getLocator(this.page, RelatoriosObjects.inputDataFinal).isEditable()) await acoes.preencherDataFinal(dados.data);
       } else {
-        await acoes.preencherInicioReferencia(dados.dataInicial ?? dados.data);
-        await acoes.preencherFimReferencia(dados.data);
+        if (await getLocator(this.page, RelatoriosObjects.inputInicioReferencia).isEditable()) await acoes.preencherInicioReferencia(dados.dataInicial ?? dados.data);
+        if (await getLocator(this.page, RelatoriosObjects.inputFimReferencia).isEditable()) await acoes.preencherFimReferencia(dados.data);
       }
       await validar.data(this.page);
     });
