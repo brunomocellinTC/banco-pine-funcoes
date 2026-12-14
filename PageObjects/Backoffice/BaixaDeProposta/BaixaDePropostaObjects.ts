@@ -55,6 +55,7 @@ export const BaixaDePropostaObjects = {
   textValorPago: '40000',
   alertTextCalcularBaixaParcela: 'O conteúdo do campo Vlr.Pago: é de preenchimento obrigatório.',
   elValorPagoComparar: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbPrincPago',
+  elTotalParcela: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalParc',
   elTotalPago: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalPago',
   elVariacao: '#ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbVlrVariacao',
   tabelaCalculo: 'table:has(> tbody > tr > td > #ctl00_Cph_jnlPrincipal_jnlPanel_UcBxaParc_lbTotalParc)',

@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { BaixaDePropostaObjects } from './BaixaDePropostaObjects';
 import { ButtonsObjects } from '../../Buttons/ButtonsObjects';
 import { requireConfigured, type EnvironmentData } from '../../../Scripts/environment';
-import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, getScope, readText } from '../../../Scripts/actions';
+import { selectDropdown, click, fill, alertCheck, getLocator, pressTab, fillDate, getScope, readText, waitForPostback } from '../../../Scripts/actions';
 import { normalizarData } from '../../../Scripts/dates';
 
 
@@ -115,6 +115,11 @@ export class BaixaDePropostaActions {
   async preencherValorPago(valor: string = BaixaDePropostaObjects.textValorPago) {
     await fill(this.page, BaixaDePropostaObjects.inputValorPago, valor)
     await pressTab(this.page, BaixaDePropostaObjects.inputValorPago);
+  }
+  async obterValorTotalParcela() {
+    await waitForPostback(this.page);
+    const total = (await getLocator(this.page, BaixaDePropostaObjects.elTotalParcela).innerText()).trim();
+    return requireConfigured(total, 'Total da parcela para baixa sem diferença').replace(/\./g, '');
   }
   async obterValorPagoComparar() {
     this.valorPagoComparar = await getLocator(this.page, BaixaDePropostaObjects.elValorPagoComparar)

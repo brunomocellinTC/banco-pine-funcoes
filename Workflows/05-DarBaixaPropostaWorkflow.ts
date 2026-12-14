@@ -1,9 +1,12 @@
 import { test, type Page } from '@playwright/test';
 import { BaixaDePropostaActions } from '../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaActions';
+import { BaixaDePropostaObjects } from '../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
 import { type DadosBaixa } from '../Scripts/fluxoData';
 
 export type EtapaBaixa = 'menu' | 'tipo' | 'codigoFinanceiro' | 'pesquisaOperacao' | 'operacao' | 'parcela' | 'recebimento' | 'calculo' | 'baixa';
-export type ValidacoesBaixa = Record<EtapaBaixa, (page: Page) => Promise<void>>;
+export type ValidacoesBaixa = Record<Exclude<EtapaBaixa, 'calculo'>, (page: Page) => Promise<void>> & {
+  calculo: (page: Page, valorPago?: string) => Promise<void>;
+};
 export type ValidacoesPreviaBaixa = Omit<ValidacoesBaixa, 'baixa'>;
 
 export class DarBaixaPropostaWorkflow {
@@ -11,7 +14,7 @@ export class DarBaixaPropostaWorkflow {
 
   async preparar(numeroProposta: string, dataLiquidacao: string, dados: DadosBaixa, validar: ValidacoesPreviaBaixa) {
     const baixa = new BaixaDePropostaActions(this.page);
-    const etapa = async (nome: keyof ValidacoesPreviaBaixa, descricao: string, acao: () => Promise<unknown>) => {
+    const etapa = async (nome: Exclude<keyof ValidacoesPreviaBaixa, 'calculo'>, descricao: string, acao: () => Promise<unknown>) => {
       await test.step(descricao, async () => {
         await acao();
         await validar[nome](this.page);
@@ -45,15 +48,20 @@ export class DarBaixaPropostaWorkflow {
       await baixa.pesquisarBtnRecebimentoNumero();
       await baixa.clicarRecebimentoNumero();
     });
-    await etapa('calculo', '08 - Preencher valor pago e calcular', async () => {
-      await baixa.preencherValorPago(dados.valorPago);
+    let valorPago = dados.valorPago;
+    await test.step('08 - Preencher valor pago e calcular', async () => {
+      if (dados.tipo === BaixaDePropostaObjects.optionsTipoDeBaixaArray[1]) {
+        valorPago = await baixa.obterValorTotalParcela();
+      }
+      await baixa.preencherValorPago(valorPago);
       await baixa.calcularBtnBaixaParcela();
+      await validar.calculo(this.page, valorPago);
     });
     const valorPagoComparar = await baixa.obterValorPagoComparar();
     const dataLiquidacaoCapturada = await baixa.obterDataLiquidacao();
     const tabelaCalculo = await baixa.obterTabelaCalculo();
     return { page: this.page, numeroProposta, parcela: dados.parcela, controle: dados.controle,
-      tipo: dados.tipo, valorPagoComparar, dataLiquidacao: dataLiquidacaoCapturada, tabelaCalculo };
+      tipo: dados.tipo, valorPago, valorPagoComparar, dataLiquidacao: dataLiquidacaoCapturada, tabelaCalculo };
   }
 
   async prepararEmSequencia(numeroProposta: string, dataLiquidacao: string, cenarios: DadosBaixa[], validar: (dados: DadosBaixa) => ValidacoesPreviaBaixa) {

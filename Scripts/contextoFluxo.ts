@@ -5,6 +5,7 @@ export type RegistroBaixa = {
   parcela: string;
   controle: string;
   tipo: string;
+  valorPago?: string;
   valorPagoComparar: string;
   dataLiquidacao: string;
   confirmada?: boolean;

@@ -51,11 +51,11 @@ export function criarValidacoesPreviaBaixa(numero: string, data: string, dados: 
       await validar.recebimento(page);
       await expect(getLocator(page, Objects.inputRecebimento)).toHaveValue(Objects.textRecebimentoNumero);
     },
-    calculo: async page => {
+    calculo: async (page, valorPago = dados.valorPago) => {
       await validar.calculo(page);
-      await expect.poll(async () => numeroBR(await getLocator(page, Objects.elTotalPago).innerText())).toBe(numeroBR(dados.valorPago));
+      await expect.poll(async () => numeroBR(await getLocator(page, Objects.elTotalPago).innerText())).toBe(numeroBR(valorPago));
       const linhas = await new BaixaDePropostaActions(page).obterTabelaCalculo();
-      validarTabelaCalculo(linhas, dados.valorPago);
+      validarTabelaCalculo(linhas, valorPago);
       const total = linhas.find(linha => linha.nome === 'Total')!;
       await expect.poll(async () => centavos(await getLocator(page, Objects.elVariacao).innerText()) + centavos(total.saldo)).toBe(0);
     },

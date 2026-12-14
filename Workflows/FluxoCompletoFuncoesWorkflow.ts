@@ -23,7 +23,6 @@ import { criarContextoE2E, dadosSemPagina, registrarParametro, type EtapaE2E } f
 import { ConsultaPropostaObjects } from '../PageObjects/Proposta/ConsultaProposta/ConsultaPropostaObjects';
 import { ConferirPreFechamentoWorkflow } from './10-ConferirPreFechamentoWorkflow';
 import { ConferirFechamentoWorkflow } from './12-ConferirFechamentoWorkflow';
-import { somarDias } from '../Scripts/dates';
 
 export type ValidacoesPreviaFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
@@ -106,8 +105,8 @@ export class FluxoCompletoFuncoesWorkflow {
       });
       numeroProposta = requireConfigured(criada.numeroDaOperacao, 'número capturado da proposta criada');
       associarProposta(sistema, numeroProposta);
-      parametro('03', 'DataBase', criada.parametros.dataBase, somarDias(sistema.dataInicializacao, -1),
-        'proposta.dataBase configurada; referência D-1 de 02-WEB.dataInicializacao do sistema ' + sistema.codigo);
+      parametro('03', 'DataBase', criada.parametros.dataBase, dadosProposta.dataBase,
+        'proposta.dataBase configurada no JSON e usada no cadastro');
       parametro('03', 'Produto', criada.parametros.produto, this.fluxo.proposta.produto, 'Produto lido no cadastro');
       parametro('03', 'TipoCalculo', criada.parametros.tipoCalculo, this.fluxo.proposta.tipoCalculo, 'Tipo de cálculo lido nas condições');
       parametro('03', 'Index/Moeda', criada.parametros.indexMoeda, this.fluxo.proposta.indexMoeda, 'Opção lida nas condições');
@@ -134,7 +133,7 @@ export class FluxoCompletoFuncoesWorkflow {
             });
             baixas.push(resultado);
             proposta.baixas.push({ dados: cenario, parcela: resultado.parcela, controle: resultado.controle,
-              tipo: resultado.tipo, valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao, confirmada: resultado.confirmada });
+              tipo: resultado.tipo, valorPago: resultado.valorPago, valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao, confirmada: resultado.confirmada });
             parametro('05/' + resultado.parcela, 'NumeroOperacao', resultado.numeroProposta, numeroProposta, '03.numeroDaOperacao');
             parametro('05/' + resultado.parcela, 'DataLiquidacaoCapturada', resultado.dataLiquidacao, dados.baixa.dataLiquidacao, 'Campo lido após calcular a parcela');
             parametro('05/' + resultado.parcela, 'ConfirmacaoBaixa', 'confirmada', 'confirmada', 'Clique em Confirmar e alerta de sucesso validados');
@@ -295,7 +294,7 @@ export class FluxoCompletoFuncoesWorkflow {
           baixas.push(resultado);
           proposta.baixas.push({
             dados, parcela: resultado.parcela, controle: resultado.controle, tipo: resultado.tipo,
-            valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao,
+            valorPago: resultado.valorPago, valorPagoComparar: resultado.valorPagoComparar, dataLiquidacao: resultado.dataLiquidacao,
           });
         }
       });
