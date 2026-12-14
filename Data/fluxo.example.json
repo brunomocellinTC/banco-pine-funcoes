@@ -55,14 +55,14 @@
   "preFechamento": {
     "previa": {
       "ultimaData": "26/11/2026",
-      "data": "30/11/2026"
+      "data": "13/12/2026"
     },
     "textoSucesso": "<PREENCHER_STATUS_FINAL_PRE_FECHAMENTO>"
   },
   "fechamento": {
     "previa": {
       "ultimaData": "26/11/2026",
-      "data": "26/11/2026"
+      "data": "13/12/2026"
     },
     "textoSucesso": "<PREENCHER_STATUS_FINAL_FECHAMENTO>"
   },
@@ -70,21 +70,21 @@
     "previa": { "data": "26/11/2026" }
   },
   "cargaBacen": {
-    "previa": { "dataReferencia": "30/11/2026" },
+    "previa": { "dataReferencia": "18/12/2026" },
     "alertaRequisicao": "Requisição para processamento da Carga do Bacen realizada com sucesso!",
     "textoSucesso": "<PREENCHER_STATUS_FINAL_CARGA_BACEN>"
   },
   "relatorios": {
     "3040": {
-      "previa": { "data": "30/11/2026" },
+      "previa": { "data": "31/12/2026" },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3040>"
     },
     "3044": {
-      "previa": { "dataInicial": "01/06/2026", "data": "30/11/2026" },
+      "previa": { "dataInicial": "01/06/2026", "data": "18/12/2026" },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3044>"
     },
     "3050": {
-      "previa": { "dataInicial": "30/11/2026", "data": "30/11/2026" },
+      "previa": { "dataInicial": "18/12/2026", "data": "18/12/2026" },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3050>"
     },
     "empresa": "001",
@@ -95,7 +95,7 @@
     "cotacao": true,
     "proposta": true,
     "baixa": true,
-    "consultaBaixaAutomatica": true,
+    "consultaBaixaAutomatica": false,
     "preFechamento": true,
     "fechamento": true,
     "cargaBacen": true,
@@ -106,8 +106,8 @@
     ]
   },
   "e2e": {
-    "baixaAutomatica": true,
-    "aberturaContabil": true,
+    "baixaAutomatica": false,
+    "aberturaContabil": false,
     "consultarTodasParcelas": false
   }
 }

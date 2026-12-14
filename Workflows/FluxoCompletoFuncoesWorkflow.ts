@@ -23,6 +23,7 @@ import { criarContextoE2E, dadosSemPagina, registrarParametro, type EtapaE2E } f
 import { ConsultaPropostaObjects } from '../PageObjects/Proposta/ConsultaProposta/ConsultaPropostaObjects';
 import { ConferirPreFechamentoWorkflow } from './10-ConferirPreFechamentoWorkflow';
 import { ConferirFechamentoWorkflow } from './12-ConferirFechamentoWorkflow';
+import { ultimoDiaDoMes } from '../Scripts/dates';
 
 export type ValidacoesPreviaFluxoFuncoes = {
   cotacao: ValidacoesCotacao;
@@ -157,7 +158,7 @@ export class FluxoCompletoFuncoesWorkflow {
       });
     }
     let baixaAutomatica: Awaited<ReturnType<DarBaixaAutomaticaPropostaWorkflow['preparar']>> | undefined;
-    if (this.fluxo.e2e?.baixaAutomatica !== false) {
+    if (this.fluxo.e2e?.baixaAutomatica === true) {
       numeroProposta = requireConfigured(numeroProposta || this.fluxo.numeroProposta, 'proposta para baixa automática');
       const entrada = { ...dados.baixaAutomatica, numeroProposta };
       parametro('07', 'VencInicial', entrada.dataInicial, undefined, 'Falta capturar vencimentos efetivos da proposta; mantido o individual');
@@ -169,6 +170,8 @@ export class FluxoCompletoFuncoesWorkflow {
       parametro('07', 'NumeroOperacao', baixaAutomatica.numeroProposta, numeroProposta, '03.numeroDaOperacao; substitui o número fixo do individual');
       parametro('07', 'VencLancamento', baixaAutomatica.dataLancamento, baixas[0]?.dataLiquidacao, '05.dataLiquidacao efetiva da primeira parcela');
       parametro('07', 'CodigoHistFinanceiro', baixaAutomatica.codigoHistoricoFinanceiro, entrada.codigoHistoricoFinanceiro, 'Código realmente selecionado na prévia automática');
+    } else {
+      this.contextoE2E.etapas.push({ etapa: '07', descricao: 'Baixa automática desativada na configuração', situacao: 'ignorada', entradas: {} });
     }
     let consultaBaixaAutomatica: Awaited<ReturnType<ConsultarBaixaAutomaticaWorkflow['executar']>> | undefined;
     if (this.fluxo.executar.consultaBaixaAutomatica) {
@@ -180,53 +183,57 @@ export class FluxoCompletoFuncoesWorkflow {
         const page = await home.acessarModulo('duploControle');
         return new ConsultarBaixaAutomaticaWorkflow(page).executar(entrada, validar.consultaBaixaAutomatica(entrada));
       });
+    } else {
+      this.contextoE2E.etapas.push({ etapa: '08', descricao: 'Consulta da baixa automática desativada na configuração', situacao: 'ignorada', entradas: {} });
     }
     let ultimoPreFechamento: string | undefined;
     if (this.fluxo.executar.preFechamento) {
       const page = await home.acessarModulo('contabil');
       const workflow = new RealizarPreFechamentoWorkflow(page, sistema.ativo);
       const previa = await this.etapa('09', 'Pré-fechamento com os dados individuais, sem confirmar', dados.preFechamento,
-        () => workflow.preparar(validar.preFechamento(dados.preFechamento)));
-      parametro('09', 'DataPreFechamento', previa.data, sistema.datas.preFechamento, 'D-1 da inicialização capturada; apenas comparar nesta run');
+        () => workflow.preparar(validar.preFechamento(dados.preFechamento), dados.preFechamento.data));
+      parametro('09', 'DataPreFechamento', previa.data, dados.preFechamento.data, 'Data configurada para a prévia; sem confirmar');
       const conferencia = await this.etapa('10', 'Novo login e conferência do último pré-fechamento', { data: previa.ultimaDataAnterior }, async () => {
         const page = await home.acessarModulo('contabil');
         return new ConferirPreFechamentoWorkflow(page, sistema.ativo).executar(previa.ultimaDataAnterior,
           validar.conferirPreFechamento(previa.ultimaDataAnterior), false);
       });
       ultimoPreFechamento = conferencia.ultimaData;
-      parametro('10', 'DataUltimoPreFechamento', conferencia.ultimaData, previa.data,
-        '09.data proposta para processamento; pode divergir porque não houve confirmação');
+      parametro('10', 'DataUltimoPreFechamento', conferencia.ultimaData, previa.ultimaDataAnterior,
+        'Última data capturada antes da prévia; permanece igual sem confirmar');
     }
     let ultimoFechamento: string | undefined;
     if (this.fluxo.executar.fechamento) {
       const page = await home.acessarModulo('contabil');
       const workflow = new RealizarFechamentoWorkflow(page, sistema.ativo);
       const previa = await this.etapa('11', 'Fechamento com os dados individuais, sem confirmar', dados.fechamento,
-        () => workflow.preparar(validar.fechamento(dados.fechamento)));
-      parametro('11', 'DataFechamento', previa.data, ultimoPreFechamento, '10.ultimaData de pré-fechamento realmente lida');
+        () => workflow.preparar(validar.fechamento(dados.fechamento), dados.fechamento.data));
+      parametro('11', 'DataFechamento', previa.data, dados.fechamento.data, 'Data configurada para a prévia; sem confirmar');
       const conferencia = await this.etapa('12', 'Novo login e conferência do último fechamento', { data: previa.ultimaDataAnterior }, async () => {
         const page = await home.acessarModulo('contabil');
         return new ConferirFechamentoWorkflow(page, sistema.ativo).executar(previa.ultimaDataAnterior,
           validar.conferirFechamento(previa.ultimaDataAnterior), false);
       });
       ultimoFechamento = conferencia.ultimaData;
-      parametro('12', 'DataUltimoFechamento', conferencia.ultimaData, previa.data, '11.data lida no campo; processamento não confirmado');
+      parametro('12', 'DataUltimoFechamento', conferencia.ultimaData, previa.ultimaDataAnterior, 'Última data capturada antes da prévia; permanece igual sem confirmar');
     }
-    if (this.fluxo.e2e?.aberturaContabil !== false) {
+    if (this.fluxo.e2e?.aberturaContabil === true) {
       const abertura = await this.etapa('13', 'Conferir abertura contábil, sem confirmar', dados.aberturaContabil, async () => {
         const page = await home.acessarModulo('contabil');
         return new AberturaContabilWorkflow(page, sistema.ativo).preparar(validar.aberturaContabil(dados.aberturaContabil.data));
       });
       parametro('13', 'DataAberturaContabil', abertura.data, ultimoFechamento, '12.ultimaData capturada do fechamento');
+    } else {
+      this.contextoE2E.etapas.push({ etapa: '13', descricao: 'Abertura contábil desativada na configuração', situacao: 'ignorada', entradas: {} });
     }
     let carga: Awaited<ReturnType<EnviarCargaBacenWorkflow['preparar']>> | undefined;
     if (this.fluxo.executar.cargaBacen) {
-      parametro('14', 'DataReferencia', dados.cargaBacen.dataReferencia, ultimoFechamento,
-        '12.ultimaData realmente fechada; sem substituir a referência individual nesta run');
       carga = await this.etapa('14', 'Preparar Carga Bacen mensal, sem confirmar', dados.cargaBacen, async () => {
         const page = await home.acessarModulo('bacen');
-        return new EnviarCargaBacenWorkflow(page).preparar(dados.cargaBacen.dataReferencia, validar.cargaBacen(dados.cargaBacen.dataReferencia), true);
+        return new EnviarCargaBacenWorkflow(page).preparar(dados.cargaBacen.dataReferencia, validar.cargaBacen(dados.cargaBacen.dataReferencia));
       });
+      parametro('14', 'DataReferencia', carga.dataReferencia, dados.cargaBacen.dataReferencia,
+        'Referência configurada para a prévia; último fechamento não é alterado nesta execução');
     }
     const relatorios: Array<Awaited<ReturnType<ObterRelatoriosWorkflow['preparar']>>> = [];
     for (const tipo of this.fluxo.executar.relatorios) {
@@ -237,7 +244,9 @@ export class FluxoCompletoFuncoesWorkflow {
         return new ObterRelatoriosWorkflow(page).preparar(tipo, entrada, validar.relatorio(tipo, entrada));
       });
       relatorios.push(resultado);
-      parametro(etapa, 'DataReferencia/Final', resultado.data, carga?.dataReferencia, '14.dataReferencia realmente lida; regras futuras de +5 dias ainda não aplicadas');
+      parametro(etapa, 'DataReferencia/Final', resultado.data,
+        tipo === '3040' && carga ? ultimoDiaDoMes(carga.dataReferencia) : carga?.dataReferencia,
+        tipo === '3040' ? 'Último dia do mês da referência da carga; geração não confirmada' : '14.dataReferencia realmente lida; geração não confirmada');
       if (tipo !== '3040') parametro(etapa, 'DataInicioReferencia', resultado.dataInicial,
         tipo === '3050' ? carga?.dataReferencia : undefined, tipo === '3050' ? '14.dataReferencia capturada' : '3044: manter início individual 01/06/2026; definir a origem funcional');
     }

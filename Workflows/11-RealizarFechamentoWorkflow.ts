@@ -2,6 +2,8 @@ import { test, type Page } from '@playwright/test';
 import { FechamentoActions } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoActions';
 import { normalizarData } from '../Scripts/dates';
 import { ConferirFechamentoWorkflow } from './12-ConferirFechamentoWorkflow';
+import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
+import { getLocator } from '../Scripts/actions';
 
 export type ValidacoesFechamento = Record<'menu' | 'data' | 'processamento' | 'conferencia', (page: Page) => Promise<void>>;
 
@@ -16,14 +18,17 @@ export class RealizarFechamentoWorkflow {
     return acoes;
   }
 
-  async preparar(validar: (page: Page, data: string) => Promise<void>) {
-    const { data, ultimaDataAnterior } = await test.step('01 - Abrir fechamento e capturar datas da tela', async () => {
+  async preparar(validar: (page: Page, data: string) => Promise<void>, dataSolicitada?: string) {
+    const { data, ultimaDataAnterior } = await test.step('01 - Abrir fechamento e preparar datas, sem confirmar', async () => {
       const acoes = await this.abrir();
       const ultimaDataAnterior = normalizarData(await acoes.obterUltimaDataFechamento());
+      if (dataSolicitada && await getLocator(this.page, FechamentoObjects.inputDataFechametno).isEditable()) {
+        await acoes.echerDataFechamento(dataSolicitada);
+      }
       const data = normalizarData(await acoes.obterDataFechamento());
       return { data, ultimaDataAnterior };
     });
-    await test.step('02 - Conferir as datas exibidas, sem preencher ou confirmar fechamento', async () => {
+    await test.step('02 - Conferir as datas exibidas, sem confirmar fechamento', async () => {
       await validar(this.page, data);
     });
     return { page: this.page, data, ultimaDataAnterior };

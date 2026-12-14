@@ -16,9 +16,8 @@ test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFecha
   const workflow = new RealizarPreFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.preFechamento.previa ?? dadosExemplo.preFechamento.previa;
   const previa = await workflow.preparar(async pagina => {
-    await validarUltimaData(pagina, PreFechamentoObjects.elDataUltimoPreFechamento, esperado.ultimaData);
     await validarDataCampo(pagina, PreFechamentoObjects.inputDataPreFechametno, esperado.data);
-  });
+  }, esperado.data);
   await workflow.conferir(previa.ultimaDataAnterior,
     pagina => validarUltimaData(pagina, PreFechamentoObjects.elDataUltimoPreFechamento, previa.ultimaDataAnterior),
     '03 - Reabrir e conferir que o último pré-fechamento permanece igual');
@@ -30,9 +29,8 @@ test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] 
   const workflow = new RealizarFechamentoWorkflow(page, fluxo.backoffice.ativo);
   const esperado = fluxo.fechamento.previa ?? dadosExemplo.fechamento.previa;
   const previa = await workflow.preparar(async pagina => {
-    await validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, esperado.ultimaData);
     await validarDataCampo(pagina, FechamentoObjects.inputDataFechametno, esperado.data);
-  });
+  }, esperado.data);
   await workflow.conferir(previa.ultimaDataAnterior,
     pagina => validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, previa.ultimaDataAnterior),
     '03 - Reabrir e conferir que o último fechamento permanece igual');

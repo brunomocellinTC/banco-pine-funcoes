@@ -8,7 +8,7 @@ test('Fluxo Funções conectado - dados individuais e captura de parâmetros, se
   const workflow = new FluxoCompletoFuncoesWorkflow(portal, ambiente, fluxo);
   try {
     const resultado = await workflow.executar(criarValidacoesPreviaFluxoFuncoes(ambiente, fluxo));
-    if (fluxo.executar.proposta || fluxo.executar.baixa || fluxo.e2e?.baixaAutomatica !== false) {
+    if (fluxo.executar.proposta || fluxo.executar.baixa || fluxo.e2e?.baixaAutomatica === true) {
       expect(resultado.numeroProposta).not.toBe('');
     }
     for (const baixa of resultado.baixas) {

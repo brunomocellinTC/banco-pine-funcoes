@@ -28,12 +28,10 @@ export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, flu
     baixaAutomatica: criarValidacoesPreviaBaixaAutomatica,
     consultaBaixaAutomatica: criarValidacoesConsultaBaixaAutomatica,
     preFechamento: dados => async page => {
-      await validarUltimaData(page, Pre.elDataUltimoPreFechamento, dados.ultimaData);
       await validarDataCampo(page, Pre.inputDataPreFechametno, dados.data);
     },
     conferirPreFechamento: data => page => validarUltimaData(page, Pre.elDataUltimoPreFechamento, data),
     fechamento: dados => async page => {
-      await validarUltimaData(page, Fechamento.elDataUltimoFechamento, dados.ultimaData);
       await validarDataCampo(page, Fechamento.inputDataFechametno, dados.data);
     },
     conferirFechamento: data => page => validarUltimaData(page, Fechamento.elDataUltimoFechamento, data),

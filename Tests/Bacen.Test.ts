@@ -12,7 +12,7 @@ test('Preparar Carga Bacen mensal, sem confirmar', { tag: ['@cargaBacen'] }, asy
   const data = (fluxo.cargaBacen.previa ?? dadosExemplo.cargaBacen.previa).dataReferencia;
   const validar = criarValidacoesPreviaCargaBacen(data);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('bacen');
-  await new EnviarCargaBacenWorkflow(page).preparar(data, validar, true);
+  await new EnviarCargaBacenWorkflow(page).preparar(data, validar);
 });
 
 function dadosPrevia(tipo: TipoRelatorio, fluxo: FluxoData): DadosRelatorio {

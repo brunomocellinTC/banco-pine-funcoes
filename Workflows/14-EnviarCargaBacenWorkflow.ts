@@ -1,7 +1,7 @@
 import { test, type Page } from '@playwright/test';
 import { CargaBacenActions } from '../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenActions';
 import { CargaBacenObjects } from '../PageObjects/WebBacenIFRS/CargaBacen/CargaBacenObjects';
-import { readText } from '../Scripts/actions';
+import { getLocator, readText } from '../Scripts/actions';
 import { normalizarData } from '../Scripts/dates';
 
 export type EtapaCargaBacen = 'menu' | 'dados' | 'requisicao' | 'processamento';
@@ -19,7 +19,9 @@ export class EnviarCargaBacenWorkflow {
       await validar.menu(this.page);
     });
     await test.step('02 - Informar referência, carga mensal e sistemas', async () => {
-      if (!somenteConferirData) await acoes.preencherDataReferencia(dataReferencia);
+      if (!somenteConferirData && await getLocator(this.page, CargaBacenObjects.inputDataReferencia).isEditable()) {
+        await acoes.preencherDataReferencia(dataReferencia);
+      }
       await acoes.escolherCargaMensal();
       await acoes.checarTodosMenosAntecipacaoDeRecebiveis();
       await validar.dados(this.page);
