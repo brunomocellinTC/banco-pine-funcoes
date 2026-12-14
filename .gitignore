@@ -1,6 +1,7 @@
 **/node_modules/
 **/Reports/
 **/test-results/
+**/playwright-report/
 **/playwright/.auth/
 **/.env
 **/.env.*

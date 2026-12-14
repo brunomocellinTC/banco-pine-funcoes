@@ -28,6 +28,8 @@
     "test:16-obter-relatorio-3044": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3044",
     "test:17-obter-relatorio-3050": "node Scripts/run-env.mjs homologacao --project=edge Tests/Bacen.Test.ts --grep @relatorio3050",
     "test:fluxo-completo": "node Scripts/run-env.mjs homologacao --project=edge Tests/FluxoFuncoesE2E.Test.ts",
+    "test:fluxo-completo:report": "node Scripts/run-env.mjs homologacao --project=edge Tests/FluxoFuncoesE2E.Test.ts --reporter=list,html",
+    "report": "playwright show-report",
     "test:consulta-proposta": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConsultaProposta.Test.ts",
     "test:consulta-baixa-automatica": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConsultaBaixaAutomatica.Test.ts",
     "test:conferir-pre-fechamento": "node Scripts/run-env.mjs homologacao --project=edge Tests/ConferenciasContabil.Test.ts --grep @conferirPreFechamento",

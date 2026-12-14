@@ -102,6 +102,15 @@ Os comandos isolados de baixa/consulta usam uma proposta já existente. O de bai
 
 `npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:e2e` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
 
+Para executar somente o fluxo completo e gerar o relatório HTML:
+
+```powershell
+npm run test:fluxo-completo:report
+npm run report
+```
+
+O relatório fica em `playwright-report`. Abra o teste e o anexo `contexto-e2e` para consultar parâmetros, datas, divergências e pendências. `npm run report` apenas abre o relatório já salvo, sem executar testes. Para conferir a seleção sem executar ações no sistema, use `npm run test:fluxo-completo:report -- --list`: deve listar somente um teste. Ao repassar opções pelo npm, use `--` com dois hífens; um `-` isolado é bloqueado, pois pode selecionar todos os arquivos de teste.
+
 ## Cadeia E2E
 
 `npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
