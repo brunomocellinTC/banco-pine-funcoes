@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { ButtonsObjects } from '../../PageObjects/Buttons/ButtonsObjects';
 import { HomeObjects } from '../../PageObjects/Home/HomeObjects';
 import { CadastroPropostaObjects as PropostaObjects } from '../../PageObjects/Proposta/CadastroProposta/CadastroPropostaObjects';
@@ -8,6 +8,7 @@ import { type EnvironmentData } from '../../Scripts/environment';
 import { type DadosProposta } from '../../Scripts/fluxoData';
 import { type AberturaPropostaWorkflow, type ValidacoesProposta } from '../../Workflows/03-AberturaPropostaWorkflow';
 import { type ValidacoesConsultaProposta } from '../../Workflows/04-ConsultarPropostaWorkflow';
+import { numeroBR } from './FluxoValidacoes';
 
 export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data: EnvironmentData, dados?: DadosProposta): ValidacoesProposta {
   const confirmarDisponivel = async (pagina: Page) => {
@@ -19,6 +20,20 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
   };
   const opcao = async (pagina: Page, seletor: string, texto: string) => {
     await expect(getLocator(pagina, seletor).locator('option:checked')).toHaveText(texto);
+  };
+  const conferirCondicoes = async (pagina: Page) => {
+    await test.step('Conferir data-base, porte, cálculo, moeda, quantidade, prazo e taxa', async () => {
+      await expect(getLocator(pagina, PropostaObjects.inputDataBase)).toHaveValue(workflow.dataBase);
+      await opcao(pagina, PropostaObjects.dropdownPorteDaEmpresa, dados?.porte ?? PropostaObjects.optionMedia);
+      await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toHaveValue(dados?.tipoCalculo ?? PropostaObjects.valueTipoDeCalculo);
+      await opcao(pagina, PropostaObjects.dropdownIndexMoeda, dados?.indexMoeda ?? PropostaObjects.optionIndexMoeda);
+      await expect(getLocator(pagina, PropostaObjects.qtdParcelas)).toHaveValue(dados?.quantidadeParcelas ?? PropostaObjects.textQtdParcelas);
+      await expect.poll(async () => Number(await getLocator(pagina, PropostaObjects.prazo1Vencimento).inputValue()))
+        .toBeGreaterThanOrEqual(Number(dados?.prazo ?? PropostaObjects.textPrazo1Vencimento));
+      await expect.poll(async () => numeroBR(await getLocator(pagina, PropostaObjects.taxaAaPercent).inputValue()),
+        { message: 'Taxa anual corresponde à informada, após os cálculos e postbacks' })
+        .toBe(numeroBR(dados?.taxa ?? PropostaObjects.textTaxaAaPercent));
+    });
   };
   
   return {
@@ -45,8 +60,10 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
       const cliente = pagina.frameLocator(PropostaObjects.pesquisaClienteFrame).locator(PropostaObjects.codigoCliente51);
       await expect(cliente).toBeVisible();
       await expect(cliente).toHaveText(/\b51\b/);
+      await expect(cliente, 'Resultado exato do cliente no modal').toHaveCount(1);
     },
     clienteSelecionado: async pagina => {
+      await expect(getLocator(pagina, PropostaObjects.pesquisaClienteFrame), 'Modal do cliente fechado após seleção').toBeHidden();
       await expect.poll(async () => {
         const valor = await getLocator(pagina, PropostaObjects.valorDaOperacao).inputValue();
         return Number(valor.replace(/\./g, '').replace(',', '.'));
@@ -58,13 +75,7 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
       await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toBeEnabled();
     },
     condicoesPreenchidas: async pagina => {
-      await expect(getLocator(pagina, PropostaObjects.inputDataBase)).toHaveValue(workflow.dataBase);
-      await opcao(pagina, PropostaObjects.dropdownPorteDaEmpresa, dados?.porte ?? PropostaObjects.optionMedia);
-      await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toHaveValue(dados?.tipoCalculo ?? PropostaObjects.valueTipoDeCalculo);
-      await opcao(pagina, PropostaObjects.dropdownIndexMoeda, dados?.indexMoeda ?? PropostaObjects.optionIndexMoeda);
-      await expect(getLocator(pagina, PropostaObjects.qtdParcelas)).toHaveValue(dados?.quantidadeParcelas ?? PropostaObjects.textQtdParcelas);
-      await expect.poll(async () => Number(await getLocator(pagina, PropostaObjects.prazo1Vencimento).inputValue()))
-        .toBeGreaterThanOrEqual(Number(dados?.prazo ?? PropostaObjects.textPrazo1Vencimento));
+      await conferirCondicoes(pagina);
     },
     fluxoParcelas: async pagina => {
       await expect(getLocator(pagina, PropostaObjects.btnValidarFluxoDeParcelas)).toBeVisible();
@@ -75,7 +86,7 @@ export function criarValidacoesProposta(workflow: AberturaPropostaWorkflow, data
     },
     condicoesAtualizadas: async pagina => {
       await titulo(pagina, /fluxo de parcelas atualizado/i);
-      await expect(getLocator(pagina, PropostaObjects.inputDataBase)).toHaveValue(workflow.dataBase);
+      await conferirCondicoes(pagina);
       await expect(getLocator(pagina, PropostaObjects.dropdownTipoDeCalculo)).toBeVisible();
       await confirmarDisponivel(pagina);
     },
@@ -134,6 +145,7 @@ export function criarValidacoesConsultaProposta(numeroDaProposta: string): Valid
       await expect(getLocator(pagina, ConsultaPropostaObjects.inputProcurarPor)).toHaveValue(numeroDaProposta);
     },
     resultado: async pagina => {
+      await expect(getLocator(pagina, ConsultaPropostaObjects.idNumeroProspota), 'Resultado único para o número pesquisado').toHaveCount(1);
       await expect(getLocator(pagina, ConsultaPropostaObjects.idNumeroProspota)).toHaveText(numeroDaProposta);
     },
     proposta: async pagina => {

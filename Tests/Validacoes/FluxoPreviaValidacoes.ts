@@ -8,12 +8,15 @@ import { criarValidacoesBaixaConfirmada, criarValidacoesConsultaBaixa } from './
 import { criarValidacoesPreviaBaixaAutomatica } from './BaixaAutomaticaValidacoes';
 import { criarValidacoesConsultaBaixaAutomatica } from './ConsultaBaixaAutomaticaValidacoes';
 import { criarValidacoesPreviaCargaBacen, criarValidacoesPreviaRelatorio } from './BacenValidacoes';
-import { validarDataCampoPrevia, validarUltimaData } from './FluxoValidacoes';
+import { validarUltimaData } from './FluxoValidacoes';
 import { WebCorporateContabilIFRSActions } from '../../PageObjects/WebCorporateContabilIFRS/WebCorporateContabilIFRSActions';
 import { PreFechamentoObjects as Pre } from '../../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects as Fechamento } from '../../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { AberturaContabilObjects } from '../../PageObjects/WebCorporateContabilIFRS/aberturaContabil/AberturaContabilObjects';
 import { comEtapasValidacao } from './etapasValidacao';
+import { validarPreviaContabil, validarTelaContabil } from './ContabilValidacoes';
+import { lerData } from '../../Scripts/dates';
+import { WebCorporateContabilIFRSObjects } from '../../PageObjects/WebCorporateContabilIFRS/WebCorporateContabilIFRSObjects';
 
 export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, fluxo: FluxoData): ValidacoesPreviaFluxoFuncoes {
   // Reutiliza as validações dos individuais, sem exigir seletores de conclusão ainda vazios.
@@ -24,7 +27,11 @@ export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, flu
       taxa: 'taxa informada na cotação', inclusao: 'retorno após inclusão da cotação',
     }),
     sistema: async page => test.step('Validar - data de inicialização do sistema selecionado', async () => {
+      await expect(page.locator(WebCorporateContabilIFRSObjects.dropdownBackoffice).locator('option:checked'), 'Sistema usado nesta execução')
+        .toHaveText(fluxo.backoffice.ativo);
       await expect.poll(() => new WebCorporateContabilIFRSActions(page).checarDtInicializacaoSistema()).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+      const capturada = await new WebCorporateContabilIFRSActions(page).checarDtInicializacaoSistema();
+      expect(() => lerData(capturada), 'Data de inicialização existente no calendário').not.toThrow();
     }),
     proposta: workflow => comEtapasValidacao(criarValidacoesProposta(workflow, ambiente, fluxo.proposta), {
       login: 'sessão e usuário autenticado', modulo: 'menu Proposta disponível',
@@ -65,15 +72,19 @@ export function criarValidacoesPreviaFluxoFuncoes(ambiente: EnvironmentData, flu
       resultado: 'resultado da pesquisa de baixa automática',
     }),
     preFechamento: dados => async page => test.step('Validar - data de pré-fechamento ou preservar a data bloqueada', async () => {
-      await validarDataCampoPrevia(page, Pre.inputDataPreFechametno, dados.data);
+      await validarPreviaContabil(page, 'preFechamento', fluxo.backoffice.ativo, dados.data);
     }),
-    conferirPreFechamento: data => page => test.step('Validar - último pré-fechamento permanece igual à captura anterior',
-      () => validarUltimaData(page, Pre.elDataUltimoPreFechamento, data)),
+    conferirPreFechamento: data => page => test.step('Validar - último pré-fechamento permanece igual à captura anterior', async () => {
+      await validarTelaContabil(page, 'preFechamento', fluxo.backoffice.ativo);
+      await validarUltimaData(page, Pre.elDataUltimoPreFechamento, data);
+    }),
     fechamento: dados => async page => test.step('Validar - data de fechamento ou preservar a data bloqueada', async () => {
-      await validarDataCampoPrevia(page, Fechamento.inputDataFechametno, dados.data);
+      await validarPreviaContabil(page, 'fechamento', fluxo.backoffice.ativo, dados.data);
     }),
-    conferirFechamento: data => page => test.step('Validar - último fechamento permanece igual à captura anterior',
-      () => validarUltimaData(page, Fechamento.elDataUltimoFechamento, data)),
+    conferirFechamento: data => page => test.step('Validar - último fechamento permanece igual à captura anterior', async () => {
+      await validarTelaContabil(page, 'fechamento', fluxo.backoffice.ativo);
+      await validarUltimaData(page, Fechamento.elDataUltimoFechamento, data);
+    }),
     aberturaContabil: data => comEtapasValidacao({
       menu: async page => { await expect(page).toHaveURL(url => url.pathname === AberturaContabilObjects.pathAberturaContabil); },
       data: async (page, capturada) => { expect(capturada).toBe(data); },

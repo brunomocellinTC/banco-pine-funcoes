@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { BaixaDePropostaObjects as Objects } from '../../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
 import { ConsultaBaixaDeParcelaObjects as Consulta } from '../../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
 import { getLocator, getScope } from '../../Scripts/actions';
@@ -21,6 +21,7 @@ function centavos(valor: string): number {
 
 export function validarTabelaCalculo(linhas: LinhaCalculo[], valorPago: string) {
   const total = linhas.find(linha => linha.nome === 'Total');
+  expect(linhas.filter(linha => linha.nome === 'Total'), 'Uma única linha Total no cálculo').toHaveLength(1);
   expect(total, 'Linha Total da tabela de cálculo').toBeDefined();
   expect(centavos(total!.parcela), 'Valor total da parcela').toBeGreaterThan(0);
   expect(centavos(total!.pago), 'Total pago deve corresponder ao valor informado').toBe(Math.round(numeroBR(valorPago) * 100));
@@ -38,20 +39,35 @@ export function validarTabelaCalculo(linhas: LinhaCalculo[], valorPago: string) 
 
 export function criarValidacoesPreviaBaixa(numero: string, data: string, dados: DadosBaixa): ValidacoesPreviaBaixa {
   const validar = criarValidacoesBaixa(numero, data, dados);
+  const conferirIdentificacao = async (page: Page) => test.step('Conferir identificação da baixa preservada após os postbacks', async () => {
+    await expect(getLocator(page, Objects.inputNumeroOperacao), 'Número da operação preservado').toHaveValue(numero);
+    await expect(getLocator(page, Objects.inputCodigoFinanceiro), 'Código financeiro preservado').toHaveValue('001');
+    await expect(getLocator(page, Objects.dropdownTipoDeBaixa).locator('option:checked'), 'Tipo de baixa preservado').toHaveText(dados.tipo);
+    await expect(getLocator(page, Objects.inputParcela), 'Parcela preservada').toHaveValue(dados.parcela);
+    await validarDataCampo(page, Objects.inputDataLiquidacao, data);
+  });
   return {
     ...validar,
     codigoFinanceiro: async page => {
       await expect(getLocator(page, Objects.inputCodigoFinanceiro)).toHaveValue('001');
+      await expect(page.locator(Objects.frameCodigoFinanceiro), 'Modal do código financeiro fechado').toBeHidden();
     },
     operacao: async page => {
       await validar.operacao(page);
       await expect(getLocator(page, Objects.inputNumeroOperacao)).toHaveValue(numero);
+      await expect(page.locator(Objects.frameNumeroOperacao), 'Modal da operação fechado').toBeHidden();
     },
     recebimento: async page => {
       await validar.recebimento(page);
       await expect(getLocator(page, Objects.inputRecebimento)).toHaveValue(Objects.textRecebimentoNumero);
+      await expect(page.locator(Objects.frameRecebimento), 'Modal do recebimento fechado').toBeHidden();
+      await conferirIdentificacao(page);
     },
     calculo: async (page, valorPago = dados.valorPago) => {
+      await conferirIdentificacao(page);
+      await expect(getLocator(page, Objects.inputRecebimento), 'Recebimento preservado após calcular').toHaveValue(Objects.textRecebimentoNumero);
+      await expect.poll(async () => numeroBR(await getLocator(page, Objects.inputValorPago).inputValue()),
+        { message: 'Valor pago preservado no campo após calcular' }).toBe(numeroBR(valorPago));
       await validar.calculo(page);
       await expect.poll(async () => numeroBR(await getLocator(page, Objects.elTotalPago).innerText())).toBe(numeroBR(valorPago));
       const linhas = await new BaixaDePropostaActions(page).obterTabelaCalculo();
@@ -102,12 +118,29 @@ export function criarValidacoesConsultaBaixa(numero: string, dados: DadosBaixa, 
   return {
     menu: async page => { await expect(getLocator(page, Consulta.inputConteudo)).toBeEditable(); },
     filtro: async page => {
+      await expect(getLocator(page, Consulta.dropdownTipoPesquisa).locator('option:checked'), 'Pesquisa por Número de Operação')
+        .toHaveText(Consulta.optionTextTipoNumeroOperacao);
       await expect(getLocator(page, Consulta.inputConteudo)).toHaveValue(numero);
       await expect(getLocator(page, Consulta.dropdownModulo).locator('option:checked')).toHaveText(modulo);
       await expect(getLocator(page, Consulta.dropdownPesquisaDeContratos).locator('option:checked')).toHaveText('Todos');
     },
-    resultado: async page => { await expect(getLocator(page, Consulta.tabelaOperacoes).getByRole('link', { name: numero, exact: true })).toBeVisible(); },
-    parcelas: async page => { await expect(getLocator(page, Consulta.tabelaParcelas)).toBeVisible(); },
+    resultado: async page => {
+      const operacao = getLocator(page, Consulta.tabelaOperacoes).getByRole('link', { name: numero, exact: true });
+      await expect(operacao).toBeVisible();
+      await expect(operacao, 'Uma única operação com o número exato pesquisado').toHaveCount(1);
+      await expect(getLocator(page, Consulta.inputConteudo), 'Filtro preservado após pesquisar').toHaveValue(numero);
+    },
+    parcelas: async page => {
+      await expect(getLocator(page, Consulta.tabelaParcelas)).toBeVisible();
+      await test.step('Conferir linha exata de parcela e controle, mantendo bypass de Tipo/Movimento', async () => {
+        const linha = getLocator(page, Consulta.tabelaParcelas).getByRole('row')
+          .filter({ has: page.locator(Consulta.colunaParcela).filter({ hasText: new RegExp('^\\s*' + dados.parcela.padStart(3, '0') + '\\s*$') }) })
+          .filter({ has: page.locator(Consulta.colunaControle).filter({ hasText: new RegExp('^\\s*' + dados.controle.padStart(2, '0') + '\\s*$') }) });
+        await expect(linha, 'Parcela e controle identificam uma única linha').toHaveCount(1);
+        await expect(linha.locator(Consulta.colunaTipo), 'Célula Tipo disponível para leitura').toHaveCount(1);
+        await expect(linha.locator(Consulta.colunaMovimento), 'Célula Movimento disponível para leitura').toHaveCount(1);
+      });
+    },
     dados: async resultado => {
       expect(resultado.parcela).toBe(dados.parcela.padStart(3, '0'));
       expect(resultado.controle).toBe(dados.controle.padStart(2, '0'));

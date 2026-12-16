@@ -1,10 +1,10 @@
-import { expect } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PreFechamentoObjects as Pre } from '../../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects as Fechamento } from '../../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { getLocator } from '../../Scripts/actions';
 import { type ValidacoesPreFechamento } from '../../Workflows/09-RealizarPreFechamentoWorkflow';
 import { type ValidacoesFechamento } from '../../Workflows/11-RealizarFechamentoWorkflow';
-import { conferirConfiguracaoStatus, validarStatus, validarUltimaData, validarDataCampo } from './FluxoValidacoes';
+import { conferirConfiguracaoStatus, validarStatus, validarUltimaData, validarDataCampo, conferirDataExibida, validarDataCampoPrevia } from './FluxoValidacoes';
 
 export function criarValidacoesPreFechamento(data: string, sucesso: string): ValidacoesPreFechamento {
   conferirConfiguracaoStatus(Pre.elStatusProcessamento, sucesso);
@@ -24,4 +24,31 @@ export function criarValidacoesFechamento(data: string, sucesso: string): Valida
     processamento: async page => { await validarStatus(page, Fechamento.elStatusProcessamento, sucesso); },
     conferencia: async page => { await validarUltimaData(page, Fechamento.elDataUltimoFechamento, data); },
   };
+}
+
+type TelaContabil = 'preFechamento' | 'fechamento';
+
+export async function validarTelaContabil(page: Page, tela: TelaContabil, ativo: string) {
+  const objects = tela === 'preFechamento' ? Pre : Fechamento;
+  const ultimaData = tela === 'preFechamento' ? Pre.elDataUltimoPreFechamento : Fechamento.elDataUltimoFechamento;
+  const campoData = tela === 'preFechamento' ? Pre.inputDataPreFechametno : Fechamento.inputDataFechametno;
+  await test.step('Conferir sistema selecionado, datas exibidas e comandos contábeis', async step => {
+    await expect(getLocator(page, objects.dropdownBackofficeAtivo).locator('option:checked'), 'Backoffice selecionado')
+      .toHaveText(ativo);
+    const anterior = await conferirDataExibida(page, ultimaData, 'última data processada');
+    const atual = await conferirDataExibida(page, campoData, 'data da prévia', true);
+    await expect(getLocator(page, objects.btnConfirmar), 'Confirmar disponível na tela, sem clicar').toBeVisible();
+    await expect(getLocator(page, objects.btnVoltar), 'Voltar disponível').toBeVisible();
+    await expect(getLocator(page, objects.btnVoltar), 'Voltar habilitado').toBeEnabled();
+    await step.attach('datas-contabeis', {
+      body: Buffer.from(JSON.stringify({ tela, ativo, ultimaData: anterior, dataAtual: atual }, null, 2)), contentType: 'application/json',
+    });
+  });
+}
+
+export async function validarPreviaContabil(page: Page, tela: TelaContabil, ativo: string, data: string) {
+  await validarTelaContabil(page, tela, ativo);
+  await validarDataCampoPrevia(page, tela === 'preFechamento' ? Pre.inputDataPreFechametno : Fechamento.inputDataFechametno,
+    data, tela === 'preFechamento' ? 'data de pré-fechamento' : 'data de fechamento');
+  await test.step.skip('Validar processamento contábil (prévia sem confirmar)', async () => { });
 }

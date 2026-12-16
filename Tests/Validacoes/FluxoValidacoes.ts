@@ -1,7 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { getLocator, readText } from '../../Scripts/actions';
 import { requireConfigured } from '../../Scripts/environment';
-import { paraInputData, normalizarData } from '../../Scripts/dates';
+import { paraInputData, normalizarData, lerData } from '../../Scripts/dates';
 
 export function numeroBR(valor: string): number {
   return Number(valor.replace(/\s|R\$|%/g, '').replace(/\./g, '').replace(',', '.'));
@@ -12,10 +12,32 @@ export async function validarDataCampo(page: Page, seletor: string, data: string
   await expect(campo).toHaveValue(paraInputData(data, await campo.getAttribute('type')));
 }
 
-export async function validarDataCampoPrevia(page: Page, seletor: string, data: string) {
+export async function conferirDataExibida(page: Page, seletor: string, nome: string, aceitarVazia = false) {
   const campo = getLocator(page, seletor);
-  await expect(campo).toBeVisible();
-  if (await campo.isEditable()) await validarDataCampo(page, seletor, data);
+  await expect(campo, nome + ': campo único').toHaveCount(1);
+  await expect(campo, nome + ': campo visível').toBeVisible();
+  const valorInput = await campo.inputValue();
+  const valor = normalizarData(valorInput.trim());
+  if (valor || !aceitarVazia) expect(() => lerData(valor), nome + ': data existente no calendário').not.toThrow();
+  return { nome, seletor, valor, valorInput, editavel: await campo.isEditable() };
+}
+
+export async function validarDataCampoPrevia(page: Page, seletor: string, data: string, nome = 'Data') {
+  return test.step('Conferir ' + nome + ' e a condição do campo', async step => {
+    const campo = getLocator(page, seletor);
+    await expect(campo, nome + ': campo visível').toBeVisible();
+    const editavel = await campo.isEditable();
+    if (editavel) await validarDataCampo(page, seletor, data);
+    const capturada = await conferirDataExibida(page, seletor, nome, !editavel);
+    if (!editavel) await test.step.skip('Comparar ' + nome + ' com ' + data + ' (campo bloqueado; mantido valor da tela)', async () => { });
+    if (!capturada.valor) await test.step.skip('Validar preenchimento de ' + nome + ' (campo bloqueado e vazio)', async () => { });
+    await step.attach('data-conferida', {
+      body: Buffer.from(JSON.stringify({ ...capturada, solicitada: data,
+        comparacao: editavel ? 'valor configurado conferido' : 'pendente: campo bloqueado',
+      }, null, 2)), contentType: 'application/json',
+    });
+    return capturada;
+  });
 }
 
 export async function validarUltimaData(page: Page, seletor: string, data: string) {

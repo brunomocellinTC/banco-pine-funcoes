@@ -119,6 +119,10 @@ O E2E organiza o relatório em `Before Hooks` (login e contexto), etapas `01` a 
 
 Os scripts numerados são os comandos individuais oficiais. Os aliases antigos duplicados foram removidos; permanecem os comandos conjuntos `test:contabil`, `test:relatorios` e `test:fluxo-completo`, além dos utilitários de listagem, UI, relatório e TypeScript.
 
+As validações de prévia conferem também a preservação das datas e da empresa após os modais dos relatórios, o fechamento desses modais, a seleção exata dos sistemas da Carga Bacen e as datas exibidas nos rótulos. Pré-fechamento e fechamento conferem o backoffice selecionado, as datas exibidas e os comandos da tela. Datas editáveis continuam sendo comparadas com a configuração; datas bloqueadas são lidas e têm a comparação com o JSON marcada como ignorada. Datas preenchidas precisam existir no calendário. Os anexos `data-conferida`, `datas-preservadas`, `datas-contabeis` e `sistemas-conferidos` ficam junto das respectivas validações. O processamento e a geração efetiva aparecem como não verificados quando a etapa é uma prévia sem envio.
+
+Na proposta, as condições e a taxa são conferidas novamente ao voltar do fluxo de parcelas. Na baixa, operação, código financeiro, tipo, parcela, liquidação, recebimento e valor pago são conferidos após os postbacks e o cálculo. A consulta exige uma única linha de parcela/controle e mantém o bypass do conteúdo de Tipo/Movimento. Essas conferências não acrescentam cliques, envios ou mudanças na ordem dos workflows.
+
 ## Cadeia E2E
 
 `npm run test:fluxo-completo` executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:

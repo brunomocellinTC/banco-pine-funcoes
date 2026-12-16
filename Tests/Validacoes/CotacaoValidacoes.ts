@@ -10,8 +10,12 @@ export function criarValidacoesCotacao(dados: FluxoData['cotacao']): ValidacoesC
     menu: async page => { await expect(getLocator(page, Objects.codIndexador)).toBeVisible(); },
     pesquisa: async page => {
       await expect(getScope(page, Objects.framePesquisaIndexador).getByRole('link', { name: dados.indexador, exact: true })).toBeVisible();
+      await expect(getScope(page, Objects.framePesquisaIndexador).getByRole('link', { name: dados.indexador, exact: true }), 'Indexador único no resultado').toHaveCount(1);
     },
-    indexador: async page => { await expect(getLocator(page, Objects.textCodIndexador)).toHaveValue(dados.indexador); },
+    indexador: async page => {
+      await expect(getLocator(page, Objects.textCodIndexador)).toHaveValue(dados.indexador);
+      await expect(getLocator(page, Objects.framePesquisaIndexador), 'Modal do indexador fechado após seleção').toBeHidden();
+    },
     cadastro: async page => { await expect(getLocator(page, Objects.taxaIndice)).toBeEditable(); },
     taxa: async page => {
       await expect.poll(async () => numeroBR(await getLocator(page, Objects.taxaIndice).inputValue())).toBe(numeroBR(dados.taxa));
