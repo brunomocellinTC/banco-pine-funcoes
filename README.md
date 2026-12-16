@@ -68,39 +68,43 @@ No E2E, entradas necessárias e seletores de conclusão são conferidos antes de
 ```powershell
 npm run typecheck
 npm run test:list
-npm run test:login
-npm run test:cotacao
-npm run test:inicializacao
+npm run test:00-login
+npm run test:01-inicializar-taxas
+npm run test:02-inicializacao-sistema
 npm run test:sistema
-npm run test:proposta
-npm run test:backoffice
-npm run test:baixa-automatica
-npm run test:consulta-baixa
+npm run test:03-abertura-proposta
+npm run test:04-consultar-proposta
+npm run test:05-dar-baixa-proposta
+npm run test:06-consultar-baixa-proposta
+npm run test:07-dar-baixa-automatica
+npm run test:08-consultar-baixa-automatica
 npm run test:contabil
-npm run test:pre-fechamento
-npm run test:fechamento
-npm run test:abertura-contabil
-npm run test:carga-bacen
-npm run test:3040
-npm run test:3044
-npm run test:3050
+npm run test:09-realizar-pre-fechamento
+npm run test:10-conferir-pre-fechamento
+npm run test:11-realizar-fechamento
+npm run test:12-conferir-fechamento
+npm run test:13-abertura-contabil
+npm run test:14-enviar-carga-bacen
+npm run test:15-obter-relatorio-3040
+npm run test:16-obter-relatorio-3044
+npm run test:17-obter-relatorio-3050
 npm run test:relatorios
-npm run test:e2e
+npm run test:fluxo-completo
 ```
 
-Os comandos isolados de baixa/consulta usam uma proposta já existente. O de baixa confirma os quatro agendamentos; o de consulta apenas lê. `test:pre-fechamento` e `test:fechamento` estão em prévia: preparam 13/12/2026 quando o campo é editável e apenas conferem quando bloqueado, sem clicar em Confirmar ou aceitar alertas. Comparam as datas exibidas com `preFechamento.previa` e `fechamento.previa`, depois clicam em Voltar, reabrem pelo menu e comparam a última data com a captura anterior. Na ausência desses objetos no JSON local, usam os valores de prévia de `fluxo.example.json`: data solicitada 13/12/2026 para pré-fechamento e fechamento. A última data efetiva é capturada na tela e deve permanecer igual na consulta, pois não houve confirmação. A leitura também funciona com os campos bloqueados. Não exigem datas de outra execução ou seletores de sucesso. `test:contabil` executa as prévias de pré-fechamento, fechamento e abertura contábil. Passar nessa prévia valida a navegação e a leitura, sem atestar conclusão do processamento. O E2E conectado mantém os workflows completos de processamento. O download e a validação do conteúdo dos arquivos ainda não foram definidos no material.
+Os comandos isolados de baixa/consulta usam uma proposta já existente. O de baixa confirma os quatro agendamentos; o de consulta apenas lê. `test:09-realizar-pre-fechamento` e `test:11-realizar-fechamento` estão em prévia: preparam 13/12/2026 quando o campo é editável e apenas conferem quando bloqueado, sem clicar em Confirmar ou aceitar alertas. Comparam as datas exibidas com `preFechamento.previa` e `fechamento.previa`, depois clicam em Voltar, reabrem pelo menu e comparam a última data com a captura anterior. Na ausência desses objetos no JSON local, usam os valores de prévia de `fluxo.example.json`: data solicitada 13/12/2026 para pré-fechamento e fechamento. A última data efetiva é capturada na tela e deve permanecer igual na consulta, pois não houve confirmação. A leitura também funciona com os campos bloqueados. Não exigem datas de outra execução ou seletores de sucesso. `test:contabil` executa as prévias de pré-fechamento, fechamento e abertura contábil. Passar nessa prévia valida a navegação e a leitura, sem atestar conclusão do processamento. O E2E conectado mantém os workflows completos de processamento. O download e a validação do conteúdo dos arquivos ainda não foram definidos no material.
 
-`test:carga-bacen` é uma prévia: abre Processamento → Carga do Bacen → Processar, preenche a referência de `cargaBacen.previa` (18/12/2026) se editável, ou confere o campo bloqueado, seleciona Mensal e marca todos os sistemas exceto 800 (Antecipação de Recebíveis), sem confirmar.
+`test:14-enviar-carga-bacen` é uma prévia: abre Processamento → Carga do Bacen → Processar, preenche a referência de `cargaBacen.previa` (18/12/2026) se editável, ou confere o campo bloqueado, seleciona Mensal e marca todos os sistemas exceto 800 (Antecipação de Recebíveis), sem confirmar.
 
-`test:3040`, `test:3044` e `test:3050` preparam cada relatório sem confirmar. `test:relatorios` prepara os três em ordem, na mesma sessão, usando Voltar entre eles. As datas ficam no objeto `previa` de cada relatório, com fallback para o exemplo: 3040 em 31/12/2026; 3044 de 01/06/2026 a 18/12/2026; 3050 com início e fim em 18/12/2026. No 3044, a data inicial bloqueada é apenas conferida; se editável, é preenchida. Empresa e Produto são pesquisados nos modais e recebem os códigos `relatorios.empresa` (001) e `relatorios.produto` (009). A prévia mantém o produto selecionado; o campo legado `codigoProduto` (000) permanece apenas no fluxo completo. As prévias não consultam o último fechamento nem executam carga ou geração efetiva. Logs antigos exibidos na tela não são tratados como resultado dessa preparação.
+`test:15-obter-relatorio-3040`, `test:16-obter-relatorio-3044` e `test:17-obter-relatorio-3050` preparam cada relatório sem confirmar. `test:relatorios` prepara os três em ordem, na mesma sessão, usando Voltar entre eles. As datas ficam no objeto `previa` de cada relatório, com fallback para o exemplo: 3040 em 31/12/2026; 3044 de 01/06/2026 a 18/12/2026; 3050 com início e fim em 18/12/2026. No 3044, a data inicial bloqueada é apenas conferida; se editável, é preenchida. Empresa e Produto são pesquisados nos modais e recebem os códigos `relatorios.empresa` (001) e `relatorios.produto` (009). A prévia mantém o produto selecionado; o campo legado `codigoProduto` (000) permanece apenas no fluxo completo. As prévias não consultam o último fechamento nem executam carga ou geração efetiva. Logs antigos exibidos na tela não são tratados como resultado dessa preparação.
 
-`test:backoffice` confirma as parcelas 001, 002, 003 e 004, uma por tipo na ordem do array dos Objects. Usa `backoffice.previa` (operação 7828, liquidação 30/11/2026 no exemplo), código financeiro 001 e recebimento 00001. Na Baixa com Desconto SEM Diferença, o valor pago é lido do Total da parcela na tela, incluindo os encargos exibidos. Nos tipos 1, 3 e 4, mantém o valor pago 40000 dos Objects. Após calcular cada parcela, confere a decomposição de parcela em pago + desconto + saldo, a soma dos componentes com a linha Total, o total pago com o valor informado e a variação com o saldo negativo. Clica em Confirmar, aceita o alerta `Agendamento de Baixa concluído com Sucesso!` e valida o retorno antes de marcar a baixa como confirmada. Refaz o login para a próxima parcela. Essa conferência aritmética não atesta a fórmula financeira de juros/descontos. O E2E também confirma os quatro agendamentos e preserva a consulta posterior configurada.
+`test:05-dar-baixa-proposta` confirma as parcelas 001, 002, 003 e 004, uma por tipo na ordem do array dos Objects. Usa `backoffice.previa` (operação 7828, liquidação 30/11/2026 no exemplo), código financeiro 001 e recebimento 00001. Na Baixa com Desconto SEM Diferença, o valor pago é lido do Total da parcela na tela, incluindo os encargos exibidos. Nos tipos 1, 3 e 4, mantém o valor pago 40000 dos Objects. Após calcular cada parcela, confere a decomposição de parcela em pago + desconto + saldo, a soma dos componentes com a linha Total, o total pago com o valor informado e a variação com o saldo negativo. Clica em Confirmar, aceita o alerta `Agendamento de Baixa concluído com Sucesso!` e valida o retorno antes de marcar a baixa como confirmada. Refaz o login para a próxima parcela. Essa conferência aritmética não atesta a fórmula financeira de juros/descontos. O E2E também confirma os quatro agendamentos e preserva a consulta posterior configurada.
 
-`test:consulta-baixa` consulta somente a parcela 001 / controle 01 da operação de `backoffice.consultaPrevia` (7830 no exemplo). A seleção da operação usa o texto exato do número, mesmo que a pesquisa também encontre números semelhantes, como 78302. Tipo e Movimento continuam sendo lidos das respectivas células, mas suas comparações estão bypassadas por `bypassarValidacaoTipoMovimento: true` em `ConsultaBaixaDeParcelasObjects.ts`. O bypass é registrado como anotação e também vale para as consultas chamadas no E2E; não pula a navegação, a leitura ou a seleção da parcela/controle. Depois de capturar os estados reais, preencha os valores esperados e mude o flag para `false`.
+`test:06-consultar-baixa-proposta` consulta somente a parcela 001 / controle 01 da operação de `backoffice.consultaPrevia` (7830 no exemplo). A seleção da operação usa o texto exato do número, mesmo que a pesquisa também encontre números semelhantes, como 78302. Tipo e Movimento continuam sendo lidos das respectivas células, mas suas comparações estão bypassadas por `bypassarValidacaoTipoMovimento: true` em `ConsultaBaixaDeParcelasObjects.ts`. O bypass é registrado como anotação e também vale para as consultas chamadas no E2E; não pula a navegação, a leitura ou a seleção da parcela/controle. Depois de capturar os estados reais, preencha os valores esperados e mude o flag para `false`.
 
-`test:abertura-contabil` abre Fechamento → Abertura Contábil e apenas lê a data do campo rotulado Abertura do dia, conforme o BDD-WCC-IFRS-003. Compara com `aberturaContabil.previa.data`, usando 26/11/2026 do exemplo quando não há configuração local. Não preenche a data, clica em Confirmar ou aceita alertas. O `AberturaContabilWorkflow.preparar` pode ser chamado depois que a consulta do fechamento voltar ao menu. O arquivo htmlToAnalyes 7.txt disponível ainda contém Consulta de Cobrança; o rótulo e a associação ao campo precisam ser confirmados no notebook com VPN. A execução efetiva da abertura e o novo pré-fechamento/fechamento continuam pendentes.
+`test:13-abertura-contabil` abre Fechamento → Abertura Contábil e apenas lê a data do campo rotulado Abertura do dia, conforme o BDD-WCC-IFRS-003. Compara com `aberturaContabil.previa.data`, usando 26/11/2026 do exemplo quando não há configuração local. Não preenche a data, clica em Confirmar ou aceita alertas. O `AberturaContabilWorkflow.preparar` pode ser chamado depois que a consulta do fechamento voltar ao menu. O arquivo htmlToAnalyes 7.txt disponível ainda contém Consulta de Cobrança; o rótulo e a associação ao campo precisam ser confirmados no notebook com VPN. A execução efetiva da abertura e o novo pré-fechamento/fechamento continuam pendentes.
 
-`npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:e2e` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
+`npm test` executa os testes isolados, excluindo o E2E conectado para não repetir toda a cadeia junto com eles. `npm run test:fluxo-completo` executa apenas a cadeia conectada. Use um fluxo por vez ao depurar a massa.
 
 Para executar somente o fluxo completo e gerar o relatório HTML:
 
@@ -111,9 +115,13 @@ npm run report
 
 O relatório fica em `playwright-report`. Abra o teste e o anexo `contexto-e2e` para consultar parâmetros, datas, divergências e pendências. `npm run report` apenas abre o relatório já salvo, sem executar testes. Para conferir a seleção sem executar ações no sistema, use `npm run test:fluxo-completo:report -- --list`: deve listar somente um teste. Ao repassar opções pelo npm, use `--` com dois hífens; um `-` isolado é bloqueado, pois pode selecionar todos os arquivos de teste.
 
+O E2E organiza o relatório em `Before Hooks` (login e contexto), etapas `01` a `17` e `After Hooks` (stdout, anexo e pendências). Cada etapa contém sua navegação, ações e grupos `Validar - ...`, com os respectivos expects como filhos. Os novos logins continuam dentro da preparação de cada fluxo. Etapas desativadas aparecem como ignoradas, sem executar suas ações; a inicialização por CMD é ignorada dentro da etapa 02, que apenas captura a inicialização na interface. O `afterEach` registra também o contexto parcial quando uma etapa falha.
+
+Os scripts numerados são os comandos individuais oficiais. Os aliases antigos duplicados foram removidos; permanecem os comandos conjuntos `test:contabil`, `test:relatorios` e `test:fluxo-completo`, além dos utilitários de listagem, UI, relatório e TypeScript.
+
 ## Cadeia E2E
 
-`npm run test:fluxo-completo` (ou `npm run test:e2e`) executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
+`npm run test:fluxo-completo` executa uma única run com login na fixture `portal`. `FluxoCompletoFuncoesWorkflow.executar` encadeia os workflows existentes com o comportamento dos individuais:
 
 A fixture faz o login inicial. Entre os fluxos seguintes, o E2E abre o login novamente, autentica e entra no próximo módulo pelo link real da home. Isso também acontece entre cada parcela de baixa e entre preparar e conferir os fechamentos. Os parâmetros capturados continuam em memória no contexto da mesma run. Os links e o formulário WebForms usam `target="_self"` durante o clique, sem forçar nova guia; o workflow aguarda o menu específico do módulo. Os targets anteriores são restaurados quando os elementos continuam presentes.
 
@@ -167,7 +175,7 @@ Cada etapa mostra ações e validações no terminal. Se a próxima etapa não c
 
 A compilação e os testes locais com HTML simulado não substituem a execução real no notebook com VPN. Seletores, mensagens de conclusão e comportamento dos novos fluxos precisam ser confirmados nesse ambiente.
 
-`test:baixa-automatica` prepara a baixa automática sem clicar em Confirmar ou aceitar alertas. Usa `baixaAutomatica.previa` do JSON local, com fallback para o exemplo: período 30/11/2026 a 30/11/2026, lançamento 27/11/2026, agência/código de origem 000019, histórico financeiro 316 e recebimento 00001. Pesquisa os três códigos dentro dos respectivos iframes e marca a parcela 002 da proposta 7816, selecionada no HTML enviado. A primeira linha do exemplo está desabilitada; a seleção usa proposta e parcela, sem depender da posição da linha. As validações ficam em `Tests/Validacoes/BaixaAutomaticaValidacoes.ts` e conferem os valores escolhidos e um único checkbox marcado. Os conteúdos internos dos iframes não vieram no HTML; os campos de pesquisa seguem os seletores padrão já usados no projeto. O processamento efetivo continua pendente.
+`test:07-dar-baixa-automatica` prepara a baixa automática sem clicar em Confirmar ou aceitar alertas. Usa `baixaAutomatica.previa` do JSON local, com fallback para o exemplo: período 30/11/2026 a 30/11/2026, lançamento 27/11/2026, agência/código de origem 000019, histórico financeiro 316 e recebimento 00001. Pesquisa os três códigos dentro dos respectivos iframes e marca a parcela 002 da proposta 7816, selecionada no HTML enviado. A primeira linha do exemplo está desabilitada; a seleção usa proposta e parcela, sem depender da posição da linha. As validações ficam em `Tests/Validacoes/BaixaAutomaticaValidacoes.ts` e conferem os valores escolhidos e um único checkbox marcado. Os conteúdos internos dos iframes não vieram no HTML; os campos de pesquisa seguem os seletores padrão já usados no projeto. O processamento efetivo continua pendente.
 
 ## Ordem dos comandos conforme cases/fluxosFuncoes.md
 

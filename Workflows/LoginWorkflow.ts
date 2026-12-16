@@ -12,7 +12,7 @@ export class LoginWorkflow {
       await login.preencherUsuario(this.data.login.usuario);
       await login.preencherSenha(this.data.login.senha);
       await login.clicarOk();
-      await validar(this.page);
+      await test.step('Validar - sessão e usuário na home', () => validar(this.page));
     });
     return { page: this.page };
   }
