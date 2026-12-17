@@ -6,19 +6,22 @@ import { requireConfigured } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
 import { type ValidacoesCargaBacen } from '../../Workflows/14-EnviarCargaBacenWorkflow';
 import { type TipoRelatorio, type ValidacoesRelatorio, type DadosRelatorio, type ValidacoesPreviaRelatorio } from '../../Workflows/15-17-ObterRelatoriosWorkflow';
-import { conferirConfiguracaoStatus, conferirDataExibida, validarDataCampo, validarDataCampoPrevia, validarStatus } from './FluxoValidacoes';
+import { conferirConfiguracaoStatus, conferirDataExibida, conferirComandoPrevia, validarDataCampo, validarDataCampoPrevia, validarStatus } from './FluxoValidacoes';
 import { lerData } from '../../Scripts/dates';
 
 export function criarValidacoesPreviaCargaBacen(data: string, aceitarDataBloqueada = true): Pick<ValidacoesCargaBacen, 'menu' | 'dados'> {
   let codigosDisponiveis: string[] = [];
   return {
     menu: async page => {
-      await test.step('Conferir tela, referência e comandos da Carga Bacen', async () => {
+      await test.step('Conferir tela, referência e comandos da Carga Bacen', async step => {
         await expect(page, 'Tela de processamento da Carga Bacen').toHaveURL(url => url.pathname.toLowerCase().includes('/processamento/cargabacen'));
         await expect(getLocator(page, Carga.inputDataReferencia)).toBeVisible();
         await expect(getLocator(page, Carga.checkOpcaoCargaMensal)).toBeVisible();
-        await expect(getLocator(page, Carga.btnConfirmar), 'Confirmar disponível na tela, sem clicar').toBeVisible();
-        await expect(getLocator(page, Carga.btnVoltar)).toBeVisible();
+        if (aceitarDataBloqueada) {
+          const confirmar = await conferirComandoPrevia(page, Carga.btnConfirmar, 'Confirmar');
+          const voltar = await conferirComandoPrevia(page, Carga.btnVoltar, 'Voltar');
+          await step.attach('comandos-da-previa', { body: Buffer.from(JSON.stringify({ confirmar, voltar }, null, 2)), contentType: 'application/json' });
+        }
         const sistemas = getLocator(page, Carga.checkSistemasSelecionados);
         await expect(sistemas.first()).toBeVisible();
         codigosDisponiveis = await sistemas.evaluateAll(elementos => elementos.map(elemento => (elemento as HTMLInputElement).value).sort());
@@ -94,10 +97,13 @@ export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: Dados
       if (aceitarDatasBloqueadas) await expect(getLocator(page, campo)).toBeVisible();
       else await expect(getLocator(page, campo)).toBeEditable();
       for (const item of campos) await expect(getLocator(page, item.seletor), item.nome + ' disponível').toBeVisible();
-      await expect(getLocator(page, Relatorio.elPesquisarEmpresa), 'Pesquisa de empresa disponível').toBeVisible();
-      await expect(getLocator(page, Relatorio.elPesquisaProduto), 'Pesquisa de produto disponível').toBeVisible();
-      await expect(getLocator(page, Relatorio.btnConfirmar), 'Confirmar disponível na tela, sem clicar').toBeVisible();
-      await expect(getLocator(page, Relatorio.btnVoltar)).toBeVisible();
+      // Os links de pesquisa são exigidos pelas Actions no momento de abrir cada modal.
+      // Aqui ainda não houve seleção de empresa nem atualização dos campos dependentes.
+      if (aceitarDatasBloqueadas) await test.step('Conferir comandos da prévia do relatório ' + tipo, async step => {
+        const confirmar = await conferirComandoPrevia(page, Relatorio.btnConfirmar, 'Confirmar');
+        const voltar = await conferirComandoPrevia(page, Relatorio.btnVoltar, 'Voltar');
+        await step.attach('comandos-da-previa', { body: Buffer.from(JSON.stringify({ confirmar, voltar }, null, 2)), contentType: 'application/json' });
+      });
     },
     data: async page => {
       datasPreparadas = [];

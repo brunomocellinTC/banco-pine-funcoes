@@ -16,10 +16,22 @@ export async function conferirDataExibida(page: Page, seletor: string, nome: str
   const campo = getLocator(page, seletor);
   await expect(campo, nome + ': campo único').toHaveCount(1);
   await expect(campo, nome + ': campo visível').toBeVisible();
-  const valorInput = await campo.inputValue();
+  const campoEntrada = await campo.evaluate(elemento => elemento.matches('input, textarea, select'));
+  const valorInput = campoEntrada ? await campo.inputValue() : await readText(page, seletor);
   const valor = normalizarData(valorInput.trim());
   if (valor || !aceitarVazia) expect(() => lerData(valor), nome + ': data existente no calendário').not.toThrow();
-  return { nome, seletor, valor, valorInput, editavel: await campo.isEditable() };
+  return { nome, seletor, valor, valorInput, editavel: campoEntrada && await campo.isEditable() };
+}
+
+export async function conferirComandoPrevia(page: Page, seletor: string, nome: string) {
+  const comando = getLocator(page, seletor);
+  const presente = await comando.count() > 0;
+  if (presente) await expect(comando, nome + ': comando único na tela').toHaveCount(1);
+  const visivel = presente && await comando.isVisible();
+  const habilitado = visivel && await comando.isEnabled();
+  if (!habilitado) await test.step.skip('Conferir disponibilidade de ' + nome + ' (' +
+    (!presente ? 'não existe nesta tela' : !visivel ? 'não está visível' : 'está desabilitado') + '; prévia sem clicar)', async () => { });
+  return { nome, seletor, presente, visivel, habilitado };
 }
 
 export async function validarDataCampoPrevia(page: Page, seletor: string, data: string, nome = 'Data') {

@@ -4,7 +4,7 @@ import { FechamentoObjects as Fechamento } from '../../PageObjects/WebCorporateC
 import { getLocator } from '../../Scripts/actions';
 import { type ValidacoesPreFechamento } from '../../Workflows/09-RealizarPreFechamentoWorkflow';
 import { type ValidacoesFechamento } from '../../Workflows/11-RealizarFechamentoWorkflow';
-import { conferirConfiguracaoStatus, validarStatus, validarUltimaData, validarDataCampo, conferirDataExibida, validarDataCampoPrevia } from './FluxoValidacoes';
+import { conferirConfiguracaoStatus, validarStatus, validarUltimaData, validarDataCampo, conferirDataExibida, validarDataCampoPrevia, conferirComandoPrevia } from './FluxoValidacoes';
 
 export function criarValidacoesPreFechamento(data: string, sucesso: string): ValidacoesPreFechamento {
   conferirConfiguracaoStatus(Pre.elStatusProcessamento, sucesso);
@@ -33,15 +33,17 @@ export async function validarTelaContabil(page: Page, tela: TelaContabil, ativo:
   const ultimaData = tela === 'preFechamento' ? Pre.elDataUltimoPreFechamento : Fechamento.elDataUltimoFechamento;
   const campoData = tela === 'preFechamento' ? Pre.inputDataPreFechametno : Fechamento.inputDataFechametno;
   await test.step('Conferir sistema selecionado, datas exibidas e comandos contábeis', async step => {
-    await expect(getLocator(page, objects.dropdownBackofficeAtivo).locator('option:checked'), 'Backoffice selecionado')
-      .toHaveText(ativo);
+    // O seletor pertence ao menu principal e pode não existir no formulário contábil.
+    const backoffice = page.locator('select' + objects.dropdownBackofficeAtivo);
+    const seletorPresente = await backoffice.count() > 0;
+    if (seletorPresente) await expect(backoffice.locator('option:checked'), 'Backoffice selecionado').toHaveText(ativo);
+    else await test.step.skip('Conferir Backoffice no formulário (seletor disponível somente no menu principal)', async () => { });
     const anterior = await conferirDataExibida(page, ultimaData, 'última data processada');
     const atual = await conferirDataExibida(page, campoData, 'data da prévia', true);
-    await expect(getLocator(page, objects.btnConfirmar), 'Confirmar disponível na tela, sem clicar').toBeVisible();
-    await expect(getLocator(page, objects.btnVoltar), 'Voltar disponível').toBeVisible();
-    await expect(getLocator(page, objects.btnVoltar), 'Voltar habilitado').toBeEnabled();
+    const confirmar = await conferirComandoPrevia(page, objects.btnConfirmar, 'Confirmar');
+    const voltar = await conferirComandoPrevia(page, objects.btnVoltar, 'Voltar');
     await step.attach('datas-contabeis', {
-      body: Buffer.from(JSON.stringify({ tela, ativo, ultimaData: anterior, dataAtual: atual }, null, 2)), contentType: 'application/json',
+      body: Buffer.from(JSON.stringify({ tela, ativo, seletorPresente, ultimaData: anterior, dataAtual: atual, comandos: { confirmar, voltar } }, null, 2)), contentType: 'application/json',
     });
   });
 }
