@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 export type EnvironmentData = {
   baseURL: string;
@@ -23,14 +23,15 @@ export function requireConfigured(value: string, name: string): string {
 }
 
 export function getEnvironmentData(): EnvironmentData {
-  const environment = process.env.ENV ?? 'homologacao';
-  if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i.test(environment)) throw new Error('Nome de ambiente inválido.');
-  const local = new URL(`../Data/${environment}.json`, import.meta.url);
-  const example = new URL(`../Data/${environment}.example.json`, import.meta.url);
-  const file = existsSync(local) ? local : example;
-  if (!existsSync(file)) throw new Error(`Crie Data/${environment}.json ou Data/${environment}.example.json.`);
+  const file = new URL('../Data/data.json', import.meta.url);
   const data = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as EnvironmentData;
-  data.login.usuario = process.env.FUNCAO_USUARIO ?? data.login.usuario;
-  data.login.senha = process.env.FUNCAO_SENHA ?? data.login.senha;
-  return data;
+  return {
+    baseURL: data.baseURL,
+    login: {
+      ...data.login,
+      usuario: process.env.FUNCAO_USUARIO ?? data.login.usuario,
+      senha: process.env.FUNCAO_SENHA ?? data.login.senha,
+    },
+    home: data.home,
+  };
 }

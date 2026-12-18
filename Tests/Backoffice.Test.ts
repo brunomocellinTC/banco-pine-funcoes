@@ -4,11 +4,11 @@ import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
 import { DarBaixaPropostaWorkflow } from '../Workflows/05-DarBaixaPropostaWorkflow';
 import { criarValidacoesBaixaConfirmada } from './Validacoes/BaixaValidacoes';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import dadosPadrao from '../Data/data.json' with { type: 'json' };
 
 test('Confirmar quatro tipos de baixa nas parcelas 001 a 004', { tag: ['@backoffice', '@baixa'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 24);
-  const previa = fluxo.backoffice.previa ?? dadosExemplo.backoffice.previa;
+  const previa = fluxo.backoffice.previa ?? dadosPadrao.backoffice.previa;
   const home = new HomeWorkflow(portal, ambiente, true);
   const resultados = [];
   for (const [indice, dados] of fluxo.baixas.entries()) {

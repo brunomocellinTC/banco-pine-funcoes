@@ -7,7 +7,7 @@ import { PreFechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Pr
 import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { validarUltimaData } from './Validacoes/FluxoValidacoes';
 import { validarPreviaContabil, validarTelaContabil } from './Validacoes/ContabilValidacoes';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import dadosPadrao from '../Data/data.json' with { type: 'json' };
 import { AberturaContabilWorkflow } from '../Workflows/13-AberturaContabilWorkflow';
 import { AberturaContabilObjects } from '../PageObjects/WebCorporateContabilIFRS/aberturaContabil/AberturaContabilObjects';
 
@@ -15,7 +15,7 @@ test('Validar pré-fechamento e sua consulta, sem confirmar', { tag: ['@preFecha
   test.setTimeout(TIMEOUT_BASE * 4);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
   const workflow = new RealizarPreFechamentoWorkflow(page, fluxo.backoffice.ativo);
-  const esperado = fluxo.preFechamento.previa ?? dadosExemplo.preFechamento.previa;
+  const esperado = fluxo.preFechamento.previa ?? dadosPadrao.preFechamento.previa;
   const previa = await workflow.preparar(async pagina => {
     await validarPreviaContabil(pagina, 'preFechamento', fluxo.backoffice.ativo, esperado.data);
   }, esperado.data);
@@ -31,7 +31,7 @@ test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] 
   test.setTimeout(TIMEOUT_BASE * 4);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
   const workflow = new RealizarFechamentoWorkflow(page, fluxo.backoffice.ativo);
-  const esperado = fluxo.fechamento.previa ?? dadosExemplo.fechamento.previa;
+  const esperado = fluxo.fechamento.previa ?? dadosPadrao.fechamento.previa;
   const previa = await workflow.preparar(async pagina => {
     await validarPreviaContabil(pagina, 'fechamento', fluxo.backoffice.ativo, esperado.data);
   }, esperado.data);
@@ -45,7 +45,7 @@ test('Validar fechamento e sua consulta, sem confirmar', { tag: ['@fechamento'] 
 
 test('Conferir data da abertura contábil, sem confirmar', { tag: ['@aberturaContabil'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
-  const esperado = fluxo.aberturaContabil?.previa ?? dadosExemplo.aberturaContabil.previa;
+  const esperado = fluxo.aberturaContabil?.previa ?? dadosPadrao.aberturaContabil.previa;
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
   await new AberturaContabilWorkflow(page, fluxo.backoffice.ativo).preparar({
     menu: async pagina => {

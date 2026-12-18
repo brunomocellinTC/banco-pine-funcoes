@@ -3,11 +3,11 @@ import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { HomeWorkflow } from '../Workflows/HomeWorkflow';
 import { ConsultarBaixaAutomaticaWorkflow } from '../Workflows/08-ConsultarBaixaAutomaticaWorkflow';
 import { criarValidacoesConsultaBaixaAutomatica } from './Validacoes/ConsultaBaixaAutomaticaValidacoes';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import dadosPadrao from '../Data/data.json' with { type: 'json' };
 
 test('Consultar baixa automática no Duplo Controle, sem aprovar', { tag: ['@consultaBaixaAutomatica'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 6);
-  const dados = fluxo.consultaBaixaAutomatica?.previa ?? dadosExemplo.consultaBaixaAutomatica.previa;
+  const dados = fluxo.consultaBaixaAutomatica?.previa ?? dadosPadrao.consultaBaixaAutomatica.previa;
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('duploControle');
   const resultado = await new ConsultarBaixaAutomaticaWorkflow(page).executar(dados, criarValidacoesConsultaBaixaAutomatica(dados));
   expect(resultado.dataInicial).toBe(dados.dataInicial);

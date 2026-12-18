@@ -5,11 +5,11 @@ import { HomeWorkflow } from '../Workflows/HomeWorkflow';
 import { EnviarCargaBacenWorkflow } from '../Workflows/14-EnviarCargaBacenWorkflow';
 import { ObterRelatoriosWorkflow, type TipoRelatorio, type DadosRelatorio } from '../Workflows/15-17-ObterRelatoriosWorkflow';
 import { criarValidacoesPreviaCargaBacen, criarValidacoesPreviaRelatorio } from './Validacoes/BacenValidacoes';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import dadosPadrao from '../Data/data.json' with { type: 'json' };
 
 test('Preparar Carga Bacen mensal, sem confirmar', { tag: ['@cargaBacen'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
-  const data = (fluxo.cargaBacen.previa ?? dadosExemplo.cargaBacen.previa).dataReferencia;
+  const data = (fluxo.cargaBacen.previa ?? dadosPadrao.cargaBacen.previa).dataReferencia;
   const validar = criarValidacoesPreviaCargaBacen(data);
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('bacen');
   await new EnviarCargaBacenWorkflow(page).preparar(data, validar);
@@ -17,7 +17,7 @@ test('Preparar Carga Bacen mensal, sem confirmar', { tag: ['@cargaBacen'] }, asy
 
 function dadosPrevia(tipo: TipoRelatorio, fluxo: FluxoData): DadosRelatorio {
   return {
-    ...(fluxo.relatorios[tipo].previa ?? dadosExemplo.relatorios[tipo].previa),
+    ...(fluxo.relatorios[tipo].previa ?? dadosPadrao.relatorios[tipo].previa),
     empresa: fluxo.relatorios.empresa,
     produto: fluxo.relatorios.produto,
   };

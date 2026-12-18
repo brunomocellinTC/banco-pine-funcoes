@@ -1,9 +1,24 @@
 {
+  "baseURL": "http://w19pnhhfcatc01.pine.com.br",
+  "login": {
+    "path": "/login/AC.UI.LOGIN.aspx",
+    "usuario": "ext.bmocellin",
+    "senha": "@Bp26842/10*"
+  },
+  "home": {
+    "path": "/FI.AC.GUI.FIMENU.aspx",
+    "dropdown2": "a"
+  },
   "dataInicializacao": "",
   "numeroProposta": "<PREENCHER_PARA_TESTES_ISOLADOS>",
   "backoffice": {
-    "previa": { "numeroProposta": "7828", "dataLiquidacao": "30/11/2026" },
-    "consultaPrevia": { "numeroProposta": "7830" },
+    "previa": {
+      "numeroProposta": "7828",
+      "dataLiquidacao": "30/11/2026"
+    },
+    "consultaPrevia": {
+      "numeroProposta": "7830"
+    },
     "ativo": "Corporate Ativo",
     "moduloConsulta": "009 - Corporate Ativo"
   },
@@ -31,7 +46,9 @@
     "limparErroAnterior": true
   },
   "baixas": [],
-  "consultaProposta": { "numeroProposta": "7830" },
+  "consultaProposta": {
+    "numeroProposta": "7830"
+  },
   "baixaAutomatica": {
     "previa": {
       "dataInicial": "30/11/2026",
@@ -67,24 +84,36 @@
     "textoSucesso": "<PREENCHER_STATUS_FINAL_FECHAMENTO>"
   },
   "aberturaContabil": {
-    "previa": { "data": "26/11/2026" }
+    "previa": {
+      "data": "26/11/2026"
+    }
   },
   "cargaBacen": {
-    "previa": { "dataReferencia": "18/12/2026" },
+    "previa": {
+      "dataReferencia": "18/12/2026"
+    },
     "alertaRequisicao": "Requisição para processamento da Carga do Bacen realizada com sucesso!",
     "textoSucesso": "<PREENCHER_STATUS_FINAL_CARGA_BACEN>"
   },
   "relatorios": {
     "3040": {
-      "previa": { "data": "31/12/2026" },
+      "previa": {
+        "data": "31/12/2026"
+      },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3040>"
     },
     "3044": {
-      "previa": { "dataInicial": "01/06/2026", "data": "18/12/2026" },
+      "previa": {
+        "dataInicial": "01/06/2026",
+        "data": "18/12/2026"
+      },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3044>"
     },
     "3050": {
-      "previa": { "dataInicial": "18/12/2026", "data": "18/12/2026" },
+      "previa": {
+        "dataInicial": "18/12/2026",
+        "data": "18/12/2026"
+      },
       "textoSucesso": "<PREENCHER_STATUS_FINAL_3050>"
     },
     "empresa": "001",

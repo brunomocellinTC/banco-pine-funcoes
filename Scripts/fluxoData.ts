@@ -1,9 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { requireConfigured } from './environment';
 import { lerData, proximoDiaUtil, somarDias, ultimoDiaDoMes } from './dates';
 import { BaixaDePropostaObjects } from '../PageObjects/Backoffice/BaixaDeProposta/BaixaDePropostaObjects';
 import { ConsultaBaixaDeParcelaObjects } from '../PageObjects/Backoffice/ConsultaBaixaDeParcela/ConsultaBaixaDeParcelasObjects';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
 
 export type DadosBaixa = {
   tipo: string;
@@ -80,12 +79,9 @@ export type FluxoData = {
 };
 
 export function getFluxoData(): FluxoData {
-  const ambiente = process.env.ENV ?? 'homologacao';
-  if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i.test(ambiente)) throw new Error('Nome de ambiente inválido.');
-  const local = new URL(`../Data/${ambiente}.fluxo.json`, import.meta.url);
-  const exemplo = new URL('../Data/fluxo.example.json', import.meta.url);
-  const dados = JSON.parse(readFileSync(existsSync(local) ? local : exemplo, 'utf8').replace(/^\uFEFF/, ''));
-  return { ...dados, proposta: { dataBase: dadosExemplo.proposta.dataBase, ...dados.proposta }, baixas: montarCenariosBaixa(dados.baixas) };
+  const file = new URL('../Data/data.json', import.meta.url);
+  const { baseURL, login, home, ...dados } = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  return { ...dados, baixas: montarCenariosBaixa(dados.baixas) };
 }
 
 // Uma combinação por posição: parcela 001/tipo 0, 002/tipo 1, 003/tipo 2, 004/tipo 3.

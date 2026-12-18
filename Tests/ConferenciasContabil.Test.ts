@@ -6,11 +6,11 @@ import { ConferirFechamentoWorkflow } from '../Workflows/12-ConferirFechamentoWo
 import { PreFechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/PreFechamento/PreFechamentoObjects';
 import { FechamentoObjects } from '../PageObjects/WebCorporateContabilIFRS/Fechamento/FechamentoObjects';
 import { validarUltimaData } from './Validacoes/FluxoValidacoes';
-import dadosExemplo from '../Data/fluxo.example.json' with { type: 'json' };
+import dadosPadrao from '../Data/data.json' with { type: 'json' };
 
 test('Conferir último pré-fechamento isoladamente', { tag: ['@conferirPreFechamento'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
-  const data = (fluxo.preFechamento.previa ?? dadosExemplo.preFechamento.previa).ultimaData;
+  const data = (fluxo.preFechamento.previa ?? dadosPadrao.preFechamento.previa).ultimaData;
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
   const resultado = await new ConferirPreFechamentoWorkflow(page, fluxo.backoffice.ativo).executar(data,
     pagina => validarUltimaData(pagina, PreFechamentoObjects.elDataUltimoPreFechamento, data));
@@ -19,7 +19,7 @@ test('Conferir último pré-fechamento isoladamente', { tag: ['@conferirPreFecha
 
 test('Conferir último fechamento isoladamente', { tag: ['@conferirFechamento'] }, async ({ portal, ambiente, fluxo }) => {
   test.setTimeout(TIMEOUT_BASE * 4);
-  const data = (fluxo.fechamento.previa ?? dadosExemplo.fechamento.previa).ultimaData;
+  const data = (fluxo.fechamento.previa ?? dadosPadrao.fechamento.previa).ultimaData;
   const page = await new HomeWorkflow(portal, ambiente).acessarModulo('contabil');
   const resultado = await new ConferirFechamentoWorkflow(page, fluxo.backoffice.ativo).executar(data,
     pagina => validarUltimaData(pagina, FechamentoObjects.elDataUltimoFechamento, data));
