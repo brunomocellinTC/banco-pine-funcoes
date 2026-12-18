@@ -3,6 +3,7 @@ import { RelatoriosActions } from '../PageObjects/WebBacenIFRS/Relatorios/Relato
 import { RelatoriosObjects } from '../PageObjects/WebBacenIFRS/Relatorios/RelatoriosObjects';
 import { getLocator, readText } from '../Scripts/actions';
 import { normalizarData } from '../Scripts/dates';
+import { confirmarProcessamento, conferirConclusaoOpcional, type ConfirmacaoProcessamento } from '../Scripts/processamento';
 
 export type TipoRelatorio = '3040' | '3044' | '3050';
 export type EtapaRelatorio = 'menu' | 'data' | 'empresa' | 'produto' | 'processamento';
@@ -81,5 +82,13 @@ export class ObterRelatoriosWorkflow {
       await validar.processamento(this.page);
     });
     return resultado;
+  }
+
+  async confirmar(tipo: TipoRelatorio, dados: DadosRelatorio, validar: ValidacoesPreviaRelatorio,
+    processamento: ConfirmacaoProcessamento & { textoSucesso: string }) {
+    const resultado = await this.preparar(tipo, dados, validar);
+    const envio = await confirmarProcessamento(this.page, () => new RelatoriosActions(this.page).confirmarBtnGerarRelatorio3040(), processamento);
+    const conclusaoVerificada = await conferirConclusaoOpcional(this.page, RelatoriosObjects.elStatusProcessamento, processamento.textoSucesso);
+    return { ...resultado, ...envio, conclusaoVerificada };
   }
 }

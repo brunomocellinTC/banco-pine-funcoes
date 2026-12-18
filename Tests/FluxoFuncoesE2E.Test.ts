@@ -1,9 +1,9 @@
 ﻿import { test } from './fixtures';
 import { TIMEOUT_BASE } from '../Scripts/timeouts';
 import { FluxoCompletoFuncoesWorkflow } from '../Workflows/FluxoCompletoFuncoesWorkflow';
-import { criarValidacoesPreviaFluxoFuncoes } from './Validacoes/FluxoPreviaValidacoes';
+import { criarValidacoesFluxoFuncoes } from './Validacoes/FluxoCompletoValidacoes';
 
-test.describe('Fluxo Funções conectado', () => {
+test.describe('Fluxo Funções completo', () => {
   let workflow: FluxoCompletoFuncoesWorkflow | undefined;
 
   test.beforeEach('Preparar login, home e contexto da execução', async ({ portal, ambiente, fluxo }) => {
@@ -25,7 +25,7 @@ test.describe('Fluxo Funções conectado', () => {
     workflow = undefined;
   });
 
-  test('Fluxo Funções conectado - dados individuais e captura de parâmetros, sem CMD', { tag: ['@fluxoCompleto'] }, async ({ ambiente, fluxo }) => {
-    await workflow!.executar(criarValidacoesPreviaFluxoFuncoes(ambiente, fluxo));
+  test('Fluxo Funções completo - confirmações efetivas e parâmetros encadeados, CMD externo', { tag: ['@fluxoCompleto'] }, async ({ ambiente, fluxo }) => {
+    await workflow!.executar(criarValidacoesFluxoFuncoes(ambiente, fluxo));
   });
 });

@@ -16,6 +16,7 @@ export type DadosBaixa = {
 
 export type DadosProcessamento = {
   textoSucesso: string;
+  seletorOk?: string;
 };
 
 export type DadosPreviaContabil = {
@@ -54,6 +55,11 @@ export type DadosProposta = {
 };
 
 export type FluxoData = {
+  completo?: {
+    dataBase?: string; dataLiquidacao?: string; dataPreFechamento?: string; dataFechamento?: string;
+    dataReferenciaBacen?: string;
+    relatorios?: Partial<Record<'3040' | '3044' | '3050', { data?: string; dataInicial?: string }>>;
+  };
   dataInicializacao: string;
   numeroProposta: string;
   backoffice: { ativo: string; moduloConsulta: string; previa?: { numeroProposta: string; dataLiquidacao: string };

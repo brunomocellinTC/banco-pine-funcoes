@@ -8,7 +8,7 @@ export type ValidacoesCotacao = Record<EtapaCotacao, (page: Page) => Promise<voi
 export class InicializarTaxasWorkflow {
   constructor(private readonly page: Page) { }
 
-  async executar(dados: { indexador: string; taxa: string }, validar: ValidacoesCotacao) {
+  async executar(dados: { indexador: string; taxa: string }, validar: ValidacoesCotacao, confirmar = false) {
     const tabelas = new TabelasCorporativasActions(this.page);
     const cotacao = new InclusaoActions(this.page);
     const etapa = async (nome: EtapaCotacao, descricao: string, acao: () => Promise<unknown>) => {
@@ -32,6 +32,7 @@ export class InicializarTaxasWorkflow {
     await etapa('cadastro', '04 - Abrir cadastro da cotação', () => cotacao.confirmarBtnInclusaoCotacoes());
     await etapa('taxa', '05 - Informar taxa', () => cotacao.preencherTaxaIndiceCotacao(dados.taxa));
     // await etapa('inclusao', '06 - Confirmar cotação e conferir alerta', () => cotacao.alertClicarOkCotacaoIncluida());
-    return { page: this.page, indexador: dados.indexador, taxa: dados.taxa };
+    if (confirmar) await etapa('inclusao', '06 - Confirmar cotação e conferir alerta', () => cotacao.alertClicarOkCotacaoIncluida());
+    return { page: this.page, indexador: dados.indexador, taxa: dados.taxa, confirmada: confirmar };
   }
 }

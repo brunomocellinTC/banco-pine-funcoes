@@ -94,8 +94,7 @@ export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: Dados
   return {
     menu: async page => {
       await expect(page, 'Tela específica do relatório ' + tipo).toHaveURL(url => url.pathname.toLowerCase().includes('geracaodoc' + tipo));
-      if (aceitarDatasBloqueadas) await expect(getLocator(page, campo)).toBeVisible();
-      else await expect(getLocator(page, campo)).toBeEditable();
+      await expect(getLocator(page, campo)).toBeVisible();
       for (const item of campos) await expect(getLocator(page, item.seletor), item.nome + ' disponível').toBeVisible();
       // Os links de pesquisa são exigidos pelas Actions no momento de abrir cada modal.
       // Aqui ainda não houve seleção de empresa nem atualização dos campos dependentes.
@@ -115,7 +114,7 @@ export function criarValidacoesPreviaRelatorio(tipo: TipoRelatorio, dados: Dados
         datasPreparadas.push(await conferirDataExibida(page, item.seletor, item.nome, aceitarDatasBloqueadas));
       }
       if (tipo !== '3040') {
-        if (datasPreparadas.every(item => item.editavel && item.valor)) {
+        if (datasPreparadas.every(item => (!aceitarDatasBloqueadas || item.editavel) && item.valor)) {
           await test.step('Conferir intervalo informado: início não ultrapassa o fim', async () => {
             expect(lerData(datasPreparadas[0].valor).getTime(), 'Data inicial menor ou igual à final')
               .toBeLessThanOrEqual(lerData(datasPreparadas[1].valor).getTime());

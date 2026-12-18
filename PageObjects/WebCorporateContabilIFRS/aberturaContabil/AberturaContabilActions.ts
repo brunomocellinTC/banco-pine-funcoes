@@ -26,4 +26,7 @@ export class AberturaContabilActions {
   async voltarBtnAberturaContabil() {
     await this.page.getByRole('button', { name: AberturaContabilObjects.textBtnVoltar, exact: true }).click();
   }
+  async confirmarBtnAberturaContabil() {
+    await this.page.getByRole('button', { name: AberturaContabilObjects.textBtnConfirmar, exact: true }).click();
+  }
 }

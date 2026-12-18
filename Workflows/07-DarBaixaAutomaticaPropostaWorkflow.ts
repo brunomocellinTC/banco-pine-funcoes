@@ -4,6 +4,7 @@ import { type DadosPreviaBaixaAutomatica } from '../Scripts/fluxoData';
 import { readText } from '../Scripts/actions';
 import { normalizarData } from '../Scripts/dates';
 import { BaixaAutomaticaObjects } from '../PageObjects/Backoffice/BaixaAutomatica/BaixaAutomaticaObjects';
+import { confirmarProcessamento } from '../Scripts/processamento';
 
 export type EtapaBaixaAutomatica = 'menu' | 'datas' | 'origem' | 'pesquisaParcelas' | 'parcela' | 'historico' | 'recebimento' | 'previa';
 export type ValidacoesBaixaAutomatica = Record<EtapaBaixaAutomatica, (page: Page) => Promise<void>>;
@@ -11,7 +12,14 @@ export type ValidacoesBaixaAutomatica = Record<EtapaBaixaAutomatica, (page: Page
 export class DarBaixaAutomaticaPropostaWorkflow {
   constructor(private readonly page: Page, private readonly ativo = 'Corporate Ativo') { }
 
-  async preparar(dados: DadosPreviaBaixaAutomatica, validar: ValidacoesBaixaAutomatica) {
+  async confirmar(dados: DadosPreviaBaixaAutomatica, validar: ValidacoesBaixaAutomatica) {
+    const resultado = await this.preparar(dados, validar, true);
+    const envio = await confirmarProcessamento(this.page, () => new BaixaAutomaticaActions(this.page).confirmarBtnBaixaAutomaticaParcelas());
+    test.info().annotations.push({ type: 'pendente', description: 'Baixa automática enviada; análise/aprovação e integração ainda não mapeadas.' });
+    return { ...resultado, ...envio, conclusaoVerificada: false };
+  }
+
+  async preparar(dados: DadosPreviaBaixaAutomatica, validar: ValidacoesBaixaAutomatica, confirmarNoFinal = false) {
     const baixa = new BaixaAutomaticaActions(this.page);
     const etapa = async (nome: EtapaBaixaAutomatica, descricao: string, acao: () => Promise<unknown>) => {
       await test.step(descricao, async () => {
@@ -54,7 +62,7 @@ export class DarBaixaAutomaticaPropostaWorkflow {
       await baixa.pesquisarBtnPesquisaCodigoLocalRecebimento();
       await baixa.clicarIdCodigoLocalRecebimento(dados.codigoLocalRecebimento);
     });
-    await test.step('08 - Conferir prévia sem clicar em Confirmar', () => validar.previa(this.page));
+    await test.step(confirmarNoFinal ? '08 - Conferir dados antes de confirmar' : '08 - Conferir prévia sem clicar em Confirmar', () => validar.previa(this.page));
     return { page: this.page, numeroProposta: dados.numeroProposta, parcela: dados.parcela,
       dataInicial: normalizarData(await readText(this.page, BaixaAutomaticaObjects.inputDataInicial)),
       dataFinal: normalizarData(await readText(this.page, BaixaAutomaticaObjects.inputDataFinal)),

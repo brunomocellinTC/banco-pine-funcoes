@@ -17,4 +17,5 @@ export const AberturaContabilObjects = {
   // Page - Abertura Contabil: rótulo descrito no BDD-WCC-IFRS-003.
   labelDataAberturaContabil: /^Abertura do dia\s*:?\s*$/i,
   textBtnVoltar: 'Voltar',
+  textBtnConfirmar: 'Confirmar',
 } as const;

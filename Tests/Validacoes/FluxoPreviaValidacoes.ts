@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { type EnvironmentData } from '../../Scripts/environment';
 import { type FluxoData } from '../../Scripts/fluxoData';
-import { type ValidacoesPreviaFluxoFuncoes } from '../../Workflows/FluxoCompletoFuncoesWorkflow';
+import { type ValidacoesPreviaFluxoFuncoes } from '../../Workflows/FluxoFuncoesWorkflow';
 import { criarValidacoesProposta, criarValidacoesConsultaProposta } from './PropostaValidacoes';
 import { criarValidacoesCotacao } from './CotacaoValidacoes';
 import { criarValidacoesBaixaConfirmada, criarValidacoesConsultaBaixa } from './BaixaValidacoes';
